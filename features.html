@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Method · MORFETransients.jl</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@300;400;500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" />
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]})"></script>
+<link rel="stylesheet" href="assets/site.css" />
+<style>
+.page-hero { padding: 56px 0 32px; }
+.page-hero h1 { font-size: clamp(40px, 5vw, 64px); margin: 18px 0 18px; }
+.page-hero .lede { max-width: 60ch; color: var(--ink-2); font-size: 18px; }
+
+.method-grid {
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  gap: 0;
+  border-top: 1px solid var(--hair);
+}
+.method-row {
+  display: contents;
+}
+.method-row > div {
+  padding: 20px 32px;
+  border-bottom: 1px solid var(--hair);
+}
+.method-row .left {
+  background: rgba(7,7,11,0.4);
+  border-right: 1px solid var(--hair);
+}
+.method-row .left .num {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  color: var(--ink-3);
+  margin-bottom: 8px;
+}
+.method-row .left h3 { font-size: 20px; }
+.method-row .right p { margin: 0 0 12px; }
+.method-row .right .math { margin: 10px 0 12px; padding: 8px 18px; border-left: 2px solid var(--jl-purple); background: rgba(149,88,178,0.04); font-size: 16px; }
+
+.method-row .right { min-width: 0; }
+.method-row .right .math { overflow-x: auto; overflow-y: hidden; }
+.method-row .right .math .katex-display { margin: 0.35em 0; }
+.picture { border: 1px solid var(--hair); border-radius: 6px; overflow: hidden; background: #07070b; margin: 0; }
+.picture figcaption { padding: 10px 16px; border-top: 1px solid var(--hair); font-family: var(--mono); font-size: 11px; color: var(--ink-3); line-height: 1.6; }
+
+.picture img { display: block; width: 100%; height: auto; }
+.method-row .right p:last-child { margin-bottom: 0; }
+.method-row .right ul { margin: 0; padding-left: 18px; color: var(--ink-2); }
+.method-row .right li { margin-bottom: 8px; }
+.method-row .right strong { color: var(--ink); font-weight: 500; }
+.method-row .right code { font-size: 0.88em; color: var(--ink); }
+.orders { overflow-x: auto; margin-bottom: 14px; }
+.orders table { width: 100%; min-width: 520px; border-collapse: collapse; font-size: 14.5px; }
+.orders th, .orders td { text-align: left; vertical-align: top; padding: 9px 14px 9px 0; border-bottom: 1px solid var(--hair); color: var(--ink-2); }
+.orders th { font-family: var(--mono); font-size: 11px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-3); }
+.orders td:first-child { white-space: nowrap; }
+.after { margin: 24px 0 0; max-width: 90ch; font-size: 14px; }
+.after a { color: var(--accent); }
+
+@media (max-width: 900px) {
+  .method-grid { grid-template-columns: 1fr; }
+  .method-row .left { border-right: 0; }
+  .method-row > div { padding: 22px 18px; }
+}
+
+</style>
+</head>
+<body>
+
+<div class="backdrop" aria-hidden="true"><canvas id="manifold-bg"></canvas></div>
+
+<div class="site">
+
+<nav id="site-nav" class="nav"></nav>
+<script src="assets/nav.js"></script>
+
+<section class="page-hero">
+  <div class="wrap">
+    <span class="kicker">Method</span>
+    <h1>One build, every history of the load.</h1>
+    <p class="lede">You know the invariant manifold computation of MORFE.jl. This page says what stays the same when loads act on the structure, what they add, and why some slaves have to be kept.</p>
+  </div>
+</section>
+
+<section style="padding-top:0;">
+  <div class="wrap">
+    <div class="method-grid">
+
+      <div class="method-row">
+        <div class="left">
+          <div class="num">SECTION · 01</div>
+          <h3 id="section-01">What is the same</h3>
+        </div>
+        <div class="right">
+          <p>MORFE.jl writes the full model on a few masters: a map $\mathbf x = \mathbf W(\mathbf z)$, the parametrisation, and reduced dynamics $\dot{\mathbf z} = \mathbf R(\mathbf z)$. Both are power series in the $n$ master coordinates $\mathbf z$, and each monomial $\mathbf z^\gamma$ has one linear equation:</p>
+          <div class="math">$$ \mathbf L(\lambda_\gamma)\,\mathbf W_\gamma + \mathbf C_{\boldsymbol\Phi}(\lambda_\gamma)\,\mathbf R_\gamma = \mathbf f_\gamma, \qquad \lambda_\gamma = \sum_i \gamma_i\lambda_i $$</div>
+          <p>Here $\mathbf L(s) = \mathbf K + s\mathbf C + s^2\mathbf M$, and $\mathbf f_\gamma$ holds coefficients already found. All of this stays. The package uses the graph style throughout, so $\mathbf z$ are the modal coordinates of the masters.</p>
+        </div>
+      </div>
+
+      <div class="method-row">
+        <div class="left">
+          <div class="num">SECTION · 02</div>
+          <h3 id="section-02">What the loads add</h3>
+        </div>
+        <div class="right">
+          <p>The full model gains $L$ loads, each a load vector times a time history:</p>
+          <div class="math">$$ \mathbf M\ddot{\mathbf x} + \mathbf C\dot{\mathbf x} + \mathbf K\mathbf x + \mathbf F_2(\mathbf x,\mathbf x) + \mathbf F_3(\mathbf x,\mathbf x,\mathbf x) = \sum_{l=1}^{L}\mathbf G_l(\mathbf x,\dot{\mathbf x})\,\dot B_l(t) $$</div>
+          <p>A constant $\mathbf G_l = \mathbf g_l$ is a force. A $\mathbf G_l$ that depends on the state changes a stiffness or a damping. The load's history is $u_l(t) = \dot B_l(t)$, and the driver $B_l$ is the impulse of the load so far: smooth for an ordinary load, with a jump for an impact, Brownian for white noise (in the Stratonovich sense).</p>
+          <p>The manifold now moves with the history of the load, so the parametrisation and the reduced dynamics depend on time as well. For smooth loads:</p>
+          <div class="math">$$ \mathbf x = \mathbf W(\mathbf z, t), \qquad \dot{\mathbf z} = \mathbf R^0(\mathbf z, t) + \sum_{l=1}^{L}\mathbf R^l(\mathbf z, t)\,\dot B_l(t) $$</div>
+          <figure class="picture">
+            <picture>
+              <source media="(max-width: 600px)" srcset="assets/time_dependent_manifold_narrow.svg" />
+              <img src="assets/time_dependent_manifold.svg" alt="Without a load, a curved surface over the plane of the masters with a decaying trajectory on it. Under a load, the surface at three times, moving with the driver of the load drawn below." />
+            </picture>
+            <figcaption>Without a load: the manifold over the masters and a trajectory on it. Under a load, with the driver B(t) drawn below: the surface moves with the history of the load, and the trajectory goes with it.</figcaption>
+          </figure>
+        </div>
+      </div>
+
+      <div class="method-row">
+        <div class="left">
+          <div class="num">SECTION · 03</div>
+          <h3 id="section-03">Kept slaves and their convolutions</h3>
+        </div>
+        <div class="right">
+          <p>The simplest reduced model projects the load on the masters. It does not contain the part of the load that drives the slaves. On the linear part, from rest, slave $j$ with eigenvalue $\lambda_j$ and left mode $\boldsymbol\psi_j$ answers a force $\mathbf g_l$ with its Duhamel integral:</p>
+          <div class="math">$$ q_j(t) = \boldsymbol\psi_j^{\mathsf H}\mathbf g_l\;\mathcal Z(t), \qquad \mathcal Z(t) = \int_0^t e^{\lambda_j(t-s)}\,\mathrm dB_l(s) $$</div>
+          <p>$\mathcal Z$ is a convolution of the load: the output of a first-order filter, $\mathrm d\mathcal Z = \lambda_j\mathcal Z\,\mathrm dt + \mathrm dB_l$. This response is linear in the load, so the relative error of leaving it out does not shrink with a smaller load.</p>
+          <p>The kept slaves are the slaves whose convolutions the model contains. In the nonlinear terms, the convolution of kept slave $j$ beside the monomial $\mathbf z^\gamma$ has the rate $\lambda_j - \lambda_\gamma$, and a term in which loads act several times has a chain of such filters.</p>
+        </div>
+      </div>
+
+      <div class="method-row">
+        <div class="left">
+          <div class="num">SECTION · 04</div>
+          <h3 id="section-04">The model you build and run</h3>
+        </div>
+        <div class="right">
+          <p>The parametrisation is a series in monomials of the masters times convolutions $\mathcal Z_w$ of the loads, with $\mathcal Z_{\varnothing} = 1$ for the terms without a load:</p>
+          <div class="math">$$ \mathbf x = \sum_{\gamma, w}\mathbf W_{\gamma,w}\,\mathbf z^\gamma\,\mathcal Z_w(t), \qquad \mathbf L(\lambda_\gamma + \mu_w)\,\mathbf W_{\gamma,w} + \mathbf C_{\boldsymbol\Phi}(\lambda_\gamma + \mu_w)\,\mathbf R^0_{\gamma,w} = \mathbf f_{\gamma,w} $$</div>
+          <p>The second equation is the one of MORFE.jl, with the operator shifted by the rate $\mu_w$ of the convolution. A kept slave's own term has no right-hand side: it lies along the slave's mode, and a projection gives its size instead of a solve.</p>
+          <p><strong>Offline</strong>, <a class="doc-link" href="documentation.html#StochasticParametrisationMethod-parametrise"><code>parametrise</code></a> computes the coefficients from the model and its load vectors alone. <strong>Online</strong>, <a class="doc-link" href="documentation.html#OnlineIntegration-integrate_product"><code>integrate_product</code></a> advances the masters and the convolutions along a load history, without the matrices of the full model. One build serves every history of the same loads.</p>
+        </div>
+      </div>
+
+      <div class="method-row">
+        <div class="left">
+          <div class="num">SECTION · 05</div>
+          <h3 id="section-05">What the three orders control</h3>
+        </div>
+        <div class="right">
+          <div class="orders"><table>
+            <thead><tr><th>Keyword</th><th>What it bounds</th><th>What sets it</th></tr></thead>
+            <tbody>
+              <tr><td><code>master_order</code></td><td>The degree $|\gamma|$ of the terms without a load.</td><td>The amplitude of the masters.</td></tr>
+              <tr><td><code>joint_order</code></td><td>The joint order $o_{\mathrm w}$ of the terms with a load: the degree in the masters plus the number of times a load enters. At most <code>master_order</code>.</td><td>The size of the load, and how strongly it couples to the masters' motion.</td></tr>
+              <tr><td><code>max_load_letters</code></td><td>The number of times a load enters one term.</td><td>1 for a force alone, 2 when a load multiplies the state or two loads act together, 3 for the road in the car tutorial.</td></tr>
+            </tbody>
+          </table></div>
+          <p>Raise one order at a time and compare. The kept slaves are the fourth choice: <a class="doc-link" href="documentation.html#StochasticParametrisationMethod-kept_slaves"><code>kept_slaves</code></a> proposes them from the model and its loads.</p>
+        </div>
+      </div>
+
+      <div class="method-row">
+        <div class="left">
+          <div class="num">SECTION · 06</div>
+          <h3 id="section-06">When it fails</h3>
+        </div>
+        <div class="right">
+          <ul>
+            <li><strong>The load or the motion is too large.</strong> The model is a series about the rest position, and no theorem gives its range. Check it against one run of the full model at the load you design for. The graph style also ends where the manifold folds over the masters.</li>
+            <li><strong>A convolution does not decay.</strong> A kept slave must decay faster than the monomial beside it. Every term meets this when
+              <div class="math">$$ \frac{\min_{j\,\in\,\text{kept}}|\operatorname{Re}\lambda_j|}{\max_{i\,\in\,\text{masters}}|\operatorname{Re}\lambda_i|} > o_{\mathrm w} - 1 $$</div>
+              Where a term fails, the build warns, and the model follows the full one over a limited time only. Lower the joint order, or use fewer fast-decaying masters.</li>
+            <li><strong>A slave is in resonance.</strong> A slave whose frequency is close to an integer multiple of a master's gives a nearly singular solve, and the build warns. If the error is large, make it a master; at an exact multiple it must be one.</li>
+            <li><strong>A slave that the load drives is not kept.</strong> The masters can look right while the sensors are wrong. Keep that slave.</li>
+            <li><strong>The load acts elsewhere, or with another shape.</strong> It needs its own load vector and a new build.</li>
+            <li><strong>Modes are defective.</strong> A repeated eigenvalue with fewer modes, as at critical damping, is outside the method.</li>
+          </ul>
+        </div>
+      </div>
+
+    </div>
+    <p class="after">Without a reliable model, the same kind of reduced model can be identified from recorded loads and sensor readings: see the <a href="tutorials/swimmer.html">swimmer</a>, the <a href="tutorials/hammer_beam.html">hammer beam</a> and the <a href="tutorials/tower_identification.html">tower</a>.</p>
+    <p class="after">The derivation of every formula: P. M. F. d. S. Saraiva, <em>Parametrisation Method for Reduced Order Modelling Nonlinear Multiphysical Systems with Transient and Stochastic Excitations</em>, Master's thesis, Technische Universität München, 2026. See <a href="publications.html">Publications</a>.</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div style="display:flex; justify-content:space-between; align-items:end; flex-wrap:wrap; gap:24px; padding-top:80px;">
+      <div>
+        <span class="kicker">Next</span>
+        <h2 style="margin-top:18px; max-width:18ch;">Put the method to work.</h2>
+      </div>
+      <div style="display:flex; gap:14px;">
+        <a class="btn btn-primary" href="tutorials/index.html">Open a tutorial <span class="arrow">→</span></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer id="site-footer" class="foot"></footer>
+<script src="assets/footer.js"></script>
+
+</div>
+<script src="assets/manifold-bg.js"></script>
+</body>
+</html>

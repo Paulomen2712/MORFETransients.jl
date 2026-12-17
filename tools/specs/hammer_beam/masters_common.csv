@@ -1,0 +1,2223 @@
+# amplitudes: beam in m/s at 0.25 of the span, tower in mm of tip drift of the model as computed
+structure,series,quantity,amplitude,value
+beam,full model,fHz,0.14171574,85.672083
+beam,full model,fHz,0.40564905,86.195621
+beam,full model,fHz,0.059498914,85.600331
+beam,full model,fHz,0.74280703,88.049849
+beam,full model,fHz,0.054618358,85.614954
+beam,full model,fHz,0.17733146,85.70546
+beam,full model,fHz,0.5909506,86.688453
+beam,full model,fHz,0.056331422,85.59862
+beam,full model,fHz,0.64758857,87.470186
+beam,full model,fHz,1.0741151,88.714881
+beam,full model,fHz,0.16730025,85.71375
+beam,full model,fHz,0.04635072,85.57892
+beam,full model,fHz,0.044913188,85.537489
+beam,full model,fHz,0.043530268,85.541275
+beam,full model,fHz,0.042185289,85.519964
+beam,full model,fHz,0.63091407,86.836714
+beam,full model,fHz,0.45303998,86.139638
+beam,full model,fHz,0.43898045,86.147309
+beam,full model,fHz,0.42538632,86.110629
+beam,full model,fHz,0.41219375,86.058924
+beam,full model,fHz,0.39969061,86.059602
+beam,full model,fHz,0.052873029,86.893874
+beam,full model,fHz,0.051807872,86.979353
+beam,full model,fHz,0.049861837,86.82617
+beam,full model,fHz,0.048457734,86.714074
+beam,full model,fHz,0.046858612,86.957602
+beam,full model,fHz,0.11026145,85.494662
+beam,full model,fHz,0.10684989,85.573163
+beam,full model,fHz,0.10356235,85.567475
+beam,full model,fHz,0.10032687,85.534487
+beam,full model,fHz,0.097296459,85.638957
+beam,full model,fHz,0.44165822,86.106997
+beam,full model,fHz,0.42802006,86.14352
+beam,full model,fHz,0.41486184,86.10477
+beam,full model,fHz,0.40197801,86.049477
+beam,full model,fHz,0.38966617,86.067269
+beam,full model,damping_ratio,0.14171574,0.010156415
+beam,full model,damping_ratio,0.40564905,0.0085164112
+beam,full model,damping_ratio,0.059498914,0.0087908624
+beam,full model,damping_ratio,0.74280703,0.0095220966
+beam,full model,damping_ratio,0.054618358,0.0088873848
+beam,full model,damping_ratio,0.17733146,0.0089039733
+beam,full model,damping_ratio,0.5909506,0.0092409433
+beam,full model,damping_ratio,0.056331422,0.0087897705
+beam,full model,damping_ratio,0.64758857,0.0093856437
+beam,full model,damping_ratio,1.0741151,0.0097681301
+beam,full model,damping_ratio,0.16730025,0.0088132661
+beam,full model,damping_ratio,0.04635072,0.010139016
+beam,full model,damping_ratio,0.044913188,0.0099874815
+beam,full model,damping_ratio,0.043530268,0.010001945
+beam,full model,damping_ratio,0.042185289,0.010066232
+beam,full model,damping_ratio,0.63091407,0.008884239
+beam,full model,damping_ratio,0.45303998,0.0098198754
+beam,full model,damping_ratio,0.43898045,0.010022459
+beam,full model,damping_ratio,0.42538632,0.0099798838
+beam,full model,damping_ratio,0.41219375,0.010056463
+beam,full model,damping_ratio,0.39969061,0.009798754
+beam,full model,damping_ratio,0.052873029,0.0088954844
+beam,full model,damping_ratio,0.051807872,0.010244171
+beam,full model,damping_ratio,0.049861837,0.0098137499
+beam,full model,damping_ratio,0.048457734,0.010700379
+beam,full model,damping_ratio,0.046858612,0.0089125758
+beam,full model,damping_ratio,0.11026145,0.0096983552
+beam,full model,damping_ratio,0.10684989,0.0100465
+beam,full model,damping_ratio,0.10356235,0.0099682329
+beam,full model,damping_ratio,0.10032687,0.010126476
+beam,full model,damping_ratio,0.097296459,0.0095069349
+beam,full model,damping_ratio,0.44165822,0.0097139291
+beam,full model,damping_ratio,0.42802006,0.0099947105
+beam,full model,damping_ratio,0.41486184,0.0099710461
+beam,full model,damping_ratio,0.40197801,0.010086742
+beam,full model,damping_ratio,0.38966617,0.0097601205
+tower,draw 1,fHz,0,223.5056
+tower,draw 1,fHz,0.40879531,223.50557
+tower,draw 1,fHz,0.81759061,223.50547
+tower,draw 1,fHz,1.2263859,223.50532
+tower,draw 1,fHz,1.6351812,223.5051
+tower,draw 1,fHz,2.0439765,223.50481
+tower,draw 1,fHz,2.4527718,223.50447
+tower,draw 1,fHz,2.8615671,223.50406
+tower,draw 1,fHz,3.2703624,223.50358
+tower,draw 1,fHz,3.6791578,223.50305
+tower,draw 1,fHz,4.0879531,223.50245
+tower,draw 1,fHz,4.4967484,223.50179
+tower,draw 1,fHz,4.9055437,223.50107
+tower,draw 1,fHz,5.314339,223.50028
+tower,draw 1,fHz,5.7231343,223.49943
+tower,draw 1,fHz,6.1319296,223.49852
+tower,draw 1,fHz,6.5407249,223.49754
+tower,draw 1,fHz,6.9495202,223.4965
+tower,draw 1,fHz,7.3583155,223.4954
+tower,draw 1,fHz,7.7671108,223.49423
+tower,draw 1,fHz,8.1759061,223.49301
+tower,draw 1,fHz,8.5847014,223.49172
+tower,draw 1,fHz,8.9934967,223.49036
+tower,draw 1,fHz,9.402292,223.48895
+tower,draw 1,fHz,9.8110873,223.48747
+tower,draw 1,fHz,10.219883,223.48592
+tower,draw 1,fHz,10.628678,223.48432
+tower,draw 1,fHz,11.037473,223.48265
+tower,draw 1,fHz,11.446269,223.48092
+tower,draw 1,fHz,11.855064,223.47912
+tower,draw 1,fHz,12.263859,223.47727
+tower,draw 1,fHz,12.672654,223.47535
+tower,draw 1,fHz,13.08145,223.47336
+tower,draw 1,fHz,13.490245,223.47132
+tower,draw 1,fHz,13.89904,223.46921
+tower,draw 1,fHz,14.307836,223.46704
+tower,draw 1,fHz,14.716631,223.4648
+tower,draw 1,fHz,15.125426,223.4625
+tower,draw 1,fHz,15.534222,223.46014
+tower,draw 1,fHz,15.943017,223.45772
+tower,draw 1,fHz,16.351812,223.45523
+tower,draw 1,fHz,16.760608,223.45268
+tower,draw 1,fHz,17.169403,223.45007
+tower,draw 1,fHz,17.578198,223.44739
+tower,draw 1,fHz,17.986993,223.44465
+tower,draw 1,fHz,18.395789,223.44185
+tower,draw 1,fHz,18.804584,223.43899
+tower,draw 1,fHz,19.213379,223.43606
+tower,draw 1,fHz,19.622175,223.43307
+tower,draw 1,fHz,20.03097,223.43002
+tower,draw 1,fHz,20.439765,223.4269
+tower,draw 1,fHz,20.848561,223.42372
+tower,draw 1,fHz,21.257356,223.42048
+tower,draw 1,fHz,21.666151,223.41717
+tower,draw 1,fHz,22.074947,223.4138
+tower,draw 1,fHz,22.483742,223.41037
+tower,draw 1,fHz,22.892537,223.40688
+tower,draw 1,fHz,23.301332,223.40332
+tower,draw 1,fHz,23.710128,223.3997
+tower,draw 1,fHz,24.118923,223.39602
+tower,draw 1,fHz,24.527718,223.39227
+tower,draw 1,fHz,24.936514,223.38846
+tower,draw 1,fHz,25.345309,223.38459
+tower,draw 1,fHz,25.754104,223.38066
+tower,draw 1,fHz,26.1629,223.37666
+tower,draw 1,fHz,26.571695,223.3726
+tower,draw 1,fHz,26.98049,223.36847
+tower,draw 1,fHz,27.389286,223.36429
+tower,draw 1,fHz,27.798081,223.36004
+tower,draw 1,fHz,28.206876,223.35573
+tower,draw 1,fHz,28.615671,223.35135
+tower,draw 1,fHz,29.024467,223.34691
+tower,draw 1,fHz,29.433262,223.34241
+tower,draw 1,fHz,29.842057,223.33784
+tower,draw 1,fHz,30.250853,223.33322
+tower,draw 1,fHz,30.659648,223.32853
+tower,draw 1,fHz,31.068443,223.32377
+tower,draw 1,fHz,31.477239,223.31896
+tower,draw 1,fHz,31.886034,223.31408
+tower,draw 1,fHz,32.294829,223.30914
+tower,draw 1,fHz,32.703624,223.30413
+tower,draw 2,fHz,0,223.50166
+tower,draw 2,fHz,0.40887577,223.50163
+tower,draw 2,fHz,0.81775153,223.50154
+tower,draw 2,fHz,1.2266273,223.50139
+tower,draw 2,fHz,1.6355031,223.50117
+tower,draw 2,fHz,2.0443788,223.5009
+tower,draw 2,fHz,2.4532546,223.50056
+tower,draw 2,fHz,2.8621304,223.50017
+tower,draw 2,fHz,3.2710061,223.49971
+tower,draw 2,fHz,3.6798819,223.49919
+tower,draw 2,fHz,4.0887577,223.49861
+tower,draw 2,fHz,4.4976334,223.49797
+tower,draw 2,fHz,4.9065092,223.49727
+tower,draw 2,fHz,5.3153849,223.49651
+tower,draw 2,fHz,5.7242607,223.49568
+tower,draw 2,fHz,6.1331365,223.4948
+tower,draw 2,fHz,6.5420122,223.49385
+tower,draw 2,fHz,6.950888,223.49285
+tower,draw 2,fHz,7.3597638,223.49178
+tower,draw 2,fHz,7.7686395,223.49065
+tower,draw 2,fHz,8.1775153,223.48946
+tower,draw 2,fHz,8.5863911,223.48821
+tower,draw 2,fHz,8.9952668,223.4869
+tower,draw 2,fHz,9.4041426,223.48553
+tower,draw 2,fHz,9.8130184,223.4841
+tower,draw 2,fHz,10.221894,223.4826
+tower,draw 2,fHz,10.63077,223.48105
+tower,draw 2,fHz,11.039646,223.47943
+tower,draw 2,fHz,11.448521,223.47776
+tower,draw 2,fHz,11.857397,223.47602
+tower,draw 2,fHz,12.266273,223.47422
+tower,draw 2,fHz,12.675149,223.47236
+tower,draw 2,fHz,13.084024,223.47044
+tower,draw 2,fHz,13.4929,223.46846
+tower,draw 2,fHz,13.901776,223.46642
+tower,draw 2,fHz,14.310652,223.46431
+tower,draw 2,fHz,14.719528,223.46215
+tower,draw 2,fHz,15.128403,223.45992
+tower,draw 2,fHz,15.537279,223.45763
+tower,draw 2,fHz,15.946155,223.45529
+tower,draw 2,fHz,16.355031,223.45288
+tower,draw 2,fHz,16.763906,223.45041
+tower,draw 2,fHz,17.172782,223.44788
+tower,draw 2,fHz,17.581658,223.44529
+tower,draw 2,fHz,17.990534,223.44263
+tower,draw 2,fHz,18.399409,223.43992
+tower,draw 2,fHz,18.808285,223.43715
+tower,draw 2,fHz,19.217161,223.43431
+tower,draw 2,fHz,19.626037,223.43141
+tower,draw 2,fHz,20.034912,223.42846
+tower,draw 2,fHz,20.443788,223.42544
+tower,draw 2,fHz,20.852664,223.42236
+tower,draw 2,fHz,21.26154,223.41922
+tower,draw 2,fHz,21.670416,223.41602
+tower,draw 2,fHz,22.079291,223.41275
+tower,draw 2,fHz,22.488167,223.40943
+tower,draw 2,fHz,22.897043,223.40605
+tower,draw 2,fHz,23.305919,223.4026
+tower,draw 2,fHz,23.714794,223.3991
+tower,draw 2,fHz,24.12367,223.39553
+tower,draw 2,fHz,24.532546,223.3919
+tower,draw 2,fHz,24.941422,223.38821
+tower,draw 2,fHz,25.350297,223.38446
+tower,draw 2,fHz,25.759173,223.38065
+tower,draw 2,fHz,26.168049,223.37678
+tower,draw 2,fHz,26.576925,223.37285
+tower,draw 2,fHz,26.9858,223.36885
+tower,draw 2,fHz,27.394676,223.3648
+tower,draw 2,fHz,27.803552,223.36068
+tower,draw 2,fHz,28.212428,223.3565
+tower,draw 2,fHz,28.621304,223.35227
+tower,draw 2,fHz,29.030179,223.34797
+tower,draw 2,fHz,29.439055,223.34361
+tower,draw 2,fHz,29.847931,223.33919
+tower,draw 2,fHz,30.256807,223.3347
+tower,draw 2,fHz,30.665682,223.33016
+tower,draw 2,fHz,31.074558,223.32556
+tower,draw 2,fHz,31.483434,223.32089
+tower,draw 2,fHz,31.89231,223.31617
+tower,draw 2,fHz,32.301185,223.31138
+tower,draw 2,fHz,32.710061,223.30653
+tower,draw 3,fHz,0,223.49472
+tower,draw 3,fHz,0.40910802,223.49469
+tower,draw 3,fHz,0.81821605,223.4946
+tower,draw 3,fHz,1.2273241,223.49445
+tower,draw 3,fHz,1.6364321,223.49424
+tower,draw 3,fHz,2.0455401,223.49397
+tower,draw 3,fHz,2.4546481,223.49364
+tower,draw 3,fHz,2.8637562,223.49325
+tower,draw 3,fHz,3.2728642,223.49281
+tower,draw 3,fHz,3.6819722,223.4923
+tower,draw 3,fHz,4.0910802,223.49173
+tower,draw 3,fHz,4.5001883,223.4911
+tower,draw 3,fHz,4.9092963,223.49042
+tower,draw 3,fHz,5.3184043,223.48967
+tower,draw 3,fHz,5.7275123,223.48887
+tower,draw 3,fHz,6.1366203,223.488
+tower,draw 3,fHz,6.5457284,223.48708
+tower,draw 3,fHz,6.9548364,223.48609
+tower,draw 3,fHz,7.3639444,223.48505
+tower,draw 3,fHz,7.7730524,223.48394
+tower,draw 3,fHz,8.1821605,223.48278
+tower,draw 3,fHz,8.5912685,223.48156
+tower,draw 3,fHz,9.0003765,223.48027
+tower,draw 3,fHz,9.4094845,223.47893
+tower,draw 3,fHz,9.8185926,223.47753
+tower,draw 3,fHz,10.227701,223.47606
+tower,draw 3,fHz,10.636809,223.47454
+tower,draw 3,fHz,11.045917,223.47296
+tower,draw 3,fHz,11.455025,223.47132
+tower,draw 3,fHz,11.864133,223.46962
+tower,draw 3,fHz,12.273241,223.46786
+tower,draw 3,fHz,12.682349,223.46604
+tower,draw 3,fHz,13.091457,223.46416
+tower,draw 3,fHz,13.500565,223.46222
+tower,draw 3,fHz,13.909673,223.46022
+tower,draw 3,fHz,14.318781,223.45816
+tower,draw 3,fHz,14.727889,223.45604
+tower,draw 3,fHz,15.136997,223.45386
+tower,draw 3,fHz,15.546105,223.45163
+tower,draw 3,fHz,15.955213,223.44933
+tower,draw 3,fHz,16.364321,223.44697
+tower,draw 3,fHz,16.773429,223.44455
+tower,draw 3,fHz,17.182537,223.44208
+tower,draw 3,fHz,17.591645,223.43954
+tower,draw 3,fHz,18.000753,223.43694
+tower,draw 3,fHz,18.409861,223.43429
+tower,draw 3,fHz,18.818969,223.43157
+tower,draw 3,fHz,19.228077,223.4288
+tower,draw 3,fHz,19.637185,223.42596
+tower,draw 3,fHz,20.046293,223.42307
+tower,draw 3,fHz,20.455401,223.42011
+tower,draw 3,fHz,20.864509,223.4171
+tower,draw 3,fHz,21.273617,223.41403
+tower,draw 3,fHz,21.682725,223.41089
+tower,draw 3,fHz,22.091833,223.4077
+tower,draw 3,fHz,22.500941,223.40445
+tower,draw 3,fHz,22.910049,223.40114
+tower,draw 3,fHz,23.319157,223.39776
+tower,draw 3,fHz,23.728265,223.39433
+tower,draw 3,fHz,24.137373,223.39084
+tower,draw 3,fHz,24.546481,223.38729
+tower,draw 3,fHz,24.955589,223.38368
+tower,draw 3,fHz,25.364697,223.38001
+tower,draw 3,fHz,25.773805,223.37628
+tower,draw 3,fHz,26.182913,223.37249
+tower,draw 3,fHz,26.592021,223.36864
+tower,draw 3,fHz,27.00113,223.36473
+tower,draw 3,fHz,27.410238,223.36076
+tower,draw 3,fHz,27.819346,223.35673
+tower,draw 3,fHz,28.228454,223.35265
+tower,draw 3,fHz,28.637562,223.3485
+tower,draw 3,fHz,29.04667,223.34429
+tower,draw 3,fHz,29.455778,223.34002
+tower,draw 3,fHz,29.864886,223.3357
+tower,draw 3,fHz,30.273994,223.33131
+tower,draw 3,fHz,30.683102,223.32686
+tower,draw 3,fHz,31.09221,223.32236
+tower,draw 3,fHz,31.501318,223.31779
+tower,draw 3,fHz,31.910426,223.31317
+tower,draw 3,fHz,32.319534,223.30848
+tower,draw 3,fHz,32.728642,223.30374
+tower,draw 4,fHz,0,223.48522
+tower,draw 4,fHz,0.40902314,223.48519
+tower,draw 4,fHz,0.81804627,223.48511
+tower,draw 4,fHz,1.2270694,223.48498
+tower,draw 4,fHz,1.6360925,223.48479
+tower,draw 4,fHz,2.0451157,223.48455
+tower,draw 4,fHz,2.4541388,223.48425
+tower,draw 4,fHz,2.8631619,223.48391
+tower,draw 4,fHz,3.2721851,223.48351
+tower,draw 4,fHz,3.6812082,223.48305
+tower,draw 4,fHz,4.0902314,223.48254
+tower,draw 4,fHz,4.4992545,223.48198
+tower,draw 4,fHz,4.9082776,223.48137
+tower,draw 4,fHz,5.3173008,223.4807
+tower,draw 4,fHz,5.7263239,223.47998
+tower,draw 4,fHz,6.135347,223.4792
+tower,draw 4,fHz,6.5443702,223.47837
+tower,draw 4,fHz,6.9533933,223.47749
+tower,draw 4,fHz,7.3624164,223.47655
+tower,draw 4,fHz,7.7714396,223.47556
+tower,draw 4,fHz,8.1804627,223.47452
+tower,draw 4,fHz,8.5894858,223.47342
+tower,draw 4,fHz,8.998509,223.47227
+tower,draw 4,fHz,9.4075321,223.47107
+tower,draw 4,fHz,9.8165552,223.46981
+tower,draw 4,fHz,10.225578,223.4685
+tower,draw 4,fHz,10.634602,223.46714
+tower,draw 4,fHz,11.043625,223.46572
+tower,draw 4,fHz,11.452648,223.46425
+tower,draw 4,fHz,11.861671,223.46273
+tower,draw 4,fHz,12.270694,223.46115
+tower,draw 4,fHz,12.679717,223.45952
+tower,draw 4,fHz,13.08874,223.45783
+tower,draw 4,fHz,13.497763,223.4561
+tower,draw 4,fHz,13.906787,223.4543
+tower,draw 4,fHz,14.31581,223.45246
+tower,draw 4,fHz,14.724833,223.45056
+tower,draw 4,fHz,15.133856,223.44861
+tower,draw 4,fHz,15.542879,223.4466
+tower,draw 4,fHz,15.951902,223.44454
+tower,draw 4,fHz,16.360925,223.44243
+tower,draw 4,fHz,16.769949,223.44026
+tower,draw 4,fHz,17.178972,223.43804
+tower,draw 4,fHz,17.587995,223.43577
+tower,draw 4,fHz,17.997018,223.43345
+tower,draw 4,fHz,18.406041,223.43106
+tower,draw 4,fHz,18.815064,223.42863
+tower,draw 4,fHz,19.224087,223.42614
+tower,draw 4,fHz,19.63311,223.4236
+tower,draw 4,fHz,20.042134,223.42101
+tower,draw 4,fHz,20.451157,223.41836
+tower,draw 4,fHz,20.86018,223.41566
+tower,draw 4,fHz,21.269203,223.41291
+tower,draw 4,fHz,21.678226,223.4101
+tower,draw 4,fHz,22.087249,223.40724
+tower,draw 4,fHz,22.496272,223.40432
+tower,draw 4,fHz,22.905296,223.40135
+tower,draw 4,fHz,23.314319,223.39833
+tower,draw 4,fHz,23.723342,223.39526
+tower,draw 4,fHz,24.132365,223.39213
+tower,draw 4,fHz,24.541388,223.38895
+tower,draw 4,fHz,24.950411,223.38571
+tower,draw 4,fHz,25.359434,223.38242
+tower,draw 4,fHz,25.768458,223.37908
+tower,draw 4,fHz,26.177481,223.37568
+tower,draw 4,fHz,26.586504,223.37223
+tower,draw 4,fHz,26.995527,223.36873
+tower,draw 4,fHz,27.40455,223.36517
+tower,draw 4,fHz,27.813573,223.36156
+tower,draw 4,fHz,28.222596,223.3579
+tower,draw 4,fHz,28.631619,223.35418
+tower,draw 4,fHz,29.040643,223.35041
+tower,draw 4,fHz,29.449666,223.34659
+tower,draw 4,fHz,29.858689,223.34271
+tower,draw 4,fHz,30.267712,223.33878
+tower,draw 4,fHz,30.676735,223.33479
+tower,draw 4,fHz,31.085758,223.33076
+tower,draw 4,fHz,31.494781,223.32666
+tower,draw 4,fHz,31.903805,223.32252
+tower,draw 4,fHz,32.312828,223.31832
+tower,draw 4,fHz,32.721851,223.31407
+tower,draw 5,fHz,0,223.4847
+tower,draw 5,fHz,0.40917019,223.48468
+tower,draw 5,fHz,0.81834038,223.48459
+tower,draw 5,fHz,1.2275106,223.48446
+tower,draw 5,fHz,1.6366808,223.48427
+tower,draw 5,fHz,2.045851,223.48403
+tower,draw 5,fHz,2.4550211,223.48373
+tower,draw 5,fHz,2.8641913,223.48338
+tower,draw 5,fHz,3.2733615,223.48298
+tower,draw 5,fHz,3.6825317,223.48252
+tower,draw 5,fHz,4.0917019,223.48201
+tower,draw 5,fHz,4.5008721,223.48144
+tower,draw 5,fHz,4.9100423,223.48082
+tower,draw 5,fHz,5.3192125,223.48015
+tower,draw 5,fHz,5.7283827,223.47942
+tower,draw 5,fHz,6.1375529,223.47864
+tower,draw 5,fHz,6.546723,223.47781
+tower,draw 5,fHz,6.9558932,223.47692
+tower,draw 5,fHz,7.3650634,223.47597
+tower,draw 5,fHz,7.7742336,223.47498
+tower,draw 5,fHz,8.1834038,223.47393
+tower,draw 5,fHz,8.592574,223.47282
+tower,draw 5,fHz,9.0017442,223.47166
+tower,draw 5,fHz,9.4109144,223.47045
+tower,draw 5,fHz,9.8200846,223.46919
+tower,draw 5,fHz,10.229255,223.46787
+tower,draw 5,fHz,10.638425,223.46649
+tower,draw 5,fHz,11.047595,223.46506
+tower,draw 5,fHz,11.456765,223.46358
+tower,draw 5,fHz,11.865936,223.46205
+tower,draw 5,fHz,12.275106,223.46046
+tower,draw 5,fHz,12.684276,223.45881
+tower,draw 5,fHz,13.093446,223.45712
+tower,draw 5,fHz,13.502616,223.45537
+tower,draw 5,fHz,13.911786,223.45356
+tower,draw 5,fHz,14.320957,223.4517
+tower,draw 5,fHz,14.730127,223.44979
+tower,draw 5,fHz,15.139297,223.44782
+tower,draw 5,fHz,15.548467,223.4458
+tower,draw 5,fHz,15.957637,223.44373
+tower,draw 5,fHz,16.366808,223.4416
+tower,draw 5,fHz,16.775978,223.43942
+tower,draw 5,fHz,17.185148,223.43718
+tower,draw 5,fHz,17.594318,223.43489
+tower,draw 5,fHz,18.003488,223.43255
+tower,draw 5,fHz,18.412659,223.43015
+tower,draw 5,fHz,18.821829,223.4277
+tower,draw 5,fHz,19.230999,223.42519
+tower,draw 5,fHz,19.640169,223.42264
+tower,draw 5,fHz,20.049339,223.42002
+tower,draw 5,fHz,20.45851,223.41736
+tower,draw 5,fHz,20.86768,223.41463
+tower,draw 5,fHz,21.27685,223.41186
+tower,draw 5,fHz,21.68602,223.40903
+tower,draw 5,fHz,22.09519,223.40615
+tower,draw 5,fHz,22.50436,223.40321
+tower,draw 5,fHz,22.913531,223.40022
+tower,draw 5,fHz,23.322701,223.39718
+tower,draw 5,fHz,23.731871,223.39408
+tower,draw 5,fHz,24.141041,223.39093
+tower,draw 5,fHz,24.550211,223.38772
+tower,draw 5,fHz,24.959382,223.38446
+tower,draw 5,fHz,25.368552,223.38115
+tower,draw 5,fHz,25.777722,223.37778
+tower,draw 5,fHz,26.186892,223.37436
+tower,draw 5,fHz,26.596062,223.37089
+tower,draw 5,fHz,27.005233,223.36736
+tower,draw 5,fHz,27.414403,223.36377
+tower,draw 5,fHz,27.823573,223.36014
+tower,draw 5,fHz,28.232743,223.35645
+tower,draw 5,fHz,28.641913,223.3527
+tower,draw 5,fHz,29.051084,223.3489
+tower,draw 5,fHz,29.460254,223.34505
+tower,draw 5,fHz,29.869424,223.34115
+tower,draw 5,fHz,30.278594,223.33719
+tower,draw 5,fHz,30.687764,223.33317
+tower,draw 5,fHz,31.096934,223.3291
+tower,draw 5,fHz,31.506105,223.32498
+tower,draw 5,fHz,31.915275,223.32081
+tower,draw 5,fHz,32.324445,223.31658
+tower,draw 5,fHz,32.733615,223.31229
+tower,draw 6,fHz,0,223.50391
+tower,draw 6,fHz,0.40906856,223.50388
+tower,draw 6,fHz,0.81813711,223.50379
+tower,draw 6,fHz,1.2272057,223.50363
+tower,draw 6,fHz,1.6362742,223.50341
+tower,draw 6,fHz,2.0453428,223.50314
+tower,draw 6,fHz,2.4544113,223.50279
+tower,draw 6,fHz,2.8634799,223.50239
+tower,draw 6,fHz,3.2725484,223.50192
+tower,draw 6,fHz,3.681617,223.5014
+tower,draw 6,fHz,4.0906856,223.50081
+tower,draw 6,fHz,4.4997541,223.50016
+tower,draw 6,fHz,4.9088227,223.49944
+tower,draw 6,fHz,5.3178912,223.49867
+tower,draw 6,fHz,5.7269598,223.49783
+tower,draw 6,fHz,6.1360283,223.49693
+tower,draw 6,fHz,6.5450969,223.49597
+tower,draw 6,fHz,6.9541654,223.49494
+tower,draw 6,fHz,7.363234,223.49386
+tower,draw 6,fHz,7.7723026,223.49271
+tower,draw 6,fHz,8.1813711,223.4915
+tower,draw 6,fHz,8.5904397,223.49022
+tower,draw 6,fHz,8.9995082,223.48889
+tower,draw 6,fHz,9.4085768,223.48749
+tower,draw 6,fHz,9.8176453,223.48603
+tower,draw 6,fHz,10.226714,223.48451
+tower,draw 6,fHz,10.635782,223.48293
+tower,draw 6,fHz,11.044851,223.48129
+tower,draw 6,fHz,11.45392,223.47958
+tower,draw 6,fHz,11.862988,223.47781
+tower,draw 6,fHz,12.272057,223.47598
+tower,draw 6,fHz,12.681125,223.47409
+tower,draw 6,fHz,13.090194,223.47213
+tower,draw 6,fHz,13.499262,223.47011
+tower,draw 6,fHz,13.908331,223.46803
+tower,draw 6,fHz,14.317399,223.46589
+tower,draw 6,fHz,14.726468,223.46369
+tower,draw 6,fHz,15.135537,223.46142
+tower,draw 6,fHz,15.544605,223.4591
+tower,draw 6,fHz,15.953674,223.45671
+tower,draw 6,fHz,16.362742,223.45426
+tower,draw 6,fHz,16.771811,223.45174
+tower,draw 6,fHz,17.180879,223.44917
+tower,draw 6,fHz,17.589948,223.44653
+tower,draw 6,fHz,17.999016,223.44383
+tower,draw 6,fHz,18.408085,223.44107
+tower,draw 6,fHz,18.817154,223.43824
+tower,draw 6,fHz,19.226222,223.43535
+tower,draw 6,fHz,19.635291,223.43241
+tower,draw 6,fHz,20.044359,223.4294
+tower,draw 6,fHz,20.453428,223.42632
+tower,draw 6,fHz,20.862496,223.42319
+tower,draw 6,fHz,21.271565,223.41999
+tower,draw 6,fHz,21.680633,223.41673
+tower,draw 6,fHz,22.089702,223.41341
+tower,draw 6,fHz,22.498771,223.41003
+tower,draw 6,fHz,22.907839,223.40659
+tower,draw 6,fHz,23.316908,223.40308
+tower,draw 6,fHz,23.725976,223.39951
+tower,draw 6,fHz,24.135045,223.39588
+tower,draw 6,fHz,24.544113,223.39219
+tower,draw 6,fHz,24.953182,223.38843
+tower,draw 6,fHz,25.36225,223.38461
+tower,draw 6,fHz,25.771319,223.38073
+tower,draw 6,fHz,26.180388,223.37679
+tower,draw 6,fHz,26.589456,223.37279
+tower,draw 6,fHz,26.998525,223.36872
+tower,draw 6,fHz,27.407593,223.3646
+tower,draw 6,fHz,27.816662,223.36041
+tower,draw 6,fHz,28.22573,223.35615
+tower,draw 6,fHz,28.634799,223.35184
+tower,draw 6,fHz,29.043867,223.34746
+tower,draw 6,fHz,29.452936,223.34303
+tower,draw 6,fHz,29.862005,223.33853
+tower,draw 6,fHz,30.271073,223.33396
+tower,draw 6,fHz,30.680142,223.32934
+tower,draw 6,fHz,31.08921,223.32465
+tower,draw 6,fHz,31.498279,223.31991
+tower,draw 6,fHz,31.907347,223.31509
+tower,draw 6,fHz,32.316416,223.31022
+tower,draw 6,fHz,32.725484,223.30529
+tower,draw 7,fHz,0,223.50429
+tower,draw 7,fHz,0.40878388,223.50425
+tower,draw 7,fHz,0.81756776,223.50415
+tower,draw 7,fHz,1.2263516,223.50399
+tower,draw 7,fHz,1.6351355,223.50376
+tower,draw 7,fHz,2.0439194,223.50346
+tower,draw 7,fHz,2.4527033,223.5031
+tower,draw 7,fHz,2.8614872,223.50267
+tower,draw 7,fHz,3.270271,223.50217
+tower,draw 7,fHz,3.6790549,223.50161
+tower,draw 7,fHz,4.0878388,223.50098
+tower,draw 7,fHz,4.4966227,223.50029
+tower,draw 7,fHz,4.9054066,223.49953
+tower,draw 7,fHz,5.3141904,223.4987
+tower,draw 7,fHz,5.7229743,223.49781
+tower,draw 7,fHz,6.1317582,223.49685
+tower,draw 7,fHz,6.5405421,223.49582
+tower,draw 7,fHz,6.949326,223.49473
+tower,draw 7,fHz,7.3581098,223.49358
+tower,draw 7,fHz,7.7668937,223.49235
+tower,draw 7,fHz,8.1756776,223.49106
+tower,draw 7,fHz,8.5844615,223.48971
+tower,draw 7,fHz,8.9932454,223.48829
+tower,draw 7,fHz,9.4020292,223.4868
+tower,draw 7,fHz,9.8108131,223.48525
+tower,draw 7,fHz,10.219597,223.48363
+tower,draw 7,fHz,10.628381,223.48194
+tower,draw 7,fHz,11.037165,223.48019
+tower,draw 7,fHz,11.445949,223.47837
+tower,draw 7,fHz,11.854733,223.47649
+tower,draw 7,fHz,12.263516,223.47454
+tower,draw 7,fHz,12.6723,223.47252
+tower,draw 7,fHz,13.081084,223.47044
+tower,draw 7,fHz,13.489868,223.46829
+tower,draw 7,fHz,13.898652,223.46608
+tower,draw 7,fHz,14.307436,223.4638
+tower,draw 7,fHz,14.71622,223.46145
+tower,draw 7,fHz,15.125004,223.45904
+tower,draw 7,fHz,15.533787,223.45656
+tower,draw 7,fHz,15.942571,223.45401
+tower,draw 7,fHz,16.351355,223.4514
+tower,draw 7,fHz,16.760139,223.44873
+tower,draw 7,fHz,17.168923,223.44598
+tower,draw 7,fHz,17.577707,223.44317
+tower,draw 7,fHz,17.986491,223.4403
+tower,draw 7,fHz,18.395275,223.43736
+tower,draw 7,fHz,18.804058,223.43435
+tower,draw 7,fHz,19.212842,223.43128
+tower,draw 7,fHz,19.621626,223.42814
+tower,draw 7,fHz,20.03041,223.42493
+tower,draw 7,fHz,20.439194,223.42166
+tower,draw 7,fHz,20.847978,223.41832
+tower,draw 7,fHz,21.256762,223.41492
+tower,draw 7,fHz,21.665546,223.41144
+tower,draw 7,fHz,22.07433,223.40791
+tower,draw 7,fHz,22.483113,223.40431
+tower,draw 7,fHz,22.891897,223.40064
+tower,draw 7,fHz,23.300681,223.3969
+tower,draw 7,fHz,23.709465,223.3931
+tower,draw 7,fHz,24.118249,223.38923
+tower,draw 7,fHz,24.527033,223.3853
+tower,draw 7,fHz,24.935817,223.3813
+tower,draw 7,fHz,25.344601,223.37724
+tower,draw 7,fHz,25.753384,223.37311
+tower,draw 7,fHz,26.162168,223.36891
+tower,draw 7,fHz,26.570952,223.36464
+tower,draw 7,fHz,26.979736,223.36031
+tower,draw 7,fHz,27.38852,223.35592
+tower,draw 7,fHz,27.797304,223.35146
+tower,draw 7,fHz,28.206088,223.34693
+tower,draw 7,fHz,28.614872,223.34234
+tower,draw 7,fHz,29.023655,223.33767
+tower,draw 7,fHz,29.432439,223.33295
+tower,draw 7,fHz,29.841223,223.32816
+tower,draw 7,fHz,30.250007,223.3233
+tower,draw 7,fHz,30.658791,223.31837
+tower,draw 7,fHz,31.067575,223.31338
+tower,draw 7,fHz,31.476359,223.30833
+tower,draw 7,fHz,31.885143,223.3032
+tower,draw 7,fHz,32.293927,223.29801
+tower,draw 7,fHz,32.70271,223.29276
+tower,draw 8,fHz,0,223.50437
+tower,draw 8,fHz,0.40877663,223.50434
+tower,draw 8,fHz,0.81755327,223.50424
+tower,draw 8,fHz,1.2263299,223.50409
+tower,draw 8,fHz,1.6351065,223.50387
+tower,draw 8,fHz,2.0438832,223.50359
+tower,draw 8,fHz,2.4526598,223.50324
+tower,draw 8,fHz,2.8614364,223.50283
+tower,draw 8,fHz,3.2702131,223.50237
+tower,draw 8,fHz,3.6789897,223.50183
+tower,draw 8,fHz,4.0877663,223.50124
+tower,draw 8,fHz,4.496543,223.50058
+tower,draw 8,fHz,4.9053196,223.49986
+tower,draw 8,fHz,5.3140962,223.49908
+tower,draw 8,fHz,5.7228729,223.49823
+tower,draw 8,fHz,6.1316495,223.49733
+tower,draw 8,fHz,6.5404261,223.49635
+tower,draw 8,fHz,6.9492028,223.49532
+tower,draw 8,fHz,7.3579794,223.49423
+tower,draw 8,fHz,7.766756,223.49307
+tower,draw 8,fHz,8.1755327,223.49185
+tower,draw 8,fHz,8.5843093,223.49056
+tower,draw 8,fHz,8.9930859,223.48922
+tower,draw 8,fHz,9.4018626,223.48781
+tower,draw 8,fHz,9.8106392,223.48634
+tower,draw 8,fHz,10.219416,223.4848
+tower,draw 8,fHz,10.628192,223.48321
+tower,draw 8,fHz,11.036969,223.48155
+tower,draw 8,fHz,11.445746,223.47983
+tower,draw 8,fHz,11.854522,223.47804
+tower,draw 8,fHz,12.263299,223.47619
+tower,draw 8,fHz,12.672076,223.47429
+tower,draw 8,fHz,13.080852,223.47231
+tower,draw 8,fHz,13.489629,223.47028
+tower,draw 8,fHz,13.898406,223.46818
+tower,draw 8,fHz,14.307182,223.46602
+tower,draw 8,fHz,14.715959,223.4638
+tower,draw 8,fHz,15.124735,223.46151
+tower,draw 8,fHz,15.533512,223.45917
+tower,draw 8,fHz,15.942289,223.45676
+tower,draw 8,fHz,16.351065,223.45428
+tower,draw 8,fHz,16.759842,223.45175
+tower,draw 8,fHz,17.168619,223.44915
+tower,draw 8,fHz,17.577395,223.44649
+tower,draw 8,fHz,17.986172,223.44376
+tower,draw 8,fHz,18.394949,223.44098
+tower,draw 8,fHz,18.803725,223.43813
+tower,draw 8,fHz,19.212502,223.43522
+tower,draw 8,fHz,19.621278,223.43224
+tower,draw 8,fHz,20.030055,223.42921
+tower,draw 8,fHz,20.438832,223.42611
+tower,draw 8,fHz,20.847608,223.42295
+tower,draw 8,fHz,21.256385,223.41972
+tower,draw 8,fHz,21.665162,223.41644
+tower,draw 8,fHz,22.073938,223.41309
+tower,draw 8,fHz,22.482715,223.40967
+tower,draw 8,fHz,22.891492,223.4062
+tower,draw 8,fHz,23.300268,223.40266
+tower,draw 8,fHz,23.709045,223.39906
+tower,draw 8,fHz,24.117821,223.3954
+tower,draw 8,fHz,24.526598,223.39167
+tower,draw 8,fHz,24.935375,223.38789
+tower,draw 8,fHz,25.344151,223.38404
+tower,draw 8,fHz,25.752928,223.38012
+tower,draw 8,fHz,26.161705,223.37615
+tower,draw 8,fHz,26.570481,223.37211
+tower,draw 8,fHz,26.979258,223.36801
+tower,draw 8,fHz,27.388034,223.36384
+tower,draw 8,fHz,27.796811,223.35962
+tower,draw 8,fHz,28.205588,223.35533
+tower,draw 8,fHz,28.614364,223.35098
+tower,draw 8,fHz,29.023141,223.34656
+tower,draw 8,fHz,29.431918,223.34209
+tower,draw 8,fHz,29.840694,223.33755
+tower,draw 8,fHz,30.249471,223.33295
+tower,draw 8,fHz,30.658248,223.32828
+tower,draw 8,fHz,31.067024,223.32356
+tower,draw 8,fHz,31.475801,223.31877
+tower,draw 8,fHz,31.884577,223.31391
+tower,draw 8,fHz,32.293354,223.309
+tower,draw 8,fHz,32.702131,223.30402
+tower,draw 9,fHz,0,223.43842
+tower,draw 9,fHz,0.41298965,223.4384
+tower,draw 9,fHz,0.82597929,223.43835
+tower,draw 9,fHz,1.2389689,223.43827
+tower,draw 9,fHz,1.6519586,223.43816
+tower,draw 9,fHz,2.0649482,223.43801
+tower,draw 9,fHz,2.4779379,223.43783
+tower,draw 9,fHz,2.8909275,223.43762
+tower,draw 9,fHz,3.3039172,223.43738
+tower,draw 9,fHz,3.7169068,223.43711
+tower,draw 9,fHz,4.1298965,223.4368
+tower,draw 9,fHz,4.5428861,223.43646
+tower,draw 9,fHz,4.9558758,223.43609
+tower,draw 9,fHz,5.3688654,223.43569
+tower,draw 9,fHz,5.781855,223.43525
+tower,draw 9,fHz,6.1948447,223.43478
+tower,draw 9,fHz,6.6078343,223.43428
+tower,draw 9,fHz,7.020824,223.43375
+tower,draw 9,fHz,7.4338136,223.43318
+tower,draw 9,fHz,7.8468033,223.43258
+tower,draw 9,fHz,8.2597929,223.43195
+tower,draw 9,fHz,8.6727826,223.43129
+tower,draw 9,fHz,9.0857722,223.4306
+tower,draw 9,fHz,9.4987619,223.42987
+tower,draw 9,fHz,9.9117515,223.42911
+tower,draw 9,fHz,10.324741,223.42832
+tower,draw 9,fHz,10.737731,223.42749
+tower,draw 9,fHz,11.15072,223.42664
+tower,draw 9,fHz,11.56371,223.42575
+tower,draw 9,fHz,11.9767,223.42483
+tower,draw 9,fHz,12.389689,223.42387
+tower,draw 9,fHz,12.802679,223.42289
+tower,draw 9,fHz,13.215669,223.42187
+tower,draw 9,fHz,13.628658,223.42082
+tower,draw 9,fHz,14.041648,223.41974
+tower,draw 9,fHz,14.454638,223.41862
+tower,draw 9,fHz,14.867627,223.41747
+tower,draw 9,fHz,15.280617,223.41629
+tower,draw 9,fHz,15.693607,223.41508
+tower,draw 9,fHz,16.106596,223.41384
+tower,draw 9,fHz,16.519586,223.41256
+tower,draw 9,fHz,16.932575,223.41125
+tower,draw 9,fHz,17.345565,223.40991
+tower,draw 9,fHz,17.758555,223.40854
+tower,draw 9,fHz,18.171544,223.40713
+tower,draw 9,fHz,18.584534,223.40569
+tower,draw 9,fHz,18.997524,223.40422
+tower,draw 9,fHz,19.410513,223.40272
+tower,draw 9,fHz,19.823503,223.40119
+tower,draw 9,fHz,20.236493,223.39962
+tower,draw 9,fHz,20.649482,223.39802
+tower,draw 9,fHz,21.062472,223.39639
+tower,draw 9,fHz,21.475462,223.39472
+tower,draw 9,fHz,21.888451,223.39303
+tower,draw 9,fHz,22.301441,223.3913
+tower,draw 9,fHz,22.714431,223.38954
+tower,draw 9,fHz,23.12742,223.38774
+tower,draw 9,fHz,23.54041,223.38592
+tower,draw 9,fHz,23.953399,223.38406
+tower,draw 9,fHz,24.366389,223.38217
+tower,draw 9,fHz,24.779379,223.38024
+tower,draw 9,fHz,25.192368,223.37829
+tower,draw 9,fHz,25.605358,223.3763
+tower,draw 9,fHz,26.018348,223.37428
+tower,draw 9,fHz,26.431337,223.37223
+tower,draw 9,fHz,26.844327,223.37014
+tower,draw 9,fHz,27.257317,223.36803
+tower,draw 9,fHz,27.670306,223.36588
+tower,draw 9,fHz,28.083296,223.3637
+tower,draw 9,fHz,28.496286,223.36148
+tower,draw 9,fHz,28.909275,223.35924
+tower,draw 9,fHz,29.322265,223.35696
+tower,draw 9,fHz,29.735255,223.35465
+tower,draw 9,fHz,30.148244,223.35231
+tower,draw 9,fHz,30.561234,223.34993
+tower,draw 9,fHz,30.974223,223.34752
+tower,draw 9,fHz,31.387213,223.34508
+tower,draw 9,fHz,31.800203,223.34261
+tower,draw 9,fHz,32.213192,223.34011
+tower,draw 9,fHz,32.626182,223.33757
+tower,draw 9,fHz,33.039172,223.335
+tower,draw 10,fHz,0,223.5083
+tower,draw 10,fHz,0.40876184,223.50827
+tower,draw 10,fHz,0.81752369,223.50817
+tower,draw 10,fHz,1.2262855,223.50802
+tower,draw 10,fHz,1.6350474,223.5078
+tower,draw 10,fHz,2.0438092,223.50751
+tower,draw 10,fHz,2.4525711,223.50717
+tower,draw 10,fHz,2.8613329,223.50676
+tower,draw 10,fHz,3.2700948,223.50629
+tower,draw 10,fHz,3.6788566,223.50576
+tower,draw 10,fHz,4.0876184,223.50516
+tower,draw 10,fHz,4.4963803,223.5045
+tower,draw 10,fHz,4.9051421,223.50378
+tower,draw 10,fHz,5.313904,223.503
+tower,draw 10,fHz,5.7226658,223.50215
+tower,draw 10,fHz,6.1314277,223.50124
+tower,draw 10,fHz,6.5401895,223.50027
+tower,draw 10,fHz,6.9489514,223.49923
+tower,draw 10,fHz,7.3577132,223.49813
+tower,draw 10,fHz,7.766475,223.49697
+tower,draw 10,fHz,8.1752369,223.49575
+tower,draw 10,fHz,8.5839987,223.49446
+tower,draw 10,fHz,8.9927606,223.49311
+tower,draw 10,fHz,9.4015224,223.4917
+tower,draw 10,fHz,9.8102843,223.49023
+tower,draw 10,fHz,10.219046,223.48869
+tower,draw 10,fHz,10.627808,223.48709
+tower,draw 10,fHz,11.03657,223.48543
+tower,draw 10,fHz,11.445332,223.4837
+tower,draw 10,fHz,11.854093,223.48191
+tower,draw 10,fHz,12.262855,223.48006
+tower,draw 10,fHz,12.671617,223.47815
+tower,draw 10,fHz,13.080379,223.47617
+tower,draw 10,fHz,13.489141,223.47413
+tower,draw 10,fHz,13.897903,223.47203
+tower,draw 10,fHz,14.306665,223.46987
+tower,draw 10,fHz,14.715426,223.46764
+tower,draw 10,fHz,15.124188,223.46535
+tower,draw 10,fHz,15.53295,223.463
+tower,draw 10,fHz,15.941712,223.46058
+tower,draw 10,fHz,16.350474,223.4581
+tower,draw 10,fHz,16.759236,223.45556
+tower,draw 10,fHz,17.167997,223.45296
+tower,draw 10,fHz,17.576759,223.45029
+tower,draw 10,fHz,17.985521,223.44756
+tower,draw 10,fHz,18.394283,223.44477
+tower,draw 10,fHz,18.803045,223.44191
+tower,draw 10,fHz,19.211807,223.439
+tower,draw 10,fHz,19.620569,223.43602
+tower,draw 10,fHz,20.02933,223.43297
+tower,draw 10,fHz,20.438092,223.42987
+tower,draw 10,fHz,20.846854,223.4267
+tower,draw 10,fHz,21.255616,223.42347
+tower,draw 10,fHz,21.664378,223.42017
+tower,draw 10,fHz,22.07314,223.41682
+tower,draw 10,fHz,22.481901,223.4134
+tower,draw 10,fHz,22.890663,223.40991
+tower,draw 10,fHz,23.299425,223.40637
+tower,draw 10,fHz,23.708187,223.40276
+tower,draw 10,fHz,24.116949,223.39909
+tower,draw 10,fHz,24.525711,223.39536
+tower,draw 10,fHz,24.934473,223.39156
+tower,draw 10,fHz,25.343234,223.3877
+tower,draw 10,fHz,25.751996,223.38378
+tower,draw 10,fHz,26.160758,223.3798
+tower,draw 10,fHz,26.56952,223.37575
+tower,draw 10,fHz,26.978282,223.37164
+tower,draw 10,fHz,27.387044,223.36747
+tower,draw 10,fHz,27.795805,223.36323
+tower,draw 10,fHz,28.204567,223.35893
+tower,draw 10,fHz,28.613329,223.35457
+tower,draw 10,fHz,29.022091,223.35015
+tower,draw 10,fHz,29.430853,223.34566
+tower,draw 10,fHz,29.839615,223.34111
+tower,draw 10,fHz,30.248376,223.3365
+tower,draw 10,fHz,30.657138,223.33183
+tower,draw 10,fHz,31.0659,223.32709
+tower,draw 10,fHz,31.474662,223.32229
+tower,draw 10,fHz,31.883424,223.31743
+tower,draw 10,fHz,32.292186,223.3125
+tower,draw 10,fHz,32.700948,223.30751
+tower,full model,fHz,12.671216,223.4557
+tower,full model,fHz,11.969366,223.47653
+tower,full model,fHz,11.333592,223.47631
+tower,full model,fHz,10.754201,223.47505
+tower,full model,fHz,10.223183,223.50138
+tower,full model,fHz,9.7323871,223.36749
+tower,full model,fHz,9.28596,224.06094
+tower,full model,fHz,12.716166,223.42203
+tower,full model,fHz,12.010926,223.48477
+tower,full model,fHz,11.371235,223.47347
+tower,full model,fHz,10.788626,223.47967
+tower,full model,fHz,10.254498,223.47669
+tower,full model,fHz,9.7626524,223.4998
+tower,full model,fHz,9.306079,223.39409
+tower,full model,fHz,8.8888036,223.87831
+tower,full model,fHz,12.719222,223.43396
+tower,full model,fHz,12.013028,223.48096
+tower,full model,fHz,11.373244,223.47454
+tower,full model,fHz,10.790527,223.47937
+tower,full model,fHz,10.256342,223.47656
+tower,full model,fHz,9.7644003,223.50285
+tower,full model,fHz,9.3077676,223.36841
+tower,full model,fHz,8.8910954,224.06258
+tower,full model,fHz,3.525512,223.4766
+tower,full model,fHz,3.4015807,223.49317
+tower,full model,fHz,3.2823375,223.4905
+tower,full model,fHz,3.1676461,223.48675
+tower,full model,fHz,3.0573635,223.51211
+tower,full model,fHz,2.9507718,223.37424
+tower,full model,fHz,2.8506848,224.07109
+tower,full model,fHz,3.5216994,223.44545
+tower,full model,fHz,3.398142,223.50082
+tower,full model,fHz,3.2789731,223.48802
+tower,full model,fHz,3.1644221,223.49163
+tower,full model,fHz,3.0541748,223.48679
+tower,full model,fHz,2.9481485,223.50901
+tower,full model,fHz,2.8456284,223.40042
+tower,full model,fHz,2.7491523,223.8858
+tower,full model,fHz,3.5281353,223.45646
+tower,full model,fHz,3.4042007,223.4974
+tower,full model,fHz,3.2848389,223.48895
+tower,full model,fHz,3.1700662,223.49138
+tower,full model,fHz,3.0596187,223.48664
+tower,full model,fHz,2.9533877,223.51218
+tower,full model,fHz,2.850681,223.37424
+tower,full model,fHz,2.7542232,224.07121
+tower,draw 1,damping_ratio,0,0.01109291
+tower,draw 1,damping_ratio,0.40879531,0.011100658
+tower,draw 1,damping_ratio,0.81759061,0.0111239
+tower,draw 1,damping_ratio,1.2263859,0.011162637
+tower,draw 1,damping_ratio,1.6351812,0.011216869
+tower,draw 1,damping_ratio,2.0439765,0.011286596
+tower,draw 1,damping_ratio,2.4527718,0.011371818
+tower,draw 1,damping_ratio,2.8615671,0.011472535
+tower,draw 1,damping_ratio,3.2703624,0.011588748
+tower,draw 1,damping_ratio,3.6791578,0.011720456
+tower,draw 1,damping_ratio,4.0879531,0.011867661
+tower,draw 1,damping_ratio,4.4967484,0.012030361
+tower,draw 1,damping_ratio,4.9055437,0.012208558
+tower,draw 1,damping_ratio,5.314339,0.012402251
+tower,draw 1,damping_ratio,5.7231343,0.012611441
+tower,draw 1,damping_ratio,6.1319296,0.012836129
+tower,draw 1,damping_ratio,6.5407249,0.013076314
+tower,draw 1,damping_ratio,6.9495202,0.013331998
+tower,draw 1,damping_ratio,7.3583155,0.01360318
+tower,draw 1,damping_ratio,7.7671108,0.013889861
+tower,draw 1,damping_ratio,8.1759061,0.014192042
+tower,draw 1,damping_ratio,8.5847014,0.014509723
+tower,draw 1,damping_ratio,8.9934967,0.014842904
+tower,draw 1,damping_ratio,9.402292,0.015191587
+tower,draw 1,damping_ratio,9.8110873,0.015555771
+tower,draw 1,damping_ratio,10.219883,0.015935457
+tower,draw 1,damping_ratio,10.628678,0.016330647
+tower,draw 1,damping_ratio,11.037473,0.01674134
+tower,draw 1,damping_ratio,11.446269,0.017167537
+tower,draw 1,damping_ratio,11.855064,0.01760924
+tower,draw 1,damping_ratio,12.263859,0.018066448
+tower,draw 1,damping_ratio,12.672654,0.018539163
+tower,draw 1,damping_ratio,13.08145,0.019027385
+tower,draw 1,damping_ratio,13.490245,0.019531115
+tower,draw 1,damping_ratio,13.89904,0.020050355
+tower,draw 1,damping_ratio,14.307836,0.020585104
+tower,draw 1,damping_ratio,14.716631,0.021135365
+tower,draw 1,damping_ratio,15.125426,0.021701137
+tower,draw 1,damping_ratio,15.534222,0.022282421
+tower,draw 1,damping_ratio,15.943017,0.02287922
+tower,draw 1,damping_ratio,16.351812,0.023491533
+tower,draw 1,damping_ratio,16.760608,0.024119362
+tower,draw 1,damping_ratio,17.169403,0.024762708
+tower,draw 1,damping_ratio,17.578198,0.025421571
+tower,draw 1,damping_ratio,17.986993,0.026095954
+tower,draw 1,damping_ratio,18.395789,0.026785857
+tower,draw 1,damping_ratio,18.804584,0.027491281
+tower,draw 1,damping_ratio,19.213379,0.028212227
+tower,draw 1,damping_ratio,19.622175,0.028948698
+tower,draw 1,damping_ratio,20.03097,0.029700693
+tower,draw 1,damping_ratio,20.439765,0.030468215
+tower,draw 1,damping_ratio,20.848561,0.031251264
+tower,draw 1,damping_ratio,21.257356,0.032049842
+tower,draw 1,damping_ratio,21.666151,0.03286395
+tower,draw 1,damping_ratio,22.074947,0.03369359
+tower,draw 1,damping_ratio,22.483742,0.034538763
+tower,draw 1,damping_ratio,22.892537,0.03539947
+tower,draw 1,damping_ratio,23.301332,0.036275713
+tower,draw 1,damping_ratio,23.710128,0.037167494
+tower,draw 1,damping_ratio,24.118923,0.038074814
+tower,draw 1,damping_ratio,24.527718,0.038997673
+tower,draw 1,damping_ratio,24.936514,0.039936075
+tower,draw 1,damping_ratio,25.345309,0.040890021
+tower,draw 1,damping_ratio,25.754104,0.041859511
+tower,draw 1,damping_ratio,26.1629,0.042844549
+tower,draw 1,damping_ratio,26.571695,0.043845135
+tower,draw 1,damping_ratio,26.98049,0.044861271
+tower,draw 1,damping_ratio,27.389286,0.045892959
+tower,draw 1,damping_ratio,27.798081,0.046940201
+tower,draw 1,damping_ratio,28.206876,0.048002998
+tower,draw 1,damping_ratio,28.615671,0.049081353
+tower,draw 1,damping_ratio,29.024467,0.050175266
+tower,draw 1,damping_ratio,29.433262,0.05128474
+tower,draw 1,damping_ratio,29.842057,0.052409778
+tower,draw 1,damping_ratio,30.250853,0.05355038
+tower,draw 1,damping_ratio,30.659648,0.054706548
+tower,draw 1,damping_ratio,31.068443,0.055878285
+tower,draw 1,damping_ratio,31.477239,0.057065593
+tower,draw 1,damping_ratio,31.886034,0.058268473
+tower,draw 1,damping_ratio,32.294829,0.059486928
+tower,draw 1,damping_ratio,32.703624,0.06072096
+tower,draw 2,damping_ratio,0,0.011206277
+tower,draw 2,damping_ratio,0.40887577,0.011213982
+tower,draw 2,damping_ratio,0.81775153,0.011237095
+tower,draw 2,damping_ratio,1.2266273,0.011275618
+tower,draw 2,damping_ratio,1.6355031,0.011329551
+tower,draw 2,damping_ratio,2.0443788,0.011398892
+tower,draw 2,damping_ratio,2.4532546,0.011483643
+tower,draw 2,damping_ratio,2.8621304,0.011583804
+tower,draw 2,damping_ratio,3.2710061,0.011699375
+tower,draw 2,damping_ratio,3.6798819,0.011830355
+tower,draw 2,damping_ratio,4.0887577,0.011976746
+tower,draw 2,damping_ratio,4.4976334,0.012138547
+tower,draw 2,damping_ratio,4.9065092,0.012315759
+tower,draw 2,damping_ratio,5.3153849,0.012508382
+tower,draw 2,damping_ratio,5.7242607,0.012716416
+tower,draw 2,damping_ratio,6.1331365,0.012939862
+tower,draw 2,damping_ratio,6.5420122,0.01317872
+tower,draw 2,damping_ratio,6.950888,0.01343299
+tower,draw 2,damping_ratio,7.3597638,0.013702673
+tower,draw 2,damping_ratio,7.7686395,0.013987769
+tower,draw 2,damping_ratio,8.1775153,0.014288279
+tower,draw 2,damping_ratio,8.5863911,0.014604203
+tower,draw 2,damping_ratio,8.9952668,0.014935542
+tower,draw 2,damping_ratio,9.4041426,0.015282297
+tower,draw 2,damping_ratio,9.8130184,0.015644467
+tower,draw 2,damping_ratio,10.221894,0.016022053
+tower,draw 2,damping_ratio,10.63077,0.016415057
+tower,draw 2,damping_ratio,11.039646,0.016823478
+tower,draw 2,damping_ratio,11.448521,0.017247318
+tower,draw 2,damping_ratio,11.857397,0.017686576
+tower,draw 2,damping_ratio,12.266273,0.018141255
+tower,draw 2,damping_ratio,12.675149,0.018611354
+tower,draw 2,damping_ratio,13.084024,0.019096874
+tower,draw 2,damping_ratio,13.4929,0.019597817
+tower,draw 2,damping_ratio,13.901776,0.020114182
+tower,draw 2,damping_ratio,14.310652,0.020645971
+tower,draw 2,damping_ratio,14.719528,0.021193185
+tower,draw 2,damping_ratio,15.128403,0.021755824
+tower,draw 2,damping_ratio,15.537279,0.02233389
+tower,draw 2,damping_ratio,15.946155,0.022927383
+tower,draw 2,damping_ratio,16.355031,0.023536304
+tower,draw 2,damping_ratio,16.763906,0.024160655
+tower,draw 2,damping_ratio,17.172782,0.024800436
+tower,draw 2,damping_ratio,17.581658,0.025455649
+tower,draw 2,damping_ratio,17.990534,0.026126294
+tower,draw 2,damping_ratio,18.399409,0.026812373
+tower,draw 2,damping_ratio,18.808285,0.027513886
+tower,draw 2,damping_ratio,19.217161,0.028230835
+tower,draw 2,damping_ratio,19.626037,0.028963222
+tower,draw 2,damping_ratio,20.034912,0.029711046
+tower,draw 2,damping_ratio,20.443788,0.03047431
+tower,draw 2,damping_ratio,20.852664,0.031253015
+tower,draw 2,damping_ratio,21.26154,0.032047162
+tower,draw 2,damping_ratio,21.670416,0.032856752
+tower,draw 2,damping_ratio,22.079291,0.033681787
+tower,draw 2,damping_ratio,22.488167,0.034522268
+tower,draw 2,damping_ratio,22.897043,0.035378196
+tower,draw 2,damping_ratio,23.305919,0.036249573
+tower,draw 2,damping_ratio,23.714794,0.0371364
+tower,draw 2,damping_ratio,24.12367,0.038038679
+tower,draw 2,damping_ratio,24.532546,0.038956411
+tower,draw 2,damping_ratio,24.941422,0.039889597
+tower,draw 2,damping_ratio,25.350297,0.04083824
+tower,draw 2,damping_ratio,25.759173,0.04180234
+tower,draw 2,damping_ratio,26.168049,0.0427819
+tower,draw 2,damping_ratio,26.576925,0.043776921
+tower,draw 2,damping_ratio,26.9858,0.044787404
+tower,draw 2,damping_ratio,27.394676,0.045813351
+tower,draw 2,damping_ratio,27.803552,0.046854764
+tower,draw 2,damping_ratio,28.212428,0.047911645
+tower,draw 2,damping_ratio,28.621304,0.048983995
+tower,draw 2,damping_ratio,29.030179,0.050071816
+tower,draw 2,damping_ratio,29.439055,0.05117511
+tower,draw 2,damping_ratio,29.847931,0.052293879
+tower,draw 2,damping_ratio,30.256807,0.053428124
+tower,draw 2,damping_ratio,30.665682,0.054577848
+tower,draw 2,damping_ratio,31.074558,0.055743051
+tower,draw 2,damping_ratio,31.483434,0.056923737
+tower,draw 2,damping_ratio,31.89231,0.058119908
+tower,draw 2,damping_ratio,32.301185,0.059331564
+tower,draw 2,damping_ratio,32.710061,0.060558708
+tower,draw 3,damping_ratio,0,0.011147588
+tower,draw 3,damping_ratio,0.40910802,0.011155277
+tower,draw 3,damping_ratio,0.81821605,0.011178346
+tower,draw 3,damping_ratio,1.2273241,0.011216794
+tower,draw 3,damping_ratio,1.6364321,0.011270622
+tower,draw 3,damping_ratio,2.0455401,0.011339828
+tower,draw 3,damping_ratio,2.4546481,0.011424415
+tower,draw 3,damping_ratio,2.8637562,0.011524381
+tower,draw 3,damping_ratio,3.2728642,0.011639727
+tower,draw 3,damping_ratio,3.6819722,0.011770452
+tower,draw 3,damping_ratio,4.0910802,0.011916558
+tower,draw 3,damping_ratio,4.5001883,0.012078045
+tower,draw 3,damping_ratio,4.9092963,0.012254912
+tower,draw 3,damping_ratio,5.3184043,0.01244716
+tower,draw 3,damping_ratio,5.7275123,0.01265479
+tower,draw 3,damping_ratio,6.1366203,0.012877801
+tower,draw 3,damping_ratio,6.5457284,0.013116194
+tower,draw 3,damping_ratio,6.9548364,0.013369969
+tower,draw 3,damping_ratio,7.3639444,0.013639127
+tower,draw 3,damping_ratio,7.7730524,0.013923669
+tower,draw 3,damping_ratio,8.1821605,0.014223594
+tower,draw 3,damping_ratio,8.5912685,0.014538903
+tower,draw 3,damping_ratio,9.0003765,0.014869597
+tower,draw 3,damping_ratio,9.4094845,0.015215676
+tower,draw 3,damping_ratio,9.8185926,0.015577141
+tower,draw 3,damping_ratio,10.227701,0.015953992
+tower,draw 3,damping_ratio,10.636809,0.01634623
+tower,draw 3,damping_ratio,11.045917,0.016753855
+tower,draw 3,damping_ratio,11.455025,0.017176869
+tower,draw 3,damping_ratio,11.864133,0.017615271
+tower,draw 3,damping_ratio,12.273241,0.018069064
+tower,draw 3,damping_ratio,12.682349,0.018538246
+tower,draw 3,damping_ratio,13.091457,0.019022819
+tower,draw 3,damping_ratio,13.500565,0.019522785
+tower,draw 3,damping_ratio,13.909673,0.020038143
+tower,draw 3,damping_ratio,14.318781,0.020568894
+tower,draw 3,damping_ratio,14.727889,0.02111504
+tower,draw 3,damping_ratio,15.136997,0.021676581
+tower,draw 3,damping_ratio,15.546105,0.022253518
+tower,draw 3,damping_ratio,15.955213,0.022845852
+tower,draw 3,damping_ratio,16.364321,0.023453584
+tower,draw 3,damping_ratio,16.773429,0.024076715
+tower,draw 3,damping_ratio,17.182537,0.024715246
+tower,draw 3,damping_ratio,17.591645,0.025369177
+tower,draw 3,damping_ratio,18.000753,0.026038511
+tower,draw 3,damping_ratio,18.409861,0.026723248
+tower,draw 3,damping_ratio,18.818969,0.027423389
+tower,draw 3,damping_ratio,19.228077,0.028138936
+tower,draw 3,damping_ratio,19.637185,0.028869888
+tower,draw 3,damping_ratio,20.046293,0.029616249
+tower,draw 3,damping_ratio,20.455401,0.030378018
+tower,draw 3,damping_ratio,20.864509,0.031155197
+tower,draw 3,damping_ratio,21.273617,0.031947788
+tower,draw 3,damping_ratio,21.682725,0.032755791
+tower,draw 3,damping_ratio,22.091833,0.033579208
+tower,draw 3,damping_ratio,22.500941,0.03441804
+tower,draw 3,damping_ratio,22.910049,0.035272289
+tower,draw 3,damping_ratio,23.319157,0.036141955
+tower,draw 3,damping_ratio,23.728265,0.037027041
+tower,draw 3,damping_ratio,24.137373,0.037927548
+tower,draw 3,damping_ratio,24.546481,0.038843476
+tower,draw 3,damping_ratio,24.955589,0.039774829
+tower,draw 3,damping_ratio,25.364697,0.040721606
+tower,draw 3,damping_ratio,25.773805,0.04168381
+tower,draw 3,damping_ratio,26.182913,0.042661442
+tower,draw 3,damping_ratio,26.592021,0.043654504
+tower,draw 3,damping_ratio,27.00113,0.044662998
+tower,draw 3,damping_ratio,27.410238,0.045686924
+tower,draw 3,damping_ratio,27.819346,0.046726285
+tower,draw 3,damping_ratio,28.228454,0.047781082
+tower,draw 3,damping_ratio,28.637562,0.048851317
+tower,draw 3,damping_ratio,29.04667,0.049936992
+tower,draw 3,damping_ratio,29.455778,0.051038108
+tower,draw 3,damping_ratio,29.864886,0.052154667
+tower,draw 3,damping_ratio,30.273994,0.053286672
+tower,draw 3,damping_ratio,30.683102,0.054434123
+tower,draw 3,damping_ratio,31.09221,0.055597023
+tower,draw 3,damping_ratio,31.501318,0.056775373
+tower,draw 3,damping_ratio,31.910426,0.057969176
+tower,draw 3,damping_ratio,32.319534,0.059178433
+tower,draw 3,damping_ratio,32.728642,0.060403146
+tower,draw 4,damping_ratio,0,0.010981802
+tower,draw 4,damping_ratio,0.40902314,0.010989531
+tower,draw 4,damping_ratio,0.81804627,0.011012719
+tower,draw 4,damping_ratio,1.2270694,0.011051366
+tower,draw 4,damping_ratio,1.6360925,0.011105472
+tower,draw 4,damping_ratio,2.0451157,0.011175037
+tower,draw 4,damping_ratio,2.4541388,0.011260061
+tower,draw 4,damping_ratio,2.8631619,0.011360544
+tower,draw 4,damping_ratio,3.2721851,0.011476486
+tower,draw 4,damping_ratio,3.6812082,0.011607888
+tower,draw 4,damping_ratio,4.0902314,0.01175475
+tower,draw 4,damping_ratio,4.4992545,0.011917071
+tower,draw 4,damping_ratio,4.9082776,0.012094853
+tower,draw 4,damping_ratio,5.3173008,0.012288094
+tower,draw 4,damping_ratio,5.7263239,0.012496797
+tower,draw 4,damping_ratio,6.135347,0.01272096
+tower,draw 4,damping_ratio,6.5443702,0.012960585
+tower,draw 4,damping_ratio,6.9533933,0.013215672
+tower,draw 4,damping_ratio,7.3624164,0.01348622
+tower,draw 4,damping_ratio,7.7714396,0.013772231
+tower,draw 4,damping_ratio,8.1804627,0.014073704
+tower,draw 4,damping_ratio,8.5894858,0.014390641
+tower,draw 4,damping_ratio,8.998509,0.014723041
+tower,draw 4,damping_ratio,9.4075321,0.015070906
+tower,draw 4,damping_ratio,9.8165552,0.015434235
+tower,draw 4,damping_ratio,10.225578,0.015813029
+tower,draw 4,damping_ratio,10.634602,0.016207289
+tower,draw 4,damping_ratio,11.043625,0.016617016
+tower,draw 4,damping_ratio,11.452648,0.017042209
+tower,draw 4,damping_ratio,11.861671,0.017482869
+tower,draw 4,damping_ratio,12.270694,0.017938998
+tower,draw 4,damping_ratio,12.679717,0.018410596
+tower,draw 4,damping_ratio,13.08874,0.018897663
+tower,draw 4,damping_ratio,13.497763,0.0194002
+tower,draw 4,damping_ratio,13.906787,0.019918208
+tower,draw 4,damping_ratio,14.31581,0.020451687
+tower,draw 4,damping_ratio,14.724833,0.021000639
+tower,draw 4,damping_ratio,15.133856,0.021565064
+tower,draw 4,damping_ratio,15.542879,0.022144964
+tower,draw 4,damping_ratio,15.951902,0.022740338
+tower,draw 4,damping_ratio,16.360925,0.023351187
+tower,draw 4,damping_ratio,16.769949,0.023977513
+tower,draw 4,damping_ratio,17.178972,0.024619317
+tower,draw 4,damping_ratio,17.587995,0.025276599
+tower,draw 4,damping_ratio,17.997018,0.02594936
+tower,draw 4,damping_ratio,18.406041,0.026637601
+tower,draw 4,damping_ratio,18.815064,0.027341324
+tower,draw 4,damping_ratio,19.224087,0.028060529
+tower,draw 4,damping_ratio,19.63311,0.028795218
+tower,draw 4,damping_ratio,20.042134,0.02954539
+tower,draw 4,damping_ratio,20.451157,0.030311048
+tower,draw 4,damping_ratio,20.86018,0.031092193
+tower,draw 4,damping_ratio,21.269203,0.031888825
+tower,draw 4,damping_ratio,21.678226,0.032700947
+tower,draw 4,damping_ratio,22.087249,0.033528558
+tower,draw 4,damping_ratio,22.496272,0.03437166
+tower,draw 4,damping_ratio,22.905296,0.035230255
+tower,draw 4,damping_ratio,23.314319,0.036104343
+tower,draw 4,damping_ratio,23.723342,0.036993926
+tower,draw 4,damping_ratio,24.132365,0.037899005
+tower,draw 4,damping_ratio,24.541388,0.038819582
+tower,draw 4,damping_ratio,24.950411,0.039755658
+tower,draw 4,damping_ratio,25.359434,0.040707233
+tower,draw 4,damping_ratio,25.768458,0.04167431
+tower,draw 4,damping_ratio,26.177481,0.04265689
+tower,draw 4,damping_ratio,26.586504,0.043654975
+tower,draw 4,damping_ratio,26.995527,0.044668565
+tower,draw 4,damping_ratio,27.40455,0.045697662
+tower,draw 4,damping_ratio,27.813573,0.046742268
+tower,draw 4,damping_ratio,28.222596,0.047802384
+tower,draw 4,damping_ratio,28.631619,0.048878011
+tower,draw 4,damping_ratio,29.040643,0.049969152
+tower,draw 4,damping_ratio,29.449666,0.051075808
+tower,draw 4,damping_ratio,29.858689,0.05219798
+tower,draw 4,damping_ratio,30.267712,0.05333567
+tower,draw 4,damping_ratio,30.676735,0.05448888
+tower,draw 4,damping_ratio,31.085758,0.055657611
+tower,draw 4,damping_ratio,31.494781,0.056841865
+tower,draw 4,damping_ratio,31.903805,0.058041644
+tower,draw 4,damping_ratio,32.312828,0.059256949
+tower,draw 4,damping_ratio,32.721851,0.060487783
+tower,draw 5,damping_ratio,0,0.011074748
+tower,draw 5,damping_ratio,0.40917019,0.011082456
+tower,draw 5,damping_ratio,0.81834038,0.011105578
+tower,draw 5,damping_ratio,1.2275106,0.011144114
+tower,draw 5,damping_ratio,1.6366808,0.011198066
+tower,draw 5,damping_ratio,2.045851,0.011267432
+tower,draw 5,damping_ratio,2.4550211,0.011352214
+tower,draw 5,damping_ratio,2.8641913,0.01145241
+tower,draw 5,damping_ratio,3.2733615,0.011568022
+tower,draw 5,damping_ratio,3.6825317,0.011699049
+tower,draw 5,damping_ratio,4.0917019,0.011845491
+tower,draw 5,damping_ratio,4.5008721,0.01200735
+tower,draw 5,damping_ratio,4.9100423,0.012184624
+tower,draw 5,damping_ratio,5.3192125,0.012377315
+tower,draw 5,damping_ratio,5.7283827,0.012585422
+tower,draw 5,damping_ratio,6.1375529,0.012808946
+tower,draw 5,damping_ratio,6.546723,0.013047887
+tower,draw 5,damping_ratio,6.9558932,0.013302246
+tower,draw 5,damping_ratio,7.3650634,0.013572023
+tower,draw 5,damping_ratio,7.7742336,0.013857218
+tower,draw 5,damping_ratio,8.1834038,0.014157832
+tower,draw 5,damping_ratio,8.592574,0.014473864
+tower,draw 5,damping_ratio,9.0017442,0.014805317
+tower,draw 5,damping_ratio,9.4109144,0.015152189
+tower,draw 5,damping_ratio,9.8200846,0.015514482
+tower,draw 5,damping_ratio,10.229255,0.015892197
+tower,draw 5,damping_ratio,10.638425,0.016285332
+tower,draw 5,damping_ratio,11.047595,0.01669389
+tower,draw 5,damping_ratio,11.456765,0.017117871
+tower,draw 5,damping_ratio,11.865936,0.017557276
+tower,draw 5,damping_ratio,12.275106,0.018012104
+tower,draw 5,damping_ratio,12.684276,0.018482357
+tower,draw 5,damping_ratio,13.093446,0.018968035
+tower,draw 5,damping_ratio,13.502616,0.01946914
+tower,draw 5,damping_ratio,13.911786,0.019985671
+tower,draw 5,damping_ratio,14.320957,0.02051763
+tower,draw 5,damping_ratio,14.730127,0.021065017
+tower,draw 5,damping_ratio,15.139297,0.021627834
+tower,draw 5,damping_ratio,15.548467,0.02220608
+tower,draw 5,damping_ratio,15.957637,0.022799757
+tower,draw 5,damping_ratio,16.366808,0.023408866
+tower,draw 5,damping_ratio,16.775978,0.024033407
+tower,draw 5,damping_ratio,17.185148,0.024673382
+tower,draw 5,damping_ratio,17.594318,0.025328791
+tower,draw 5,damping_ratio,18.003488,0.025999635
+tower,draw 5,damping_ratio,18.412659,0.026685916
+tower,draw 5,damping_ratio,18.821829,0.027387633
+tower,draw 5,damping_ratio,19.230999,0.02810479
+tower,draw 5,damping_ratio,19.640169,0.028837385
+tower,draw 5,damping_ratio,20.049339,0.029585421
+tower,draw 5,damping_ratio,20.45851,0.030348898
+tower,draw 5,damping_ratio,20.86768,0.031127818
+tower,draw 5,damping_ratio,21.27685,0.031922181
+tower,draw 5,damping_ratio,21.68602,0.03273199
+tower,draw 5,damping_ratio,22.09519,0.033557244
+tower,draw 5,damping_ratio,22.50436,0.034397946
+tower,draw 5,damping_ratio,22.913531,0.035254096
+tower,draw 5,damping_ratio,23.322701,0.036125696
+tower,draw 5,damping_ratio,23.731871,0.037012746
+tower,draw 5,damping_ratio,24.141041,0.037915249
+tower,draw 5,damping_ratio,24.550211,0.038833206
+tower,draw 5,damping_ratio,24.959382,0.039766617
+tower,draw 5,damping_ratio,25.368552,0.040715484
+tower,draw 5,damping_ratio,25.777722,0.041679809
+tower,draw 5,damping_ratio,26.186892,0.042659593
+tower,draw 5,damping_ratio,26.596062,0.043654838
+tower,draw 5,damping_ratio,27.005233,0.044665544
+tower,draw 5,damping_ratio,27.414403,0.045691714
+tower,draw 5,damping_ratio,27.823573,0.046733348
+tower,draw 5,damping_ratio,28.232743,0.047790449
+tower,draw 5,damping_ratio,28.641913,0.048863017
+tower,draw 5,damping_ratio,29.051084,0.049951055
+tower,draw 5,damping_ratio,29.460254,0.051054564
+tower,draw 5,damping_ratio,29.869424,0.052173545
+tower,draw 5,damping_ratio,30.278594,0.053308001
+tower,draw 5,damping_ratio,30.687764,0.054457932
+tower,draw 5,damping_ratio,31.096934,0.055623341
+tower,draw 5,damping_ratio,31.506105,0.056804229
+tower,draw 5,damping_ratio,31.915275,0.058000598
+tower,draw 5,damping_ratio,32.324445,0.059212449
+tower,draw 5,damping_ratio,32.733615,0.060439785
+tower,draw 6,damping_ratio,0,0.011220656
+tower,draw 6,damping_ratio,0.40906856,0.011228373
+tower,draw 6,damping_ratio,0.81813711,0.011251521
+tower,draw 6,damping_ratio,1.2272057,0.011290102
+tower,draw 6,damping_ratio,1.6362742,0.011344115
+tower,draw 6,damping_ratio,2.0453428,0.011413561
+tower,draw 6,damping_ratio,2.4544113,0.011498439
+tower,draw 6,damping_ratio,2.8634799,0.01159875
+tower,draw 6,damping_ratio,3.2725484,0.011714494
+tower,draw 6,damping_ratio,3.681617,0.011845671
+tower,draw 6,damping_ratio,4.0906856,0.011992281
+tower,draw 6,damping_ratio,4.4997541,0.012154325
+tower,draw 6,damping_ratio,4.9088227,0.012331803
+tower,draw 6,damping_ratio,5.3178912,0.012524715
+tower,draw 6,damping_ratio,5.7269598,0.012733061
+tower,draw 6,damping_ratio,6.1360283,0.012956842
+tower,draw 6,damping_ratio,6.5450969,0.013196059
+tower,draw 6,damping_ratio,6.9541654,0.013450711
+tower,draw 6,damping_ratio,7.363234,0.013720799
+tower,draw 6,damping_ratio,7.7723026,0.014006323
+tower,draw 6,damping_ratio,8.1813711,0.014307284
+tower,draw 6,damping_ratio,8.5904397,0.014623683
+tower,draw 6,damping_ratio,8.9995082,0.01495552
+tower,draw 6,damping_ratio,9.4085768,0.015302795
+tower,draw 6,damping_ratio,9.8176453,0.015665509
+tower,draw 6,damping_ratio,10.226714,0.016043663
+tower,draw 6,damping_ratio,10.635782,0.016437257
+tower,draw 6,damping_ratio,11.044851,0.016846292
+tower,draw 6,damping_ratio,11.45392,0.017270769
+tower,draw 6,damping_ratio,11.862988,0.017710689
+tower,draw 6,damping_ratio,12.272057,0.018166051
+tower,draw 6,damping_ratio,12.681125,0.018636857
+tower,draw 6,damping_ratio,13.090194,0.019123108
+tower,draw 6,damping_ratio,13.499262,0.019624804
+tower,draw 6,damping_ratio,13.908331,0.020141947
+tower,draw 6,damping_ratio,14.317399,0.020674537
+tower,draw 6,damping_ratio,14.726468,0.021222575
+tower,draw 6,damping_ratio,15.135537,0.021786061
+tower,draw 6,damping_ratio,15.544605,0.022364998
+tower,draw 6,damping_ratio,15.953674,0.022959386
+tower,draw 6,damping_ratio,16.362742,0.023569225
+tower,draw 6,damping_ratio,16.771811,0.024194517
+tower,draw 6,damping_ratio,17.180879,0.024835263
+tower,draw 6,damping_ratio,17.589948,0.025491464
+tower,draw 6,damping_ratio,17.999016,0.026163122
+tower,draw 6,damping_ratio,18.408085,0.026850236
+tower,draw 6,damping_ratio,18.817154,0.027552809
+tower,draw 6,damping_ratio,19.226222,0.028270841
+tower,draw 6,damping_ratio,19.635291,0.029004334
+tower,draw 6,damping_ratio,20.044359,0.029753289
+tower,draw 6,damping_ratio,20.453428,0.030517707
+tower,draw 6,damping_ratio,20.862496,0.031297589
+tower,draw 6,damping_ratio,21.271565,0.032092938
+tower,draw 6,damping_ratio,21.680633,0.032903753
+tower,draw 6,damping_ratio,22.089702,0.033730037
+tower,draw 6,damping_ratio,22.498771,0.03457179
+tower,draw 6,damping_ratio,22.907839,0.035429015
+tower,draw 6,damping_ratio,23.316908,0.036301712
+tower,draw 6,damping_ratio,23.725976,0.037189884
+tower,draw 6,damping_ratio,24.135045,0.038093531
+tower,draw 6,damping_ratio,24.544113,0.039012655
+tower,draw 6,damping_ratio,24.953182,0.039947258
+tower,draw 6,damping_ratio,25.36225,0.040897341
+tower,draw 6,damping_ratio,25.771319,0.041862906
+tower,draw 6,damping_ratio,26.180388,0.042843954
+tower,draw 6,damping_ratio,26.589456,0.043840487
+tower,draw 6,damping_ratio,26.998525,0.044852507
+tower,draw 6,damping_ratio,27.407593,0.045880016
+tower,draw 6,damping_ratio,27.816662,0.046923014
+tower,draw 6,damping_ratio,28.22573,0.047981504
+tower,draw 6,damping_ratio,28.634799,0.049055488
+tower,draw 6,damping_ratio,29.043867,0.050144967
+tower,draw 6,damping_ratio,29.452936,0.051249944
+tower,draw 6,damping_ratio,29.862005,0.052370419
+tower,draw 6,damping_ratio,30.271073,0.053506395
+tower,draw 6,damping_ratio,30.680142,0.054657875
+tower,draw 6,damping_ratio,31.08921,0.055824859
+tower,draw 6,damping_ratio,31.498279,0.057007349
+tower,draw 6,damping_ratio,31.907347,0.058205349
+tower,draw 6,damping_ratio,32.316416,0.059418859
+tower,draw 6,damping_ratio,32.725484,0.060647881
+tower,draw 7,damping_ratio,0,0.01108423
+tower,draw 7,damping_ratio,0.40878388,0.011091969
+tower,draw 7,damping_ratio,0.81756776,0.011115186
+tower,draw 7,damping_ratio,1.2263516,0.011153881
+tower,draw 7,damping_ratio,1.6351355,0.011208055
+tower,draw 7,damping_ratio,2.0439194,0.011277707
+tower,draw 7,damping_ratio,2.4527033,0.011362837
+tower,draw 7,damping_ratio,2.8614872,0.011463446
+tower,draw 7,damping_ratio,3.270271,0.011579533
+tower,draw 7,damping_ratio,3.6790549,0.0117111
+tower,draw 7,damping_ratio,4.0878388,0.011858145
+tower,draw 7,damping_ratio,4.4966227,0.012020671
+tower,draw 7,damping_ratio,4.9054066,0.012198676
+tower,draw 7,damping_ratio,5.3141904,0.012392161
+tower,draw 7,damping_ratio,5.7229743,0.012601126
+tower,draw 7,damping_ratio,6.1317582,0.012825572
+tower,draw 7,damping_ratio,6.5405421,0.0130655
+tower,draw 7,damping_ratio,6.949326,0.013320909
+tower,draw 7,damping_ratio,7.3581098,0.0135918
+tower,draw 7,damping_ratio,7.7668937,0.013878173
+tower,draw 7,damping_ratio,8.1756776,0.01418003
+tower,draw 7,damping_ratio,8.5844615,0.01449737
+tower,draw 7,damping_ratio,8.9932454,0.014830194
+tower,draw 7,damping_ratio,9.4020292,0.015178504
+tower,draw 7,damping_ratio,9.8108131,0.015542298
+tower,draw 7,damping_ratio,10.219597,0.015921578
+tower,draw 7,damping_ratio,10.628381,0.016316346
+tower,draw 7,damping_ratio,11.037165,0.0167266
+tower,draw 7,damping_ratio,11.445949,0.017152343
+tower,draw 7,damping_ratio,11.854733,0.017593574
+tower,draw 7,damping_ratio,12.263516,0.018050295
+tower,draw 7,damping_ratio,12.6723,0.018522507
+tower,draw 7,damping_ratio,13.081084,0.01901021
+tower,draw 7,damping_ratio,13.489868,0.019513405
+tower,draw 7,damping_ratio,13.898652,0.020032093
+tower,draw 7,damping_ratio,14.307436,0.020566275
+tower,draw 7,damping_ratio,14.71622,0.021115952
+tower,draw 7,damping_ratio,15.125004,0.021681124
+tower,draw 7,damping_ratio,15.533787,0.022261794
+tower,draw 7,damping_ratio,15.942571,0.022857962
+tower,draw 7,damping_ratio,16.351355,0.023469628
+tower,draw 7,damping_ratio,16.760139,0.024096795
+tower,draw 7,damping_ratio,17.168923,0.024739463
+tower,draw 7,damping_ratio,17.577707,0.025397633
+tower,draw 7,damping_ratio,17.986491,0.026071307
+tower,draw 7,damping_ratio,18.395275,0.026760485
+tower,draw 7,damping_ratio,18.804058,0.02746517
+tower,draw 7,damping_ratio,19.212842,0.028185361
+tower,draw 7,damping_ratio,19.621626,0.028921061
+tower,draw 7,damping_ratio,20.03041,0.029672271
+tower,draw 7,damping_ratio,20.439194,0.030438992
+tower,draw 7,damping_ratio,20.847978,0.031221225
+tower,draw 7,damping_ratio,21.256762,0.032018972
+tower,draw 7,damping_ratio,21.665546,0.032832234
+tower,draw 7,damping_ratio,22.07433,0.033661013
+tower,draw 7,damping_ratio,22.483113,0.034505311
+tower,draw 7,damping_ratio,22.891897,0.035365127
+tower,draw 7,damping_ratio,23.300681,0.036240466
+tower,draw 7,damping_ratio,23.709465,0.037131326
+tower,draw 7,damping_ratio,24.118249,0.038037712
+tower,draw 7,damping_ratio,24.527033,0.038959623
+tower,draw 7,damping_ratio,24.935817,0.039897062
+tower,draw 7,damping_ratio,25.344601,0.04085003
+tower,draw 7,damping_ratio,25.753384,0.041818528
+tower,draw 7,damping_ratio,26.162168,0.04280256
+tower,draw 7,damping_ratio,26.570952,0.043802126
+tower,draw 7,damping_ratio,26.979736,0.044817228
+tower,draw 7,damping_ratio,27.38852,0.045847869
+tower,draw 7,damping_ratio,27.797304,0.046894049
+tower,draw 7,damping_ratio,28.206088,0.047955771
+tower,draw 7,damping_ratio,28.614872,0.049033036
+tower,draw 7,damping_ratio,29.023655,0.050125847
+tower,draw 7,damping_ratio,29.432439,0.051234205
+tower,draw 7,damping_ratio,29.841223,0.052358113
+tower,draw 7,damping_ratio,30.250007,0.053497572
+tower,draw 7,damping_ratio,30.658791,0.054652585
+tower,draw 7,damping_ratio,31.067575,0.055823153
+tower,draw 7,damping_ratio,31.476359,0.057009279
+tower,draw 7,damping_ratio,31.885143,0.058210964
+tower,draw 7,damping_ratio,32.293927,0.059428211
+tower,draw 7,damping_ratio,32.70271,0.060661022
+tower,draw 8,damping_ratio,0,0.0111655
+tower,draw 8,damping_ratio,0.40877663,0.011173211
+tower,draw 8,damping_ratio,0.81755327,0.011196342
+tower,draw 8,damping_ratio,1.2263299,0.011234895
+tower,draw 8,damping_ratio,1.6351065,0.01128887
+tower,draw 8,damping_ratio,2.0438832,0.011358266
+tower,draw 8,damping_ratio,2.4526598,0.011443083
+tower,draw 8,damping_ratio,2.8614364,0.011543322
+tower,draw 8,damping_ratio,3.2702131,0.011658983
+tower,draw 8,damping_ratio,3.6789897,0.011790066
+tower,draw 8,damping_ratio,4.0877663,0.011936571
+tower,draw 8,damping_ratio,4.496543,0.012098498
+tower,draw 8,damping_ratio,4.9053196,0.012275849
+tower,draw 8,damping_ratio,5.3140962,0.012468622
+tower,draw 8,damping_ratio,5.7228729,0.012676819
+tower,draw 8,damping_ratio,6.1316495,0.01290044
+tower,draw 8,damping_ratio,6.5404261,0.013139484
+tower,draw 8,damping_ratio,6.9492028,0.013393954
+tower,draw 8,damping_ratio,7.3579794,0.013663848
+tower,draw 8,damping_ratio,7.766756,0.013949167
+tower,draw 8,damping_ratio,8.1755327,0.014249913
+tower,draw 8,damping_ratio,8.5843093,0.014566085
+tower,draw 8,damping_ratio,8.9930859,0.014897684
+tower,draw 8,damping_ratio,9.4018626,0.01524471
+tower,draw 8,damping_ratio,9.8106392,0.015607164
+tower,draw 8,damping_ratio,10.219416,0.015985047
+tower,draw 8,damping_ratio,10.628192,0.016378359
+tower,draw 8,damping_ratio,11.036969,0.016787102
+tower,draw 8,damping_ratio,11.445746,0.017211275
+tower,draw 8,damping_ratio,11.854522,0.017650879
+tower,draw 8,damping_ratio,12.263299,0.018105915
+tower,draw 8,damping_ratio,12.672076,0.018576385
+tower,draw 8,damping_ratio,13.080852,0.019062287
+tower,draw 8,damping_ratio,13.489629,0.019563625
+tower,draw 8,damping_ratio,13.898406,0.020080398
+tower,draw 8,damping_ratio,14.307182,0.020612606
+tower,draw 8,damping_ratio,14.715959,0.021160252
+tower,draw 8,damping_ratio,15.124735,0.021723336
+tower,draw 8,damping_ratio,15.533512,0.022301859
+tower,draw 8,damping_ratio,15.942289,0.022895822
+tower,draw 8,damping_ratio,16.351065,0.023505226
+tower,draw 8,damping_ratio,16.759842,0.024130072
+tower,draw 8,damping_ratio,17.168619,0.024770361
+tower,draw 8,damping_ratio,17.577395,0.025426093
+tower,draw 8,damping_ratio,17.986172,0.026097271
+tower,draw 8,damping_ratio,18.394949,0.026783896
+tower,draw 8,damping_ratio,18.803725,0.027485967
+tower,draw 8,damping_ratio,19.212502,0.028203488
+tower,draw 8,damping_ratio,19.621278,0.028936458
+tower,draw 8,damping_ratio,20.030055,0.02968488
+tower,draw 8,damping_ratio,20.438832,0.030448753
+tower,draw 8,damping_ratio,20.847608,0.031228081
+tower,draw 8,damping_ratio,21.256385,0.032022863
+tower,draw 8,damping_ratio,21.665162,0.032833101
+tower,draw 8,damping_ratio,22.073938,0.033658798
+tower,draw 8,damping_ratio,22.482715,0.034499953
+tower,draw 8,damping_ratio,22.891492,0.035356569
+tower,draw 8,damping_ratio,23.300268,0.036228646
+tower,draw 8,damping_ratio,23.709045,0.037116187
+tower,draw 8,damping_ratio,24.117821,0.038019193
+tower,draw 8,damping_ratio,24.526598,0.038937665
+tower,draw 8,damping_ratio,24.935375,0.039871605
+tower,draw 8,damping_ratio,25.344151,0.040821015
+tower,draw 8,damping_ratio,25.752928,0.041785895
+tower,draw 8,damping_ratio,26.161705,0.042766249
+tower,draw 8,damping_ratio,26.570481,0.043762076
+tower,draw 8,damping_ratio,26.979258,0.04477338
+tower,draw 8,damping_ratio,27.388034,0.045800162
+tower,draw 8,damping_ratio,27.796811,0.046842422
+tower,draw 8,damping_ratio,28.205588,0.047900165
+tower,draw 8,damping_ratio,28.614364,0.04897339
+tower,draw 8,damping_ratio,29.023141,0.0500621
+tower,draw 8,damping_ratio,29.431918,0.051166297
+tower,draw 8,damping_ratio,29.840694,0.052285982
+tower,draw 8,damping_ratio,30.249471,0.053421157
+tower,draw 8,damping_ratio,30.658248,0.054571825
+tower,draw 8,damping_ratio,31.067024,0.055737987
+tower,draw 8,damping_ratio,31.475801,0.056919645
+tower,draw 8,damping_ratio,31.884577,0.058116802
+tower,draw 8,damping_ratio,32.293354,0.059329459
+tower,draw 8,damping_ratio,32.702131,0.060557618
+tower,draw 9,damping_ratio,0,0.012602421
+tower,draw 9,damping_ratio,0.41298965,0.012609142
+tower,draw 9,damping_ratio,0.82597929,0.012629305
+tower,draw 9,damping_ratio,1.2389689,0.012662909
+tower,draw 9,damping_ratio,1.6519586,0.012709956
+tower,draw 9,damping_ratio,2.0649482,0.012770445
+tower,draw 9,damping_ratio,2.4779379,0.012844375
+tower,draw 9,damping_ratio,2.8909275,0.012931748
+tower,draw 9,damping_ratio,3.3039172,0.013032563
+tower,draw 9,damping_ratio,3.7169068,0.01314682
+tower,draw 9,damping_ratio,4.1298965,0.01327452
+tower,draw 9,damping_ratio,4.5428861,0.013415662
+tower,draw 9,damping_ratio,4.9558758,0.013570247
+tower,draw 9,damping_ratio,5.3688654,0.013738274
+tower,draw 9,damping_ratio,5.781855,0.013919744
+tower,draw 9,damping_ratio,6.1948447,0.014114657
+tower,draw 9,damping_ratio,6.6078343,0.014323014
+tower,draw 9,damping_ratio,7.020824,0.014544814
+tower,draw 9,damping_ratio,7.4338136,0.014780057
+tower,draw 9,damping_ratio,7.8468033,0.015028744
+tower,draw 9,damping_ratio,8.2597929,0.015290875
+tower,draw 9,damping_ratio,8.6727826,0.015566451
+tower,draw 9,damping_ratio,9.0857722,0.015855471
+tower,draw 9,damping_ratio,9.4987619,0.016157935
+tower,draw 9,damping_ratio,9.9117515,0.016473845
+tower,draw 9,damping_ratio,10.324741,0.016803199
+tower,draw 9,damping_ratio,10.737731,0.017146
+tower,draw 9,damping_ratio,11.15072,0.017502246
+tower,draw 9,damping_ratio,11.56371,0.017871938
+tower,draw 9,damping_ratio,11.9767,0.018255077
+tower,draw 9,damping_ratio,12.389689,0.018651662
+tower,draw 9,damping_ratio,12.802679,0.019061695
+tower,draw 9,damping_ratio,13.215669,0.019485175
+tower,draw 9,damping_ratio,13.628658,0.019922103
+tower,draw 9,damping_ratio,14.041648,0.020372479
+tower,draw 9,damping_ratio,14.454638,0.020836304
+tower,draw 9,damping_ratio,14.867627,0.021313578
+tower,draw 9,damping_ratio,15.280617,0.021804301
+tower,draw 9,damping_ratio,15.693607,0.022308474
+tower,draw 9,damping_ratio,16.106596,0.022826098
+tower,draw 9,damping_ratio,16.519586,0.023357172
+tower,draw 9,damping_ratio,16.932575,0.023901698
+tower,draw 9,damping_ratio,17.345565,0.024459675
+tower,draw 9,damping_ratio,17.758555,0.025031104
+tower,draw 9,damping_ratio,18.171544,0.025615986
+tower,draw 9,damping_ratio,18.584534,0.026214321
+tower,draw 9,damping_ratio,18.997524,0.02682611
+tower,draw 9,damping_ratio,19.410513,0.027451353
+tower,draw 9,damping_ratio,19.823503,0.028090051
+tower,draw 9,damping_ratio,20.236493,0.028742204
+tower,draw 9,damping_ratio,20.649482,0.029407814
+tower,draw 9,damping_ratio,21.062472,0.030086879
+tower,draw 9,damping_ratio,21.475462,0.030779402
+tower,draw 9,damping_ratio,21.888451,0.031485382
+tower,draw 9,damping_ratio,22.301441,0.032204821
+tower,draw 9,damping_ratio,22.714431,0.032937718
+tower,draw 9,damping_ratio,23.12742,0.033684075
+tower,draw 9,damping_ratio,23.54041,0.034443892
+tower,draw 9,damping_ratio,23.953399,0.035217171
+tower,draw 9,damping_ratio,24.366389,0.03600391
+tower,draw 9,damping_ratio,24.779379,0.036804112
+tower,draw 9,damping_ratio,25.192368,0.037617777
+tower,draw 9,damping_ratio,25.605358,0.038444905
+tower,draw 9,damping_ratio,26.018348,0.039285497
+tower,draw 9,damping_ratio,26.431337,0.040139555
+tower,draw 9,damping_ratio,26.844327,0.041007079
+tower,draw 9,damping_ratio,27.257317,0.041888069
+tower,draw 9,damping_ratio,27.670306,0.042782526
+tower,draw 9,damping_ratio,28.083296,0.043690451
+tower,draw 9,damping_ratio,28.496286,0.044611846
+tower,draw 9,damping_ratio,28.909275,0.04554671
+tower,draw 9,damping_ratio,29.322265,0.046495044
+tower,draw 9,damping_ratio,29.735255,0.04745685
+tower,draw 9,damping_ratio,30.148244,0.048432128
+tower,draw 9,damping_ratio,30.561234,0.049420879
+tower,draw 9,damping_ratio,30.974223,0.050423103
+tower,draw 9,damping_ratio,31.387213,0.051438803
+tower,draw 9,damping_ratio,31.800203,0.052467978
+tower,draw 9,damping_ratio,32.213192,0.053510629
+tower,draw 9,damping_ratio,32.626182,0.054566758
+tower,draw 9,damping_ratio,33.039172,0.055636366
+tower,draw 10,damping_ratio,0,0.011092816
+tower,draw 10,damping_ratio,0.40876184,0.011100551
+tower,draw 10,damping_ratio,0.81752369,0.011123754
+tower,draw 10,damping_ratio,1.2262855,0.011162426
+tower,draw 10,damping_ratio,1.6350474,0.011216568
+tower,draw 10,damping_ratio,2.0438092,0.011286178
+tower,draw 10,damping_ratio,2.4525711,0.011371258
+tower,draw 10,damping_ratio,2.8613329,0.011471808
+tower,draw 10,damping_ratio,3.2700948,0.011587826
+tower,draw 10,damping_ratio,3.6788566,0.011719315
+tower,draw 10,damping_ratio,4.0876184,0.011866274
+tower,draw 10,damping_ratio,4.4963803,0.012028702
+tower,draw 10,damping_ratio,4.9051421,0.012206602
+tower,draw 10,damping_ratio,5.313904,0.012399972
+tower,draw 10,damping_ratio,5.7226658,0.012608813
+tower,draw 10,damping_ratio,6.1314277,0.012833126
+tower,draw 10,damping_ratio,6.5401895,0.013072911
+tower,draw 10,damping_ratio,6.9489514,0.013328168
+tower,draw 10,damping_ratio,7.3577132,0.013598897
+tower,draw 10,damping_ratio,7.766475,0.0138851
+tower,draw 10,damping_ratio,8.1752369,0.014186776
+tower,draw 10,damping_ratio,8.5839987,0.014503927
+tower,draw 10,damping_ratio,8.9927606,0.014836552
+tower,draw 10,damping_ratio,9.4015224,0.015184653
+tower,draw 10,damping_ratio,9.8102843,0.015548229
+tower,draw 10,damping_ratio,10.219046,0.015927282
+tower,draw 10,damping_ratio,10.627808,0.016321811
+tower,draw 10,damping_ratio,11.03657,0.016731819
+tower,draw 10,damping_ratio,11.445332,0.017157305
+tower,draw 10,damping_ratio,11.854093,0.01759827
+tower,draw 10,damping_ratio,12.262855,0.018054715
+tower,draw 10,damping_ratio,12.671617,0.018526641
+tower,draw 10,damping_ratio,13.080379,0.019014048
+tower,draw 10,damping_ratio,13.489141,0.019516937
+tower,draw 10,damping_ratio,13.897903,0.02003531
+tower,draw 10,damping_ratio,14.306665,0.020569167
+tower,draw 10,damping_ratio,14.715426,0.021118508
+tower,draw 10,damping_ratio,15.124188,0.021683335
+tower,draw 10,damping_ratio,15.53295,0.022263649
+tower,draw 10,damping_ratio,15.941712,0.022859451
+tower,draw 10,damping_ratio,16.350474,0.023470742
+tower,draw 10,damping_ratio,16.759236,0.024097522
+tower,draw 10,damping_ratio,17.167997,0.024739793
+tower,draw 10,damping_ratio,17.576759,0.025397557
+tower,draw 10,damping_ratio,17.985521,0.026070813
+tower,draw 10,damping_ratio,18.394283,0.026759563
+tower,draw 10,damping_ratio,18.803045,0.027463809
+tower,draw 10,damping_ratio,19.211807,0.028183551
+tower,draw 10,damping_ratio,19.620569,0.028918791
+tower,draw 10,damping_ratio,20.02933,0.02966953
+tower,draw 10,damping_ratio,20.438092,0.030435769
+tower,draw 10,damping_ratio,20.846854,0.03121751
+tower,draw 10,damping_ratio,21.255616,0.032014753
+tower,draw 10,damping_ratio,21.664378,0.032827501
+tower,draw 10,damping_ratio,22.07314,0.033655754
+tower,draw 10,damping_ratio,22.481901,0.034499515
+tower,draw 10,damping_ratio,22.890663,0.035358783
+tower,draw 10,damping_ratio,23.299425,0.036233562
+tower,draw 10,damping_ratio,23.708187,0.037123852
+tower,draw 10,damping_ratio,24.116949,0.038029654
+tower,draw 10,damping_ratio,24.525711,0.038950971
+tower,draw 10,damping_ratio,24.934473,0.039887804
+tower,draw 10,damping_ratio,25.343234,0.040840154
+tower,draw 10,damping_ratio,25.751996,0.041808024
+tower,draw 10,damping_ratio,26.160758,0.042791414
+tower,draw 10,damping_ratio,26.56952,0.043790327
+tower,draw 10,damping_ratio,26.978282,0.044804763
+tower,draw 10,damping_ratio,27.387044,0.045834725
+tower,draw 10,damping_ratio,27.795805,0.046880215
+tower,draw 10,damping_ratio,28.204567,0.047941234
+tower,draw 10,damping_ratio,28.613329,0.049017784
+tower,draw 10,damping_ratio,29.022091,0.050109868
+tower,draw 10,damping_ratio,29.430853,0.051217485
+tower,draw 10,damping_ratio,29.839615,0.05234064
+tower,draw 10,damping_ratio,30.248376,0.053479333
+tower,draw 10,damping_ratio,30.657138,0.054633566
+tower,draw 10,damping_ratio,31.0659,0.055803341
+tower,draw 10,damping_ratio,31.474662,0.056988661
+tower,draw 10,damping_ratio,31.883424,0.058189528
+tower,draw 10,damping_ratio,32.292186,0.059405942
+tower,draw 10,damping_ratio,32.700948,0.060637907
+tower,full model,damping_ratio,12.671216,0.01863468
+tower,full model,damping_ratio,11.969366,0.017812514
+tower,full model,damping_ratio,11.333592,0.017074294
+tower,full model,damping_ratio,10.754201,0.016453473
+tower,full model,damping_ratio,10.223183,0.015862771
+tower,full model,damping_ratio,9.7323871,0.015627744
+tower,full model,damping_ratio,9.28596,0.013940882
+tower,full model,damping_ratio,12.716166,0.018622661
+tower,full model,damping_ratio,12.010926,0.017875745
+tower,full model,damping_ratio,11.371235,0.017113753
+tower,full model,damping_ratio,10.788626,0.016484451
+tower,full model,damping_ratio,10.254498,0.01594006
+tower,full model,damping_ratio,9.7626524,0.0154197
+tower,full model,damping_ratio,9.306079,0.015189704
+tower,full model,damping_ratio,8.8888036,0.013875645
+tower,full model,damping_ratio,12.719222,0.018656034
+tower,full model,damping_ratio,12.013028,0.017871453
+tower,full model,damping_ratio,11.373244,0.017117509
+tower,full model,damping_ratio,10.790527,0.016484108
+tower,full model,damping_ratio,10.256342,0.015939669
+tower,full model,damping_ratio,9.7644003,0.015414341
+tower,full model,damping_ratio,9.3077676,0.015233267
+tower,full model,damping_ratio,8.8910954,0.013589953
+tower,full model,damping_ratio,3.525512,0.011395034
+tower,full model,damping_ratio,3.4015807,0.011384082
+tower,full model,damping_ratio,3.2823375,0.011338099
+tower,full model,damping_ratio,3.1676461,0.011311252
+tower,full model,damping_ratio,3.0573635,0.011232963
+tower,full model,damping_ratio,2.9507718,0.011449274
+tower,full model,damping_ratio,2.8506848,0.01014459
+tower,full model,damping_ratio,3.5216994,0.011332526
+tower,full model,damping_ratio,3.398142,0.011398212
+tower,full model,damping_ratio,3.2789731,0.011335947
+tower,full model,damping_ratio,3.1644221,0.011303904
+tower,full model,damping_ratio,3.0541748,0.011277388
+tower,full model,damping_ratio,2.9481485,0.011206504
+tower,full model,damping_ratio,2.8456284,0.011375474
+tower,full model,damping_ratio,2.7491523,0.010402049
+tower,full model,damping_ratio,3.5281353,0.011359469
+tower,full model,damping_ratio,3.4042007,0.011392052
+tower,full model,damping_ratio,3.2848389,0.011338757
+tower,full model,damping_ratio,3.1700662,0.01130449
+tower,full model,damping_ratio,3.0596187,0.011278445
+tower,full model,damping_ratio,2.9533877,0.011202765
+tower,full model,damping_ratio,2.850681,0.01142119
+tower,full model,damping_ratio,2.7542232,0.010118304
+tower,largest trained,amplitude,27.263297,0
+beam,computed from the model,fHz,0.035964765,85.521235
+beam,computed from the model,fHz,0.037103473,85.52717
+beam,computed from the model,fHz,0.038290098,85.533433
+beam,computed from the model,fHz,0.039511651,85.531188
+beam,computed from the model,fHz,0.040772848,85.532163
+beam,computed from the model,fHz,0.042074167,85.532292
+beam,computed from the model,fHz,0.043417045,85.532638
+beam,computed from the model,fHz,0.044802777,85.532964
+beam,computed from the model,fHz,0.046232742,85.533319
+beam,computed from the model,fHz,0.047708341,85.533696
+beam,computed from the model,fHz,0.049231041,85.534097
+beam,computed from the model,fHz,0.050802334,85.534524
+beam,computed from the model,fHz,0.052423781,85.534979
+beam,computed from the model,fHz,0.054096971,85.535463
+beam,computed from the model,fHz,0.055823567,85.535979
+beam,computed from the model,fHz,0.057605259,85.536528
+beam,computed from the model,fHz,0.059443817,85.537113
+beam,computed from the model,fHz,0.061341042,85.537735
+beam,computed from the model,fHz,0.063298818,85.538399
+beam,computed from the model,fHz,0.065319059,85.539104
+beam,computed from the model,fHz,0.067403774,85.539856
+beam,computed from the model,fHz,0.069554998,85.540656
+beam,computed from the model,fHz,0.071774869,85.541509
+beam,computed from the model,fHz,0.074065553,85.542416
+beam,computed from the model,fHz,0.076429325,85.543383
+beam,computed from the model,fHz,0.078868487,85.544411
+beam,computed from the model,fHz,0.081385463,85.545507
+beam,computed from the model,fHz,0.083982698,85.546674
+beam,computed from the model,fHz,0.086662771,85.547917
+beam,computed from the model,fHz,0.08942828,85.549241
+beam,computed from the model,fHz,0.092281967,85.550651
+beam,computed from the model,fHz,0.095226591,85.552151
+beam,computed from the model,fHz,0.098265746,85.553748
+beam,computed from the model,fHz,0.10140261,85.555447
+beam,computed from the model,fHz,0.10463955,85.557257
+beam,computed from the model,fHz,0.1079797,85.559183
+beam,computed from the model,fHz,0.11142637,85.561234
+beam,computed from the model,fHz,0.11498288,85.563418
+beam,computed from the model,fHz,0.11865273,85.565744
+beam,computed from the model,fHz,0.12243943,85.568219
+beam,computed from the model,fHz,0.12634671,85.570857
+beam,computed from the model,fHz,0.13037827,85.573666
+beam,computed from the model,fHz,0.13453805,85.576656
+beam,computed from the model,fHz,0.13882995,85.579839
+beam,computed from the model,fHz,0.14326243,85.583228
+beam,computed from the model,fHz,0.14783602,85.586832
+beam,computed from the model,fHz,0.152555,85.59067
+beam,computed from the model,fHz,0.15742373,85.594757
+beam,computed from the model,fHz,0.16244686,85.599111
+beam,computed from the model,fHz,0.16762895,85.603744
+beam,computed from the model,fHz,0.17297768,85.608677
+beam,computed from the model,fHz,0.17850078,85.613925
+beam,computed from the model,fHz,0.18419855,85.619515
+beam,computed from the model,fHz,0.19007594,85.625463
+beam,computed from the model,fHz,0.19613824,85.631795
+beam,computed from the model,fHz,0.20239927,85.638533
+beam,computed from the model,fHz,0.20886087,85.645713
+beam,computed from the model,fHz,0.21552462,85.653346
+beam,computed from the model,fHz,0.22239757,85.661471
+beam,computed from the model,fHz,0.22950011,85.670124
+beam,computed from the model,fHz,0.23682321,85.679332
+beam,computed from the model,fHz,0.24437535,85.689125
+beam,computed from the model,fHz,0.25217941,85.699553
+beam,computed from the model,fHz,0.2602222,85.710649
+beam,computed from the model,fHz,0.26852847,85.722454
+beam,computed from the model,fHz,0.27709573,85.735017
+beam,computed from the model,fHz,0.28593772,85.748383
+beam,computed from the model,fHz,0.29506011,85.762605
+beam,computed from the model,fHz,0.3044769,85.777735
+beam,computed from the model,fHz,0.31418421,85.79383
+beam,computed from the model,fHz,0.32421634,85.810955
+beam,computed from the model,fHz,0.3345583,85.829168
+beam,computed from the model,fHz,0.34522383,85.848539
+beam,computed from the model,fHz,0.35624498,85.869142
+beam,computed from the model,fHz,0.36761276,85.891053
+beam,computed from the model,fHz,0.37933989,85.91435
+beam,computed from the model,fHz,0.39144016,85.939127
+beam,computed from the model,fHz,0.4039261,85.965468
+beam,computed from the model,fHz,0.4168109,85.993474
+beam,computed from the model,fHz,0.43010566,86.023237
+beam,computed from the model,fHz,0.44382144,86.054875
+beam,computed from the model,fHz,0.45796593,86.088494
+beam,computed from the model,fHz,0.47258155,86.12422
+beam,computed from the model,fHz,0.48765073,86.162174
+beam,computed from the model,fHz,0.50319976,86.202503
+beam,computed from the model,fHz,0.51924037,86.245331
+beam,computed from the model,fHz,0.53580339,86.290817
+beam,computed from the model,fHz,0.5528838,86.339112
+beam,computed from the model,fHz,0.57050704,86.390387
+beam,computed from the model,fHz,0.58869261,86.444808
+beam,computed from the model,fHz,0.60745666,86.502567
+beam,computed from the model,fHz,0.62680461,86.563846
+beam,computed from the model,fHz,0.6467853,86.628854
+beam,computed from the model,fHz,0.66737876,86.697793
+beam,computed from the model,fHz,0.68865155,86.770892
+beam,computed from the model,fHz,0.71058706,86.84837
+beam,computed from the model,fHz,0.73321199,86.930486
+beam,computed from the model,fHz,0.75654735,87.017475
+beam,computed from the model,fHz,0.78064821,87.109611
+beam,computed from the model,fHz,0.80549182,87.207155
+beam,computed from the model,fHz,0.83112162,87.310411
+beam,computed from the model,fHz,0.85756628,87.419648
+beam,computed from the model,fHz,0.88482109,87.535197
+beam,computed from the model,fHz,0.91297218,87.657355
+beam,computed from the model,fHz,0.94199224,87.78647
+beam,computed from the model,fHz,0.97190429,87.922857
+beam,computed from the model,fHz,1.0027959,88.066887
+beam,computed from the model,fHz,1.0346323,88.218875
+beam,computed from the model,fHz,1.0674661,88.379332
+beam,computed from the model,fHz,1.1013211,88.548254
+beam,computed from the model,fHz,1.1362478,88.726135
+beam,computed from the model,damping_ratio,0.035964765,0.0099950349
+beam,computed from the model,damping_ratio,0.037103473,0.010030491
+beam,computed from the model,damping_ratio,0.038290098,0.0099896258
+beam,computed from the model,damping_ratio,0.039511651,0.010003623
+beam,computed from the model,damping_ratio,0.040772848,0.01000001
+beam,computed from the model,damping_ratio,0.042074167,0.010000815
+beam,computed from the model,damping_ratio,0.043417045,0.010000657
+beam,computed from the model,damping_ratio,0.044802777,0.010000684
+beam,computed from the model,damping_ratio,0.046232742,0.010000677
+beam,computed from the model,damping_ratio,0.047708341,0.010000673
+beam,computed from the model,damping_ratio,0.049231041,0.010000666
+beam,computed from the model,damping_ratio,0.050802334,0.010000655
+beam,computed from the model,damping_ratio,0.052423781,0.010000642
+beam,computed from the model,damping_ratio,0.054096971,0.010000625
+beam,computed from the model,damping_ratio,0.055823567,0.010000603
+beam,computed from the model,damping_ratio,0.057605259,0.010000575
+beam,computed from the model,damping_ratio,0.059443817,0.010000542
+beam,computed from the model,damping_ratio,0.061341042,0.0100005
+beam,computed from the model,damping_ratio,0.063298818,0.010000451
+beam,computed from the model,damping_ratio,0.065319059,0.010000391
+beam,computed from the model,damping_ratio,0.067403774,0.010000321
+beam,computed from the model,damping_ratio,0.069554998,0.010000237
+beam,computed from the model,damping_ratio,0.071774869,0.010000138
+beam,computed from the model,damping_ratio,0.074065553,0.010000021
+beam,computed from the model,damping_ratio,0.076429325,0.0099998854
+beam,computed from the model,damping_ratio,0.078868487,0.0099997256
+beam,computed from the model,damping_ratio,0.081385463,0.0099995407
+beam,computed from the model,damping_ratio,0.083982698,0.0099993244
+beam,computed from the model,damping_ratio,0.086662771,0.009999075
+beam,computed from the model,damping_ratio,0.08942828,0.0099987847
+beam,computed from the model,damping_ratio,0.092281967,0.0099988894
+beam,computed from the model,damping_ratio,0.095226591,0.0099997144
+beam,computed from the model,damping_ratio,0.098265746,0.01000082
+beam,computed from the model,damping_ratio,0.10140261,0.01000174
+beam,computed from the model,damping_ratio,0.10463955,0.010001975
+beam,computed from the model,damping_ratio,0.1079797,0.010001651
+beam,computed from the model,damping_ratio,0.11142637,0.010001252
+beam,computed from the model,damping_ratio,0.11498288,0.010000762
+beam,computed from the model,damping_ratio,0.11865273,0.010000171
+beam,computed from the model,damping_ratio,0.12243943,0.0099994566
+beam,computed from the model,damping_ratio,0.12634671,0.0099986063
+beam,computed from the model,damping_ratio,0.13037827,0.0099975933
+beam,computed from the model,damping_ratio,0.13453805,0.0099983115
+beam,computed from the model,damping_ratio,0.13882995,0.0099999663
+beam,computed from the model,damping_ratio,0.14326243,0.01000161
+beam,computed from the model,damping_ratio,0.14783602,0.01000223
+beam,computed from the model,damping_ratio,0.152555,0.010000747
+beam,computed from the model,damping_ratio,0.15742373,0.0099988746
+beam,computed from the model,damping_ratio,0.16244686,0.0099976764
+beam,computed from the model,damping_ratio,0.16762895,0.0099985924
+beam,computed from the model,damping_ratio,0.17297768,0.010000224
+beam,computed from the model,damping_ratio,0.17850078,0.010001069
+beam,computed from the model,damping_ratio,0.18419855,0.009999533
+beam,computed from the model,damping_ratio,0.19007594,0.009998229
+beam,computed from the model,damping_ratio,0.19613824,0.0099989478
+beam,computed from the model,damping_ratio,0.20239927,0.0099997342
+beam,computed from the model,damping_ratio,0.20886087,0.009998942
+beam,computed from the model,damping_ratio,0.21552462,0.0099987527
+beam,computed from the model,damping_ratio,0.22239757,0.0099987163
+beam,computed from the model,damping_ratio,0.22950011,0.0099983369
+beam,computed from the model,damping_ratio,0.23682321,0.0099996844
+beam,computed from the model,damping_ratio,0.24437535,0.0099978215
+beam,computed from the model,damping_ratio,0.25217941,0.0099986145
+beam,computed from the model,damping_ratio,0.2602222,0.0099990904
+beam,computed from the model,damping_ratio,0.26852847,0.0099978817
+beam,computed from the model,damping_ratio,0.27709573,0.0099981909
+beam,computed from the model,damping_ratio,0.28593772,0.0099978424
+beam,computed from the model,damping_ratio,0.29506011,0.0099966135
+beam,computed from the model,damping_ratio,0.3044769,0.0099972568
+beam,computed from the model,damping_ratio,0.31418421,0.0099974318
+beam,computed from the model,damping_ratio,0.32421634,0.0099957523
+beam,computed from the model,damping_ratio,0.3345583,0.0099968031
+beam,computed from the model,damping_ratio,0.34522383,0.0099963349
+beam,computed from the model,damping_ratio,0.35624498,0.0099974242
+beam,computed from the model,damping_ratio,0.36761276,0.0099978435
+beam,computed from the model,damping_ratio,0.37933989,0.0099958002
+beam,computed from the model,damping_ratio,0.39144016,0.0099950082
+beam,computed from the model,damping_ratio,0.4039261,0.0099947546
+beam,computed from the model,damping_ratio,0.4168109,0.0099941682
+beam,computed from the model,damping_ratio,0.43010566,0.0099921622
+beam,computed from the model,damping_ratio,0.44382144,0.0099922809
+beam,computed from the model,damping_ratio,0.45796593,0.0099924607
+beam,computed from the model,damping_ratio,0.47258155,0.009992753
+beam,computed from the model,damping_ratio,0.48765073,0.0099923257
+beam,computed from the model,damping_ratio,0.50319976,0.0099910541
+beam,computed from the model,damping_ratio,0.51924037,0.009990906
+beam,computed from the model,damping_ratio,0.53580339,0.009990283
+beam,computed from the model,damping_ratio,0.5528838,0.0099894871
+beam,computed from the model,damping_ratio,0.57050704,0.0099879093
+beam,computed from the model,damping_ratio,0.58869261,0.0099861816
+beam,computed from the model,damping_ratio,0.60745666,0.00998551
+beam,computed from the model,damping_ratio,0.62680461,0.0099833472
+beam,computed from the model,damping_ratio,0.6467853,0.0099830619
+beam,computed from the model,damping_ratio,0.66737876,0.0099831233
+beam,computed from the model,damping_ratio,0.68865155,0.0099812181
+beam,computed from the model,damping_ratio,0.71058706,0.0099792865
+beam,computed from the model,damping_ratio,0.73321199,0.0099772963
+beam,computed from the model,damping_ratio,0.75654735,0.00997604
+beam,computed from the model,damping_ratio,0.78064821,0.0099746791
+beam,computed from the model,damping_ratio,0.80549182,0.0099730073
+beam,computed from the model,damping_ratio,0.83112162,0.0099681861
+beam,computed from the model,damping_ratio,0.85756628,0.0099664852
+beam,computed from the model,damping_ratio,0.88482109,0.0099643942
+beam,computed from the model,damping_ratio,0.91297218,0.0099605818
+beam,computed from the model,damping_ratio,0.94199224,0.0099588565
+beam,computed from the model,damping_ratio,0.97190429,0.0099546008
+beam,computed from the model,damping_ratio,1.0027959,0.0099512052
+beam,computed from the model,damping_ratio,1.0346323,0.0099472666
+beam,computed from the model,damping_ratio,1.0674661,0.0099418582
+beam,computed from the model,damping_ratio,1.1013211,0.0099359635
+beam,computed from the model,damping_ratio,1.1362478,0.0099319879
+tower,computed from the model,fHz,1.0103769,223.424
+tower,computed from the model,fHz,1.0454675,223.49881
+tower,computed from the model,fHz,1.0818086,223.49064
+tower,computed from the model,fHz,1.1194128,223.49089
+tower,computed from the model,fHz,1.1583436,223.49109
+tower,computed from the model,fHz,1.1986439,223.491
+tower,computed from the model,fHz,1.2403651,223.49102
+tower,computed from the model,fHz,1.2835589,223.491
+tower,computed from the model,fHz,1.3282795,223.491
+tower,computed from the model,fHz,1.3745835,223.49099
+tower,computed from the model,fHz,1.4225296,223.49099
+tower,computed from the model,fHz,1.472179,223.49098
+tower,computed from the model,fHz,1.5235957,223.49097
+tower,computed from the model,fHz,1.5768463,223.49096
+tower,computed from the model,fHz,1.6320002,223.49095
+tower,computed from the model,fHz,1.6891303,223.49094
+tower,computed from the model,fHz,1.7483123,223.49093
+tower,computed from the model,fHz,1.8096256,223.49092
+tower,computed from the model,fHz,1.8731533,223.49091
+tower,computed from the model,fHz,1.9389825,223.4909
+tower,computed from the model,fHz,2.0072041,223.49088
+tower,computed from the model,fHz,2.077914,223.49087
+tower,computed from the model,fHz,2.1512124,223.49085
+tower,computed from the model,fHz,2.2272048,223.49083
+tower,computed from the model,fHz,2.3060021,223.49081
+tower,computed from the model,fHz,2.3877213,223.49079
+tower,computed from the model,fHz,2.4724853,223.49077
+tower,computed from the model,fHz,2.5604242,223.49075
+tower,computed from the model,fHz,2.6516752,223.49072
+tower,computed from the model,fHz,2.7463836,223.49069
+tower,computed from the model,fHz,2.8447032,223.49066
+tower,computed from the model,fHz,2.9467973,223.49063
+tower,computed from the model,fHz,3.0528393,223.49059
+tower,computed from the model,fHz,3.1630137,223.49055
+tower,computed from the model,fHz,3.2775172,223.49051
+tower,computed from the model,fHz,3.39656,223.49046
+tower,computed from the model,fHz,3.5203666,223.49041
+tower,computed from the model,fHz,3.649178,223.49035
+tower,computed from the model,fHz,3.7832527,223.49029
+tower,computed from the model,fHz,3.9228692,223.49022
+tower,computed from the model,fHz,4.0683276,223.49014
+tower,computed from the model,fHz,4.2199527,223.49006
+tower,computed from the model,fHz,4.3780962,223.48997
+tower,computed from the model,fHz,4.5431405,223.48987
+tower,computed from the model,fHz,4.7155022,223.48976
+tower,computed from the model,fHz,4.8956365,223.48963
+tower,computed from the model,fHz,5.0840423,223.48949
+tower,computed from the model,fHz,5.2812682,223.48934
+tower,computed from the model,fHz,5.4879193,223.48917
+tower,computed from the model,fHz,5.7046654,223.48897
+tower,computed from the model,fHz,5.932251,223.48876
+tower,computed from the model,fHz,6.1715065,223.48851
+tower,computed from the model,fHz,6.4233622,223.48823
+tower,computed from the model,fHz,6.6888649,223.48791
+tower,computed from the model,fHz,6.9691982,223.48754
+tower,computed from the model,fHz,7.2657072,223.48712
+tower,computed from the model,fHz,7.5799289,223.48664
+tower,computed from the model,fHz,7.9136299,223.48608
+tower,computed from the model,fHz,8.2688539,223.48542
+tower,computed from the model,fHz,8.6479813,223.48464
+tower,computed from the model,fHz,9.0538054,223.48372
+tower,computed from the model,fHz,9.489632,223.48262
+tower,computed from the model,fHz,9.9594333,223.48129
+tower,computed from the model,fHz,10.468028,223.47967
+tower,computed from the model,fHz,11.021167,223.47767
+tower,computed from the model,fHz,11.626033,223.47516
+tower,computed from the model,fHz,12.291622,223.47201
+tower,computed from the model,fHz,13.029389,223.46771
+tower,computed from the model,fHz,13.85422,223.46316
+tower,computed from the model,fHz,14.785706,223.45183
+tower,computed from the model,fHz,15.851316,223.45823
+tower,computed from the model,damping_ratio,1.0103769,0.010976679
+tower,computed from the model,damping_ratio,1.0454675,0.010861362
+tower,computed from the model,damping_ratio,1.0818086,0.01087587
+tower,computed from the model,damping_ratio,1.1194128,0.010880167
+tower,computed from the model,damping_ratio,1.1583436,0.010883958
+tower,computed from the model,damping_ratio,1.1986439,0.010888727
+tower,computed from the model,damping_ratio,1.2403651,0.010893602
+tower,computed from the model,damping_ratio,1.2835589,0.010898887
+tower,computed from the model,damping_ratio,1.3282795,0.010904535
+tower,computed from the model,damping_ratio,1.3745835,0.010910589
+tower,computed from the model,damping_ratio,1.4225296,0.010917076
+tower,computed from the model,damping_ratio,1.472179,0.010924029
+tower,computed from the model,damping_ratio,1.5235957,0.01093148
+tower,computed from the model,damping_ratio,1.5768463,0.010939467
+tower,computed from the model,damping_ratio,1.6320002,0.010948028
+tower,computed from the model,damping_ratio,1.6891303,0.010957207
+tower,computed from the model,damping_ratio,1.7483123,0.010967049
+tower,computed from the model,damping_ratio,1.8096256,0.010977602
+tower,computed from the model,damping_ratio,1.8731533,0.010988921
+tower,computed from the model,damping_ratio,1.9389825,0.011001062
+tower,computed from the model,damping_ratio,2.0072041,0.011014086
+tower,computed from the model,damping_ratio,2.077914,0.011028062
+tower,computed from the model,damping_ratio,2.1512124,0.01104306
+tower,computed from the model,damping_ratio,2.2272048,0.011059158
+tower,computed from the model,damping_ratio,2.3060021,0.011076442
+tower,computed from the model,damping_ratio,2.3877213,0.011095001
+tower,computed from the model,damping_ratio,2.4724853,0.011114935
+tower,computed from the model,damping_ratio,2.5604242,0.011136352
+tower,computed from the model,damping_ratio,2.6516752,0.011159367
+tower,computed from the model,damping_ratio,2.7463836,0.011184108
+tower,computed from the model,damping_ratio,2.8447032,0.011210711
+tower,computed from the model,damping_ratio,2.9467973,0.011239327
+tower,computed from the model,damping_ratio,3.0528393,0.011270119
+tower,computed from the model,damping_ratio,3.1630137,0.011303266
+tower,computed from the model,damping_ratio,3.2775172,0.011338963
+tower,computed from the model,damping_ratio,3.39656,0.011377423
+tower,computed from the model,damping_ratio,3.5203666,0.01141888
+tower,computed from the model,damping_ratio,3.649178,0.011463591
+tower,computed from the model,damping_ratio,3.7832527,0.01151184
+tower,computed from the model,damping_ratio,3.9228692,0.011563937
+tower,computed from the model,damping_ratio,4.0683276,0.011620228
+tower,computed from the model,damping_ratio,4.2199527,0.011681092
+tower,computed from the model,damping_ratio,4.3780962,0.011746953
+tower,computed from the model,damping_ratio,4.5431405,0.01181828
+tower,computed from the model,damping_ratio,4.7155022,0.011895597
+tower,computed from the model,damping_ratio,4.8956365,0.011979489
+tower,computed from the model,damping_ratio,5.0840423,0.012070613
+tower,computed from the model,damping_ratio,5.2812682,0.012169706
+tower,computed from the model,damping_ratio,5.4879193,0.012277602
+tower,computed from the model,damping_ratio,5.7046654,0.012395243
+tower,computed from the model,damping_ratio,5.932251,0.012523702
+tower,computed from the model,damping_ratio,6.1715065,0.012664203
+tower,computed from the model,damping_ratio,6.4233622,0.012818151
+tower,computed from the model,damping_ratio,6.6888649,0.012987165
+tower,computed from the model,damping_ratio,6.9691982,0.013173119
+tower,computed from the model,damping_ratio,7.2657072,0.013378198
+tower,computed from the model,damping_ratio,7.5799289,0.013604962
+tower,computed from the model,damping_ratio,7.9136299,0.013856435
+tower,computed from the model,damping_ratio,8.2688539,0.014136209
+tower,computed from the model,damping_ratio,8.6479813,0.01444859
+tower,computed from the model,damping_ratio,9.0538054,0.014798945
+tower,computed from the model,damping_ratio,9.489632,0.015194032
+tower,computed from the model,damping_ratio,9.9594333,0.015641466
+tower,computed from the model,damping_ratio,10.468028,0.016150784
+tower,computed from the model,damping_ratio,11.021167,0.016734097
+tower,computed from the model,damping_ratio,11.626033,0.017407241
+tower,computed from the model,damping_ratio,12.291622,0.018191595
+tower,computed from the model,damping_ratio,13.029389,0.019114564
+tower,computed from the model,damping_ratio,13.85422,0.020216603
+tower,computed from the model,damping_ratio,14.785706,0.021540307
+tower,computed from the model,damping_ratio,15.851316,0.023213374
+tower,full model,fHz,20.692012,223.34701
+tower,full model,fHz,18.848594,223.40416
+tower,full model,fHz,17.335999,223.42544
+tower,full model,fHz,16.062892,223.44258
+tower,full model,fHz,14.969544,223.45336
+tower,full model,fHz,14.015751,223.46121
+tower,full model,fHz,13.173023,223.46693
+tower,full model,fHz,12.420541,223.47125
+tower,full model,fHz,11.742675,223.47457
+tower,full model,fHz,11.127423,223.47718
+tower,full model,fHz,10.56546,223.47926
+tower,full model,fHz,10.049308,223.48095
+tower,full model,fHz,9.57284,223.48232
+tower,full model,fHz,9.131125,223.48346
+tower,full model,fHz,8.720081,223.48441
+tower,full model,fHz,8.3362959,223.48521
+tower,full model,fHz,7.9768909,223.48589
+tower,full model,fHz,7.6394163,223.48647
+tower,full model,fHz,7.3217721,223.48697
+tower,full model,fHz,7.0221448,223.4874
+tower,full model,fHz,6.7389586,223.48778
+tower,full model,fHz,6.4708358,223.4881
+tower,full model,fHz,6.2165654,223.48839
+tower,full model,fHz,5.9750771,223.48864
+tower,full model,fHz,5.7454208,223.48887
+tower,full model,fHz,5.5267489,223.48906
+tower,full model,fHz,5.3183022,223.48924
+tower,full model,fHz,5.1193981,223.4894
+tower,full model,fHz,4.9294202,223.48955
+tower,full model,fHz,4.7478101,223.48957
+tower,full model,fHz,4.5740622,223.4904
+tower,full model,fHz,4.4076974,223.48612
+tower,full model,fHz,4.2484057,223.51151
+tower,full model,fHz,4.0950916,223.37276
+tower,full model,fHz,26.092288,223.23007
+tower,full model,fHz,23.021629,223.30942
+tower,full model,damping_ratio,20.692012,0.032397329
+tower,full model,damping_ratio,18.848594,0.028546688
+tower,full model,damping_ratio,17.335999,0.025700326
+tower,full model,damping_ratio,16.062892,0.023532212
+tower,full model,damping_ratio,14.969544,0.021822116
+tower,full model,damping_ratio,14.015751,0.020440877
+tower,full model,damping_ratio,13.173023,0.019302561
+tower,full model,damping_ratio,12.420541,0.018349954
+tower,full model,damping_ratio,11.742675,0.017542103
+tower,full model,damping_ratio,11.127423,0.016849279
+tower,full model,damping_ratio,10.56546,0.016249992
+tower,full model,damping_ratio,10.049308,0.015727943
+tower,full model,damping_ratio,9.57284,0.015270547
+tower,full model,damping_ratio,9.131125,0.014867332
+tower,full model,damping_ratio,8.720081,0.014509597
+tower,full model,damping_ratio,8.3362959,0.014190742
+tower,full model,damping_ratio,7.9768909,0.013905372
+tower,full model,damping_ratio,7.6394163,0.013649031
+tower,full model,damping_ratio,7.3217721,0.013418009
+tower,full model,damping_ratio,7.0221448,0.013209188
+tower,full model,damping_ratio,6.7389586,0.013019928
+tower,full model,damping_ratio,6.4708358,0.012847982
+tower,full model,damping_ratio,6.2165654,0.012691422
+tower,full model,damping_ratio,5.9750771,0.012548588
+tower,full model,damping_ratio,5.7454208,0.012418038
+tower,full model,damping_ratio,5.5267489,0.012298517
+tower,full model,damping_ratio,5.3183022,0.012188927
+tower,full model,damping_ratio,5.1193981,0.012088304
+tower,full model,damping_ratio,4.9294202,0.011995771
+tower,full model,damping_ratio,4.7478101,0.011910797
+tower,full model,damping_ratio,4.5740622,0.011831121
+tower,full model,damping_ratio,4.4076974,0.011766342
+tower,full model,damping_ratio,4.2484057,0.011655075
+tower,full model,damping_ratio,4.0950916,0.011840959
+tower,full model,damping_ratio,26.092288,0.045143861
+tower,full model,damping_ratio,23.021629,0.036906769

@@ -1,0 +1,467 @@
+<!doctype html>
+<!-- Viewer code adapted from MORFE.jl's website (MIT licence). Made by a generator in website tools: edit the template or the spec, not this file. -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Two masses, computed as you change the load</title>
+<style>
+:root{--bg:#0a0a0f;--stage:#07070b;--ink:#e8e8ee;--ink2:#a0a0b0;--ink3:#6e6e7e;--hair:#26262f;--grid:#1c1c24;--zero:#33333f;--tipbg:#14141c;
+--purple:#9558b2;--blue:#4063d8;--green:#389826;--red:#cb3c33;--orange:#d9903d;--grey:#8a8a96;--mono:ui-monospace,SFMono-Regular,Menlo,monospace}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);overflow:hidden;font:13px/1.5 -apple-system,"Segoe UI",Roboto,sans-serif}
+#wrap{display:flex;flex-direction:column;height:100%;padding:10px 12px;gap:8px}
+.bar{display:flex;gap:6px;align-items:center;min-height:28px}
+button{font:inherit;font-size:12px;padding:4px 10px;border-radius:5px;cursor:pointer;background:transparent;color:var(--ink2);border:1px solid var(--hair)}
+button:hover{border-color:var(--purple);color:var(--ink)}button.on{background:rgba(149,88,178,.16);border-color:var(--purple);color:var(--ink)}
+button:focus-visible,canvas:focus-visible{outline:2px solid var(--purple);outline-offset:1px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.tabs .sep{width:1px;height:16px;background:var(--hair);margin:0 4px}
+.meta{margin-left:auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink3);font-size:11px;font-family:var(--mono);letter-spacing:.04em}
+.tools{display:flex;gap:6px;margin-left:8px}.tools button{width:28px;height:28px;padding:4px;background:rgba(255,255,255,.04);color:var(--ink3);line-height:0}
+.tools button:hover{background:rgba(255,255,255,.09);color:var(--ink2);border-color:var(--hair)}.tools button.on{border-color:var(--purple);background:rgba(149,88,178,.12);color:var(--purple)}
+.tools svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.5}
+.stage{position:relative;flex:1;min-height:0;border:1px solid var(--hair);border-radius:6px;background:var(--stage);overflow:hidden}
+.stage canvas{position:absolute;left:0;top:0;width:100%;height:100%;display:block}.stage canvas.over{touch-action:pan-y}
+.stage.zoom canvas.over{cursor:crosshair;touch-action:none}.stage.pan canvas.over{cursor:grab;touch-action:none}.stage.pan.drag canvas.over{cursor:grabbing}
+.legend{display:flex;gap:4px 14px;align-items:center;flex-wrap:wrap;min-height:18px}
+.legend button{border:0;padding:0;color:var(--ink2);font-size:11px;display:inline-flex;align-items:center;gap:6px}.legend button:hover{color:var(--ink)}.legend button.off{opacity:.35;text-decoration:line-through}
+.note{color:var(--ink3);font-size:11.5px;min-height:1.3em}
+.tip{position:absolute;pointer-events:none;display:none;background:var(--tipbg);border:1px solid var(--hair);border-radius:5px;padding:6px 9px;font-size:11.5px;color:var(--ink);white-space:pre;font-family:var(--mono);z-index:5;max-width:96%}
+.compact .note{display:none}.compact .meta{display:none}
+@media (max-width:560px){#wrap{padding:8px 8px;gap:6px}.meta{display:none}.bar{align-items:flex-start}.tools{margin-left:auto}.tabs button{padding:4px 8px}.legend{gap:2px 12px}.note{font-size:11px;line-height:1.4}}
+
+.knobs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 18px;font-size:12px;color:var(--ink2)}
+.knobs label{display:grid;grid-template-columns:11.2em 1fr 3.2em;align-items:center;gap:6px}.knobs input{width:100%;min-width:0;accent-color:var(--purple)}
+.knobs output{font:12px var(--mono);color:var(--ink);text-align:right}.act{display:flex;gap:6px;justify-content:flex-end}
+.read{display:flex;gap:4px 22px;flex-wrap:wrap;font-size:12.5px;color:var(--ink2);margin-top:6px;align-items:baseline}.read b{font:600 14px var(--mono);color:var(--ink)}
+.read i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:6px}#say{color:var(--ink3)}
+@media(max-width:900px){.knobs label{grid-template-columns:1fr 2.7em;gap:0 3px}.knobs input{grid-row:2;grid-column:1/3}.act{align-items:center}}
+@media(max-width:560px){.knobs{grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 10px;font-size:11px}.knobs label{grid-template-columns:1fr 2.7em;gap:0 3px}.knobs input{grid-row:2;grid-column:1/3}.knobs output{font-size:10.5px}.act button{padding:3px 6px;font-size:11px}.read{font-size:11.5px;gap:2px 12px}}
+
+</style></head><body><div id="wrap"><div class="controls">
+<div class="knobs">
+ <label>pulse amplitude <input type="range" id="A" min="0" max="1" step="0.01" value="0.2"><output></output></label>
+ <label>pulse duration <input type="range" id="D" min="0.4" max="8" step="0.1" value="2"><output></output></label>
+ <label>onset time <input type="range" id="S" min="0" max="10" step="0.1" value="0"><output></output></label>
+ <label>stiffness change <input type="range" id="B" min="-0.6" max="0.6" step="0.02" value="0"><output></output></label>
+ <label>impact impulse <input type="range" id="H" min="-0.4" max="0.4" step="0.02" value="0.2"><output></output></label>
+ <span class="act"><button id="hit" title="then click on the figure at the time of the impact">apply an impact</button><button id="again">reset</button></span>
+</div>
+<div class="read" aria-live="polite"><span><i style="background:#a56bc6"></i>reduced model <b id="eR"></b></span><span><i style="background:#4063d8"></i>load projected <b id="eP"></b></span><span id="say"></span></div></div></div>
+<script>
+// createViewer(root, data): draws one grid of x-y panels in `root`; the data can be replaced at any time with V.setData(data).
+// The format of `data` and the functions of V are in TEMPLATE.md.
+function createViewer(root,data,opts={}){
+const el=(tag,cls,parent,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;if(parent)parent.append(e);return e};
+const bar=el('div','bar'),tabsBox=el('div','tabs',bar),meta=el('span','meta',bar),tools=el('div','tools',bar),stage=el('div','stage'),legend=el('div','legend'),note=el('div','note');
+const controls=root.querySelector('.controls');root.prepend(bar);root.append(stage,legend,note);if(controls)bar.after(controls);
+const base=el('canvas','base',stage),over=el('canvas','over',stage),tip=el('div','tip',stage),B=base.getContext('2d'),O=over.getContext('2d');
+over.tabIndex=0;over.setAttribute('role','img');
+const ICON={zoom:'<circle cx="7.5" cy="7.5" r="5"/><path d="M11.2 11.2 16 16M5.2 7.5H9.8M7.5 5.2V9.8"/>',
+pan:'<path d="M7.2 10.5V4.6a1.25 1.25 0 0 1 2.5 0V9.3M9.7 9V3.6a1.25 1.25 0 0 1 2.5 0V9.3M12.2 9.3V4.8a1.25 1.25 0 0 1 2.5 0V11.5c0 3.4-2 5.4-4.9 5.4c-2.3 0-3.4-.9-4.5-2.6L3.4 11.1a1.3 1.3 0 0 1 2.2-1.3l1.6 2.2"/>',
+home:'<path d="M2.2 8.2 9 2.6 15.8 8.2M4.2 7.5V15H13.8V7.5"/>'};
+const toolBtn={};for(const[k,t]of[['zoom','Zoom: drag a rectangle'],['pan','Pan: drag to move'],['home','Reset view']]){const b=toolBtn[k]=el('button','',tools);b.type='button';b.title=t;b.setAttribute('aria-label',t);b.innerHTML=`<svg viewBox="0 0 18 18" aria-hidden="true">${ICON[k]}</svg>`;b.onclick=()=>k==='home'?resetView():setTool(k)}
+
+// ---- colours: "purple", "purple+40" (40 % towards white), "purple-40" (towards the stage), or any CSS colour
+const css=getComputedStyle(root),colours={};
+const rgb=h=>{h=h.trim();if(h.length===4)h='#'+[...h.slice(1)].map(c=>c+c).join('');return[1,3,5].map(i=>parseInt(h.slice(i,i+2),16))};
+const blend=(h,to,t)=>'#'+rgb(h).map((v,i)=>Math.round(v+(rgb(to)[i]-v)*t).toString(16).padStart(2,'0')).join('');
+function colour(c){c=c||'ink';if(colours[c])return colours[c];const m=/^([a-z]+\d?)(?:([+-])(\d+))?$/.exec(c);let v=m&&css.getPropertyValue('--'+m[1]).trim();if(!v)return c;if(m[2])v=blend(v,m[2]==='+'?'#ffffff':colour('stage'),m[3]/100);return colours[c]=v}
+const DASH={dashed:[6,4],dotted:[1.5,3.5],dashdot:[8,3.5,1.5,3.5],long:[12,5]},MONO=css.getPropertyValue('--mono').trim()||'monospace',FONT='11px '+MONO;
+
+// ---- numbers
+const SUP={'-':'⁻',0:'⁰',1:'¹',2:'²',3:'³',4:'⁴',5:'⁵',6:'⁶',7:'⁷',8:'⁸',9:'⁹'},sup=n=>[...String(n)].map(c=>SUP[c]).join(''),minus=s=>s.replace('-','−');
+function fmt(v,digits=4,res=0,keep=false){if(!isFinite(v))return'–';let a=Math.abs(v);if(a<=res||a<1e-300)return'0';if(res>0)digits=Math.max(1,Math.min(digits,Math.ceil(Math.log10(a/res))));
+if(a>=1e5||a<1e-3){const[m,e]=v.toExponential(digits-1).split('e');return minus(m)+'·10'+sup(+e)}const s=v.toPrecision(Math.max(digits,a>=1?Math.ceil(Math.log10(a)+1e-9):1));return minus(keep?s:String(Number(s)))}
+const percent=(v,d=2)=>{v*=100;const a=Math.abs(v);return(a>0&&a<1e-3?fmt(v,d):minus(String(Number(v.toPrecision(d)))))+' %'};
+function unitOf(label){const m=/\s\(([^()]*)\)\s*$/.exec(label||'');return m?{name:label.slice(0,m.index).trim(),unit:m[1]}:{name:(label||'').trim(),unit:''}}
+function linTicks(lo,hi,n){const span=hi-lo;if(!(span>0))return{at:[lo],dec:2};let best=null;const e=Math.floor(Math.log10(span/n))-1;
+for(let k=e;k<e+4&&!best;k++)for(const m of[1,2,2.5,5]){const step=m*10**k,a=Math.ceil(lo/step-1e-9),b=Math.floor(hi/step+1e-9);if(b-a+1<=n){best=[step,a,b,Math.max(0,m===2.5?1-k:-k)];break}}
+const[step,a,b,dec]=best,at=[];for(let k=a;k<=b;k++)at.push(k*step);return{at,step,dec}}
+function logTicks(lo,hi,n){const a=Math.ceil(Math.log10(lo)-1e-9),b=Math.floor(Math.log10(hi)+1e-9),at=[];if(b-a>=1){const s=Math.max(1,Math.ceil((b-a)/n));for(let k=a;k<=b;k++)if((k-b)%s===0)at.push(10**k);if(at.length>1)return{at}}
+for(let k=a-1;k<=b+1;k++)for(const m of(Math.log10(hi/lo)<.5?[1,1.5,2,3,4,5,6,7,8,9]:[1,2,5])){const v=m*10**k;if(v>=lo*.999&&v<=hi*1.001)at.push(v)}if(at.length<2)return linTicks(lo,hi,n);while(at.length>n+1)for(let i=at.length-2;i>0;i-=2)at.splice(i,1);return{at,fine:true}}
+const logLabel=v=>{const e=Math.log10(v);return Math.abs(e-Math.round(e))<1e-6?(Math.abs(e)<=1.01?String(+v.toPrecision(3)):'10'+sup(Math.round(e))):fmt(v,2)};
+
+// ---- stored arrays: plain array; number k = data.arrays[k]; {o,s,n} = o + s*i; {i,o,s} = o + s*(running sum of 16-bit steps); {q,o,s[,l]} = 16-bit steps, l: of log10; {f} = 32-bit floats; {c,n} constant
+const bytes=b=>{const s=atob(b),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u.buffer};
+function unpack(a,D){if(typeof a==='number')return D.arrays[a]=unpack(D.arrays[a],D);if(a==null||Array.isArray(a)||ArrayBuffer.isView(a))return a;let out;
+if(a.q!=null){const u=new Uint16Array(bytes(a.q));out=new Float64Array(u.length);for(let i=0;i<u.length;i++){const v=a.o+a.s*u[i];out[i]=u[i]===65535?NaN:a.l?10**v:v}out.res=a.l?0:a.s}
+else if(a.i!=null){const u=new Uint16Array(bytes(a.i));out=new Float64Array(u.length);for(let i=0,k=0;i<u.length;i++){k+=u[i];out[i]=a.o+a.s*k}}
+else if(a.f!=null)out=new Float32Array(bytes(a.f));else{out=new Float64Array(a.n);for(let i=0;i<a.n;i++)out[i]=a.c!=null?a.c:a.o+a.s*i}return out}
+
+// ---- state
+let D=null,sig='',tab={},hidden=new Set(),tool=null,viewX={},viewY={},auto={},L=[],W=0,H=0,dpr=1,cursor=null,page=0,paged=null,queued=false,drag=null,hits={};const pointers=new Map();
+function setData(d,o={}){const first=!D;D=d;D.panels.forEach((p,i)=>{p.id=i;for(const c of p.curves||[]){for(const k of['x','y','lo','hi'])if(c[k]!=null)c[k]=unpack(c[k],D);let up=true;const x=c.x;for(let j=1;j<x.length;j++)if(x[j]<x[j-1]){up=false;break}c.up=up}for(const b of p.bands||[])for(const k of['x','lo','hi'])if(b[k]!=null)b[k]=unpack(b[k],D)});
+const s=JSON.stringify([D.tabs,D.styles,D.panels.map(p=>[p.row,p.col,p.ylabel,(p.curves||[]).map(c=>c.name)])]);
+if(s!==sig){sig=s;viewX={};viewY={};auto={};cursor=null;const t={};for(const g of D.tabs||[])t[g.id]=Math.min(tab[g.id]??g.start??0,g.items.length-1);tab=t;if(first)for(const n of D.hidden||[])hidden.add(n);buildTabs();buildLegend()}
+else if(!o.keepLimits)auto={};if(o.resetView){viewX={};viewY={}}
+meta.textContent=D.meta||'';meta.title=D.meta||'';over.setAttribute('aria-label',D.aria||D.title||D.meta||'plot');setNote();draw()}
+const item=id=>{const g=(D.tabs||[]).find(g=>g.id===id);return g&&g.items[tab[id]]},items=()=>(D.tabs||[]).map(g=>g.items[tab[g.id]]);
+const shown=p=>Object.entries(p.show||{}).every(([g,k])=>Array.isArray(k)?k.includes(tab[g]):tab[g]===k);
+const style=c=>({...(D.styles||{})[c.name],...c}),on=c=>!hidden.has(c.name);
+function setNote(){const n=items().map(i=>i.note).filter(Boolean).concat(D.note||[]).join(' ');if(note.textContent!==n)note.textContent=n;note.style.display=n?'':'none'}
+function setTab(id,k){tab[id]=k;viewX={};viewY={};cursor=null;page=0;buildTabs();buildLegend();setNote();draw();V.onTab&&V.onTab(id,k)}
+function buildTabs(){tabsBox.replaceChildren();(D.tabs||[]).forEach((g,n)=>{if(n)el('span','sep',tabsBox);g.items.forEach((it,k)=>{const b=el('button',tab[g.id]===k?'on':'',tabsBox,it.name);b.type='button';b.setAttribute('aria-pressed',tab[g.id]===k);b.onclick=()=>setTab(g.id,k)})});
+if(paged){if((D.tabs||[]).length)el('span','sep',tabsBox);paged.forEach((nm,k)=>{const b=el('button',page===k?'on':'',tabsBox,nm);b.type='button';b.setAttribute('aria-pressed',page===k);b.onclick=()=>{page=k;buildTabs();draw()}})}}
+function swatch(s){const c=el('canvas');c.width=48;c.height=22;c.style.cssText='width:24px;height:11px';const g=c.getContext('2d');g.scale(2,2);g.strokeStyle=g.fillStyle=colour(s.color);if(s.fill){g.globalAlpha=s.alpha??.22;g.fillRect(3,1,18,9);return c}if(s.line!==false){g.lineWidth=Math.min(2.5,(s.width||1.6)+.3);g.setLineDash(DASH[s.dash]||[]);g.beginPath();g.moveTo(1,5.5);g.lineTo(23,5.5);g.stroke();g.setLineDash([])}if(s.marker)marker(g,s.marker,12,5.5,3.6,colour(s.color),s.open);return c}
+function buildLegend(){legend.replaceChildren();const seen=new Set();for(const p of D.panels)if(shown(p))for(const c of[...(p.curves||[]),...(p.bands||[]).map(b=>({fill:true,...b}))]){if(!c.name||seen.has(c.name)||c.legend===false)continue;seen.add(c.name)}
+const order=Object.keys(D.styles||{}).filter(n=>seen.has(n)).concat([...seen].filter(n=>!(n in(D.styles||{}))));
+for(const n of order){let s=null;for(const p of D.panels)if(shown(p)&&!s){const c=(p.curves||[]).find(c=>c.name===n&&c.legend!==false);s=c?style(c):null;if(!s){const b=(p.bands||[]).find(b=>b.name===n);if(b)s={...b,fill:true}}}if(!s)continue;
+const b=el('button',hidden.has(n)?'off':'',legend);b.type='button';b.title='Click to hide or show';b.setAttribute('aria-pressed',!hidden.has(n));b.append(swatch(s),n);b.onclick=()=>hide(n,!hidden.has(n))}legend.style.display=seen.size?'':'none'}
+function hide(n,off=true){off?hidden.add(n):hidden.delete(n);const a=document.activeElement,i=[...legend.children].indexOf(a);buildLegend();if(i>=0)legend.children[i].focus();draw()}
+function setTool(k){tool=tool===k?null:k;for(const t of['zoom','pan']){toolBtn[t].classList.toggle('on',tool===t);toolBtn[t].setAttribute('aria-pressed',tool===t);stage.classList.toggle(t,tool===t)}hideTip();overlay()}
+function resetView(){viewX={};viewY={};draw()}
+
+// ---- limits (data units). x is shared by the panels of one `share` group; y belongs to a panel
+const T=(v,s)=>s==='log'?Math.log10(v):v,U=(v,s)=>s==='log'?10**v:v,group=p=>p.share??'p'+p.id,tabKey=()=>Object.values(tab).join();
+function pad(lo,hi,s,f,dec){if(!(hi>=lo))return s==='log'?[.1,1]:[0,1];if(s==='log'){if(dec&&lo<hi*10**-dec)lo=hi*10**-dec;let a=Math.log10(lo),b=Math.log10(hi);const e=Math.max((b-a)*f,.04);return[10**(a-e),10**(b+e)]}if(hi===lo){const e=Math.abs(hi)*.5||1;return[lo-e,hi+e]}const e=(hi-lo)*f;return[lo-e,hi+e]}
+function xlimOf(p){const g=group(p);if(viewX[g])return viewX[g];return homeX(p)}
+function homeX(p){const g=group(p);for(const it of items())if(it.xlim&&p.share!=null)return it.xlim;if(p.xlim)return p.xlim;const k='x'+tabKey()+g;if(auto[k])return auto[k];if(p.categories)return auto[k]=[-.5,p.categories.length-.5];let lo=1/0,hi=-1/0;
+for(const q of D.panels)if(group(q)===g&&shown(q))for(const c of[...(q.curves||[]),...(q.bands||[])])for(const v of c.x)if(v!=null&&isFinite(v)&&(p.xscale!=='log'||v>0)){if(v<lo)lo=v;if(v>hi)hi=v}return auto[k]=pad(lo,hi,p.xscale,p.xpad??(D.xpad??.04))}
+function ylimOf(p){if(viewY[p.id])return viewY[p.id];if(p.ylim)return p.ylim;const k='y'+tabKey()+':'+p.id;if(auto[k])return auto[k];const[x0,x1]=homeX(p),log=p.yscale==='log';let lo=1/0,hi=-1/0,ref=null;
+for(const c of p.curves||[]){let a=1/0,b=-1/0;for(const ys of[c.y,c.lo,c.hi])if(ys)for(let i=0;i<ys.length;i++){const v=ys[i],x=c.x[i];if(v==null||!isFinite(v)||x<x0||x>x1||(log&&v<=0))continue;if(v<a)a=v;if(v>b)b=v}if(p.cap&&c.name===p.cap&&b>=a)ref=[a,b];if(a<lo)lo=a;if(b>hi)hi=b}
+for(const b of p.bands||[])if(b.fit!==false)for(const ys of[b.lo,b.hi])if(ys)for(const v of ys)if(v!=null&&isFinite(v)&&(!log||v>0)){if(v<lo)lo=v;if(v>hi)hi=v}
+for(const h of p.hlines||[])if(h.fit!==false){lo=Math.min(lo,h.y);hi=Math.max(hi,h.y)}
+if(ref){const r=ref[1]-ref[0];if(r>0){lo=Math.max(lo,ref[0]-r*.6);hi=Math.min(hi,ref[1]+r*.6)}}if(p.ymin!=null)lo=p.ymin;return auto[k]=pad(lo,hi,p.yscale,.07,p.decades)}
+
+// ---- layout: the plot rectangles of the panels that are shown
+function layout(){const narrow=W<560;let P=D.panels.filter(shown);const its=items(),rowsW=its.map(i=>i.rows).find(Boolean)||D.rows||[],colsW=its.map(i=>i.cols).find(Boolean)||D.cols||[];
+let cols=new Set(P.map(p=>p.col||0)).size,was=JSON.stringify(paged);paged=null;
+if(narrow&&cols>1){const n=P.length;if(H/n>=125||D.stack)P=P.map((p,i)=>({...p,row:i,col:0,colspan:1,h:1,src:p}));else{const name=p=>p.short||p.title||unitOf(p.ylabel).name.split('\n')[0]||'panel '+(p.id+1);paged=P.map(name);if(page>=P.length)page=0;P=[{...P[page],row:0,col:0,colspan:1,src:P[page]}]}}
+if(JSON.stringify(paged)!==was)buildTabs();
+for(let pass=0;pass<2;pass++){const rows=[...new Set(P.map(p=>p.row||0))].sort((a,b)=>a-b);if(pass===0&&P.some(p=>p.optional)&&H<rows.length*62+36){P=P.filter(p=>!p.optional);continue}
+const ncol=Math.max(...P.map(p=>(p.col||0)+(p.colspan||1))),last={};P.forEach(p=>{const g=group(p)+'|'+(p.col||0);if(p.share!=null&&(!(g in last)||(p.row||0)>last[g]))last[g]=p.row||0});
+const lab=s=>width(B,s);const hw=p=>p.h||(P[0].src&&!p.h?1:rowsW[p.row||0])||1,sumH=rows.reduce((s,r)=>s+Math.max(...P.filter(p=>(p.row||0)===r).map(hw)),0);
+for(const p of P){p.X=xlimOf(p);p.Y=ylimOf(p);p.bottom=p.share==null||last[group(p)+'|'+(p.col||0)]===(p.row||0);p.u=unitOf(p.ylabel);p.ux=unitOf(p.xlabel)}
+const top=D.labels==='top'||P.some(p=>Math.max(...(p.ylabel||'').split('\n').map(lab))>(H-40)*hw(p)/sumH-20);
+for(const p of P){let e=0;const m=Math.max(Math.abs(p.Y[0]),Math.abs(p.Y[1]));if(p.yscale!=='log'&&!p.yticks&&p.yformat!=='percent'&&m>0&&(m<.01||m>=1e5))e=Math.floor(Math.log10(m)+1e-9);p.exp=e;p.top=top;p.head=(top&&p.ylabel)||p.title||e?17:6;
+p.cat=p.categories&&p.categories.map(c=>String(c.label??c).split('\n'))}
+const gapY=6,wr=rows.map(r=>Math.max(...P.filter(p=>(p.row||0)===r).map(hw)));
+const right=c=>Math.max(14,...P.filter(p=>(p.col||0)+(p.colspan||1)-1===c).map(p=>(narrow?p.rightNarrow??p.right:p.right)||0));
+let ml=Array(ncol).fill(48),geo=()=>{const wc=Array.from({length:ncol},(_,c)=>colsW[c]||1),used=ml.reduce((s,m,c)=>s+m+right(c),0)+4*(ncol-1),sw=wc.reduce((a,b)=>a+b,0);let x=0;return wc.map((w,c)=>{const l=x+ml[c],iw=Math.max(30,(W-used)*w/sw);x=l+iw+right(c)+4;return[l,iw]})};
+let gx=geo();const footOf=p=>{if(!p.bottom)return 5;let h=17;if(p.cat){const slot=gx[p.col||0][1]/(p.X[1]-p.X[0]);p.rot=Math.max(...p.cat.flat().map(lab))>slot-4;h=p.rot?Math.min(H*.3,Math.max(...p.cat.map(c=>lab(c.join(' '))))*.64+14):6+13*Math.max(...p.cat.map(c=>c.length))}return h+(p.xlabel?16:0)+3};
+const heads=rows.map(r=>Math.max(...P.filter(p=>(p.row||0)===r).map(p=>p.head))),foots=rows.map(r=>Math.max(...P.filter(p=>(p.row||0)===r).map(footOf)));
+const free=Math.max(20*rows.length,H-6-gapY*(rows.length-1)-heads.reduce((a,b)=>a+b,0)-foots.reduce((a,b)=>a+b,0)),tot=wr.reduce((a,b)=>a+b,0);let y=4;const gy=rows.map((r,i)=>{const t=y+heads[i],h=free*wr[i]/tot;y=t+h+foots[i]+gapY;return[t,h]});
+for(const p of P){const i=rows.indexOf(p.row||0),j=rows.indexOf((p.row||0)+(p.rowspan||1)-1);p.t=gy[i][0];p.hh=gy[j<0?i:j][0]+gy[j<0?i:j][1]-p.t;yTicks(p)}
+ml=ml.map((_,c)=>{const q=P.filter(p=>(p.col||0)===c);return q.length?Math.ceil(Math.max(20,...q.map(p=>Math.max(0,...p.yt.lab.map(lab))+12+(!p.top&&p.ylabel?6+14*p.ylabel.split('\n').length:2)))):8});gx=geo();
+for(const p of P){const[a]=gx[p.col||0],[b,w]=gx[(p.col||0)+(p.colspan||1)-1];p.l=a;p.w=b+w-a;xTicks(p)}break}
+L=P;stage.parentNode.classList.toggle('compact',innerHeight<330)}
+function yTicks(p){const n=Math.max(p.hh<40?2:3,Math.min(8,Math.floor(p.hh/(p.yscale==='log'?22:27))));if(p.yticks){const at=Array.isArray(p.yticks)?p.yticks:p.yticks.at;p.yt={at,lab:(p.yticks.labels||at.map(v=>p.yscale==='log'?logLabel(v):fmt(v))).map(String)};return}
+if(p.yscale==='log'){const t=logTicks(...p.Y,n);p.yt={at:t.at,lab:t.at.map(v=>p.yformat==='percent'?percent(v,2):logLabel(v))};return}
+const t=linTicks(...p.Y,n),k=10**-p.exp,f=p.yformat==='percent'?100:k,dec=t.step?Math.max(0,linTicks(p.Y[0]*f,p.Y[1]*f,n).dec):2;p.yt={at:t.at,lab:t.at.map(v=>minus((Math.abs(v)<t.step*1e-6?0:v*f).toFixed(dec))+(p.yformat==='percent'?' %':''))}}
+function xTicks(p){if(p.cat){p.xt={at:p.cat.map((_,i)=>i),lab:p.cat};return}if(p.xticks){const at=Array.isArray(p.xticks)?p.xticks:p.xticks.at;p.xt={at,lab:(p.xticks.labels||at.map(v=>p.xscale==='log'?logLabel(v):fmt(v))).map(String)};return}
+const n=Math.max(2,Math.min(10,Math.floor(p.w/72)));if(p.xscale==='log'){const t=logTicks(...p.X,n);p.xt={at:t.at,lab:t.at.map(v=>p.xformat==='percent'?percent(v,2):logLabel(v))};return}const t=linTicks(...p.X,n);p.xt={at:t.at,lab:t.at.map(v=>Math.max(Math.abs(p.X[0]),Math.abs(p.X[1]))>=1e6||Math.max(Math.abs(p.X[0]),Math.abs(p.X[1]))<1e-3?fmt(v,3):minus((Math.abs(v)<(t.step||1)*1e-6?0:v).toFixed(t.dec)))}}
+const px=(p,v)=>{const a=T(p.X[0],p.xscale),b=T(p.X[1],p.xscale);return p.l+(T(v,p.xscale)-a)/(b-a)*p.w},py=(p,v)=>{const a=T(p.Y[0],p.yscale),b=T(p.Y[1],p.yscale);return p.t+p.hh-(T(v,p.yscale)-a)/(b-a)*p.hh};
+const dx=(p,x)=>{const a=T(p.X[0],p.xscale),b=T(p.X[1],p.xscale);return U(a+(x-p.l)/p.w*(b-a),p.xscale)},dy=(p,y)=>{const a=T(p.Y[0],p.yscale),b=T(p.Y[1],p.yscale);return U(a+(p.t+p.hh-y)/p.hh*(b-a),p.yscale)};
+
+// ---- drawing
+function marker(g,m,x,y,r,c,open){g.save();g.setLineDash([]);g.beginPath();if(m==='square')g.rect(x-r*.88,y-r*.88,r*1.76,r*1.76);else if(m==='diamond'){g.moveTo(x,y-r*1.25);g.lineTo(x+r*1.25,y);g.lineTo(x,y+r*1.25);g.lineTo(x-r*1.25,y);g.closePath()}else if(m==='triangle'){g.moveTo(x,y-r*1.15);g.lineTo(x+r*1.1,y+r*.85);g.lineTo(x-r*1.1,y+r*.85);g.closePath()}else if(m==='hexagon'){for(let k=0;k<6;k++)g.lineTo(x+r*1.12*Math.sin(k*Math.PI/3),y-r*1.12*Math.cos(k*Math.PI/3));g.closePath()}else if(m==='cross'){g.moveTo(x-r,y-r);g.lineTo(x+r,y+r);g.moveTo(x+r,y-r);g.lineTo(x-r,y+r);g.strokeStyle=c;g.lineWidth=1.6;g.stroke();g.restore();return}else g.arc(x,y,r,0,7);
+g.fillStyle=open?colour('stage'):c;g.fill();g.strokeStyle=c;g.lineWidth=open?1.5:1;g.stroke();g.restore()}
+function line(g,a,b,c,d,col,w=1,dash){g.strokeStyle=col;g.lineWidth=w;g.setLineDash(dash||[]);g.beginPath();g.moveTo(a,b);g.lineTo(c,d);g.stroke();g.setLineDash([])}
+const RAISED=/([⁻⁰¹²³⁴-⁹]+)/,DOWN=Object.fromEntries(Object.entries(SUP).map(([a,b])=>[b,a==='-'?'−':a])),SMALL='9px '+MONO;
+// powers of ten are set with real raised figures: the font's own superscripts are too small to read
+function width(g,s){if(!RAISED.test(s)){g.font=FONT;return g.measureText(s).width}let w=0;s.split(RAISED).forEach((q,i)=>{g.font=i%2?SMALL:FONT;w+=g.measureText(i%2?[...q].map(c=>DOWN[c]).join(''):q).width});g.font=FONT;return w}
+function text(g,s,x,y,col,al='left'){g.font=FONT;g.textBaseline='alphabetic';g.fillStyle=col;if(!RAISED.test(s)){g.textAlign=al;g.fillText(s,x,y);return}g.textAlign='left';x-=al==='right'?width(g,s):al==='center'?width(g,s)/2:0;s.split(RAISED).forEach((q,i)=>{g.font=i%2?SMALL:FONT;if(i%2)q=[...q].map(c=>DOWN[c]).join('');g.fillText(q,x,i%2?y-4:y);x+=g.measureText(q).width});g.font=FONT}
+function fit(g,s,w){g.font=FONT;if(width(g,s)<=w)return s;while(s.length>1&&width(g,s+'…')>w)s=s.slice(0,-1);return s.trimEnd()+'…'}
+function path(g,p,c,ys){const x=c.x,n=ys.length,log=p.yscale==='log',edges=x.length===n+1;let i0=0,i1=n;if(c.up&&n>50){const[a,b]=p.X;let lo=0,hi=n;while(lo<hi){const m=lo+hi>>1;x[m]<a?lo=m+1:hi=m}i0=Math.max(0,lo-1);hi=n;while(lo<hi){const m=lo+hi>>1;x[m]<=b?lo=m+1:hi=m}i1=Math.min(n,lo+1)}
+const xa=T(p.X[0],p.xscale),xk=p.w/(T(p.X[1],p.xscale)-xa),ya=T(p.Y[0],p.yscale),yk=p.hh/(T(p.Y[1],p.yscale)-ya),xl=p.xscale==='log',by=p.t+p.hh;let pen=false,Yp=0;
+if(c.up&&!c.step&&i1-i0>p.w){// more samples than pixels: the lowest and highest of each pixel column, in their order
+const f=dpr>1?1.5:1;let k=-1,a=0,b=0,ia=0,ib=0,m=0;const put=()=>{if(k<0)return;const u=k/f,lo=ia<ib?a:b,hi=ia<ib?b:a;pen?g.lineTo(u,lo):g.moveTo(u,lo);if(hi!==lo)g.lineTo(u+.5/f,hi);pen=true;if(!c.dash&&++m%40===0){g.stroke();g.beginPath();g.moveTo(u,lo);if(hi!==lo)g.lineTo(u+.5/f,hi)}};// short strokes draw much faster than one long one
+for(let i=i0;i<i1;i++){const v=ys[i],u=x[i];if(v==null||v!==v||(log&&v<=0)||(xl&&u<=0)){put();k=-1;pen=false;continue}const X=p.l+((xl?Math.log10(u):u)-xa)*xk;let Y=by-((log?Math.log10(v):v)-ya)*yk;Y=Y<-1e4?-1e4:Y>1e4?1e4:Y;const q=Math.round(X*f);
+if(q!==k){put();k=q;a=b=Y;ia=ib=i}else if(Y<a){a=Y;ia=i}else if(Y>b){b=Y;ib=i}}put();return}
+for(let i=i0;i<i1;i++){const v=ys[i],u=x[i];if(v==null||u==null||v!==v||(log&&v<=0)||(xl&&u<=0)){pen=false;continue}const X=p.l+((xl?Math.log10(u):u)-xa)*xk;let Y=by-((log?Math.log10(v):v)-ya)*yk;Y=Y<-1e4?-1e4:Y>1e4?1e4:Y;
+if(c.step){if(pen)g.lineTo(X,Yp);else g.moveTo(X,Y);g.lineTo(X,Y);if(edges)g.lineTo(p.l+((xl?Math.log10(x[i+1]):x[i+1])-xa)*xk,Y);Yp=Y}else pen?g.lineTo(X,Y):g.moveTo(X,Y);pen=true}}
+function render(){queued=false;const r=stage.getBoundingClientRect(),w=stage.clientWidth,h=stage.clientHeight;if(!w||!h||!D)return;const k=Math.min(3,devicePixelRatio||1);if(w!==W||h!==H||k!==dpr){W=w;H=h;dpr=k;for(const c of[base,over]){c.width=Math.round(w*k);c.height=Math.round(h*k)}}
+layout();const g=B;g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);g.lineJoin='round';g.lineCap='butt';
+for(const p of L){const{l,t,w,hh}=p,b=t+hh;g.save();g.beginPath();g.rect(l,t,w,hh);g.clip();
+for(const z of p.windows||[]){const a=px(p,z.x0),c=px(p,z.x1);if(a<=l+1&&c>=l+w-1)continue;g.fillStyle=z.color?colour(z.color):'rgba(232,232,238,.075)';g.globalAlpha=z.alpha??1;g.fillRect(a,t,c-a,hh);g.globalAlpha=1}
+for(const v of p.yt.at)line(g,l,Math.round(py(p,v))+.5,l+w,Math.round(py(p,v))+.5,colour('grid'));if(!p.cat)for(const v of p.xt.at)line(g,Math.round(px(p,v))+.5,t,Math.round(px(p,v))+.5,b,colour('grid'));else for(let i=1;i<p.cat.length;i++)line(g,Math.round(px(p,i-.5))+.5,t,Math.round(px(p,i-.5))+.5,b,colour('grid'));
+if(p.yscale!=='log'&&p.Y[0]<0&&p.Y[1]>0)line(g,l,Math.round(py(p,0))+.5,l+w,Math.round(py(p,0))+.5,colour('zero'));if(!p.cat&&p.xscale!=='log'&&p.X[0]<0&&p.X[1]>0)line(g,Math.round(px(p,0))+.5,t,Math.round(px(p,0))+.5,b,colour('zero'));
+for(const q of p.bands||[]){if(!on(q))continue;g.globalAlpha=q.alpha??.22;g.fillStyle=colour(q.color||'grey');const n=q.hi.length,floor=b+2;g.beginPath();if(q.x.length===n+1)for(let i=0;i<n;i++){const a=px(p,q.x[i]),c=px(p,q.x[i+1]),y1=py(p,q.hi[i]),y0=q.lo?py(p,q.lo[i]):floor;g.rect(a,y1,c-a,y0-y1)}
+else{const Y=v=>p.yscale==='log'&&!(v>0)?floor:py(p,v);for(let i=0;i<n;i++)g[i?'lineTo':'moveTo'](px(p,q.x[i]),Y(q.hi[i]));for(let i=n-1;i>=0;i--)g.lineTo(px(p,q.x[i]),q.lo?Y(q.lo[i]):floor);g.closePath()}g.fill();g.globalAlpha=1}
+for(const h of p.hlines||[])line(g,l,py(p,h.y),l+w,py(p,h.y),colour(h.color||'ink3'),h.width||1,DASH[h.dash||'dashed']);for(const v of p.vlines||[])line(g,px(p,v.x),t,px(p,v.x),b,colour(v.color||'ink3'),v.width||1,DASH[v.dash||'dashed']);
+for(const c0 of p.curves||[]){if(!on(c0))continue;const c=style(c0),col=colour(c.color);g.globalAlpha=c.alpha??1;if(c.line!==false){g.strokeStyle=col;g.lineWidth=c.width||1.6;g.setLineDash(DASH[c.dash]||[]);g.beginPath();path(g,p,c,c.y);g.stroke();g.setLineDash([])}g.globalAlpha=1}g.restore();
+// markers and whiskers may touch the frame, not leave the panel
+g.save();g.beginPath();g.rect(l-7,t-7,w+14,hh+14);g.clip();for(const c0 of p.curves||[]){if(!on(c0))continue;const c=style(c0),col=colour(c.color);if(!c.marker&&!c.lo&&!c.stem)continue;const r=(c.size||4)*(W<560?.85:1);
+for(let i=0;i<c.y.length;i++){const v=c.y[i],x=px(p,c.x[i]);if(v==null||v!==v||x<l-2||x>l+w+2||(p.yscale==='log'&&v<=0))continue;const y=py(p,v),inside=y>=t-1&&y<=b+1;if(c.stem)line(g,x,Math.max(t,Math.min(b,y)),x,b,colour(c.color),.9);if(c.lo&&c.lo[i]!=null){const a=Math.min(b,py(p,c.lo[i])),d=Math.max(t,py(p,c.hi[i]));line(g,x,a,x,d,col,1.2);line(g,x-3,a,x+3,a,col,1.2);line(g,x-3,d,x+3,d,col,1.2)}if(c.marker&&inside)marker(g,c.marker,x,y,r,col,c.open)}}g.restore();
+// axes, ticks, labels
+line(g,l+.5,t,l+.5,b,colour('ink3'));line(g,l,Math.round(b)+.5,l+w,Math.round(b)+.5,colour(p.bottom?'ink3':'zero'));
+p.yt.at.forEach((v,i)=>{const y=py(p,v);if(y>=t-2&&y<=b+2)text(g,p.yt.lab[i],l-8,Math.min(Math.max(y+4,t+7),b+4),colour('ink3'),'right')});
+if(p.bottom){let end=-1e9;p.xt.at.forEach((v,i)=>{const x=px(p,v);if(x<l-2||x>l+w+2)return;if(p.cat){if(p.rot){g.save();g.translate(x+4,b+12);g.rotate(-.69);text(g,fit(g,p.cat[i].join(' '),H*.42),0,0,colour('ink3'),'right');g.restore()}else p.cat[i].forEach((s,j)=>text(g,s,x,b+16+13*j,colour('ink3'),'center'))}
+else{const m=width(g,p.xt.lab[i])/2;if(x-m<end+8)return;end=x+m;text(g,p.xt.lab[i],Math.min(x,W-m-3),b+16,colour('ink3'),'center')}});if(p.xlabel)text(g,p.xlabel,l+w/2,b+(p.cat?(p.rot?footCat(p):5+13*Math.max(...p.cat.map(c=>c.length))):17)+15,colour('ink2'),'center')}
+let hx=l;const ten=p.exp?'×10'+sup(p.exp):'';if(p.title){const s=fit(g,p.title,w);text(g,s,hx,t-6,colour('ink'));hx+=width(g,s)+12}if(p.top&&p.ylabel){const s=fit(g,p.ylabel.replace('\n',' ')+(ten?' '+ten:''),w-(hx-l));text(g,s,hx,t-6,colour('ink2'));hx+=width(g,s)}else if(ten){text(g,ten,p.title?l+w:l,t-6,colour('ink3'),p.title?'right':'left')}p.hx=hx;
+if(!p.top&&p.ylabel){const ls=p.ylabel.split('\n');g.save();g.translate(l-Math.max(0,...p.yt.lab.map(s=>width(g,s)))-17,t+hh/2);g.rotate(-Math.PI/2);ls.forEach((s,i)=>text(g,s,0,-14*(ls.length-1-i),colour('ink2'),'center'));g.restore()}
+for(const h of p.hlines||[])if(h.label){const y=py(p,h.y);if(y>t&&y<b)text(g,h.label,h.align==='left'?l+6:l+w-5,h.below?y+13:y-5,colour(h.labelColor||h.color||'ink3'),h.align==='left'?'left':'right')}
+for(const v of p.vlines||[])if(v.label){const x=px(p,v.x),m=g.measureText(v.label).width;if(x>=l&&x<=l+w)text(g,v.label,x+m+8>l+w?x-5:x+5,v.at==='bottom'?b-7:t+12,colour(v.labelColor||v.color||'ink3'),x+m+8>l+w?'right':'left')}
+for(const a of p.texts||[]){const x=a.fx!=null?l+a.fx*w:px(p,a.x),y=a.fy!=null?t+(1-a.fy)*hh:py(p,a.y);if(a.name&&hidden.has(a.name))continue;if(a.fx==null&&(x<l-2||x>l+w+2)&&!a.outside)continue;if(a.fy==null&&(y<t||y>b))continue;String(a.text).split('\n').forEach((s,j)=>text(g,s,x+(a.dx||0),y+4+(a.dy||0)+13*j,colour(a.color||'ink2'),a.align||'left'))}}
+overlay()}
+const footCat=p=>{B.font=FONT;return Math.min(H*.3,Math.max(...p.cat.map(c=>B.measureText(c.join(' ')).width))*.64+14)};
+function draw(){if(!queued){queued=true;requestAnimationFrame(render)}}
+
+// ---- reading values: a cursor through the panels that share x (data.hover 'x'), or the nearest point (default)
+function nearest(x,v){let lo=0,hi=x.length-1;while(hi-lo>1){const m=lo+hi>>1;x[m]<=v?lo=m:hi=m}return v-x[lo]<=x[hi]-v?lo:hi}
+function value(p,v,res,digits=4){return p.yformat==='percent'?percent(v,3):fmt(v,digits,res,true)+(p.u.unit?' '+p.u.unit:'')}
+const textOn=c=>{const[r,g,b]=/^#/.test(c)?rgb(c):[200,200,200];return(.3*r+.59*g+.11*b)<140&&/^#/.test(c)?blend(c,'#ffffff',.35):c};
+function overlay(){const g=O;g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);if(!L.length)return;
+if(cursor!=null)for(const p of L){if(p.share==null&&D.hover==='x'&&L.length>1&&cursorGroup!=null&&group(p)!==cursorGroup)continue;const x=px(p,cursor);if(!(x>=p.l-.5&&x<=p.l+p.w+.5))continue;line(g,x,p.t,x,p.t+p.hh,colour('ink3'),1,[3,3]);const out=[];
+for(const c0 of p.curves||[]){if(!on(c0)||!c0.up||!c0.x.length)continue;const c=style(c0);let i=nearest(c.x,cursor);if(c.step&&c.x[i]>cursor&&i)i--;if(cursor<c.x[0]-1e-9||cursor>c.x[c.x.length-1]+(c.x[c.x.length-1]-c.x[0])*1e-6)continue;const v=c.y[i];if(v==null||v!==v)continue;const y=py(p,v),col=colour(c.color);if(y>=p.t-1&&y<=p.t+p.hh+1){g.beginPath();g.arc(x,y,3,0,7);g.fillStyle=col;g.fill();g.strokeStyle=colour('stage');g.lineWidth=1;g.stroke()}out.push([(c.tag?c.tag+', ':'')+c.name,value(p,v,c.y.res),textOn(col),fmt(v,4,c.y.res,true)])}
+// the values stand at the right of the panel's heading; they get shorter until they fit
+g.font=FONT;const room=p.l+p.w-p.hx-14,forms=[out.map(o=>o[0]+' '+o[1]),out.map(o=>o[0].replace(/ model$/,'')+' '+o[1]),out.map(o=>o[1]),out.map(o=>p.yformat==='percent'?o[1]:o[3])];let f=forms.find(a=>a.reduce((s,t)=>s+width(g,t)+14,-14)<=room),y=p.t-6;
+if(!f){f=forms[3];g.fillStyle=colour('stage');g.fillRect(p.l,p.t-16,p.w,14);if(f.reduce((s,t)=>s+width(g,t)+14,-14)>p.w)f=f.slice(0,3)}
+let X=p.l+p.w;if(p.head>10)for(let i=f.length-1;i>=0;i--){text(g,f[i],X,y,out[i][2],'right');X-=width(g,f[i])+14}
+if(p.bottom){const s=(p.ux.name||'x')+' '+fmt(cursor,5)+(p.ux.unit?' '+p.ux.unit:''),m=width(g,s)+14,a=Math.max(3,Math.min(W-m-3,x-m/2));g.fillStyle=colour('tipbg');g.strokeStyle=colour('hair');g.beginPath();g.rect(a+.5,p.t+p.hh+3.5,m,18);g.fill();g.stroke();text(g,s,a+7,p.t+p.hh+16,colour('ink'))}}
+if(drag&&drag.box){const[a,b,c,d]=drag.box;g.fillStyle='rgba(149,88,178,.14)';g.strokeStyle=colour('purple');g.lineWidth=1;g.setLineDash([4,3]);g.fillRect(a,b,c-a,d-b);g.strokeRect(a+.5,b+.5,c-a,d-b);g.setLineDash([])}
+if(hits.pt){const{X,Y,col}=hits.pt;g.beginPath();g.arc(X,Y,6.5,0,7);g.strokeStyle=colour('ink');g.lineWidth=1.4;g.stroke()}}
+let cursorGroup=null;
+function hideTip(){tip.style.display='none';hits={}}
+const panelAt=(x,y,m=0)=>L.find(p=>x>=p.l-m&&x<=p.l+p.w+m&&y>=p.t-m&&y<=p.t+p.hh+m);
+function setCursor(v,quiet){cursor=v;cursorGroup=null;overlay();if(!quiet&&V.onCursor)V.onCursor(v)}
+function hover(x,y){const p=panelAt(x,y,10);if(!p){if(D.hover==='x'&&!D.keepCursor)setCursor(null);hideTip();overlay();return}
+if(D.hover==='x'){const c=(p.curves||[]).find(c=>c.up&&on(c)&&c.x.length)||(L.find(q=>(q.curves||[]).some(c=>on(c)&&c.up))||{curves:[]}).curves[0];let v=dx(p,Math.max(p.l,Math.min(p.l+p.w,x)));if(c)v=c.x[nearest(c.x,v)];cursor=v;cursorGroup=group(p);overlay();if(V.onCursor)V.onCursor(v);return}
+let best=null,bd=26*26;for(const c0 of p.curves||[]){if(!on(c0))continue;const c=style(c0),edges=c.x.length===c.y.length+1;for(let i=0;i<c.y.length;i++){const v=c.y[i];if(v==null||v!==v)continue;let X=px(p,c.x[i]),Y=py(p,v);if(c.step){const X2=edges||i+1<c.y.length?px(p,c.x[i+1]):X;X=Math.max(X,Math.min(X2,x))}if(X<p.l-2||X>p.l+p.w+2||Y<p.t-2||Y>p.t+p.hh+2)continue;const d=(X-x)**2+(Y-y)**2-(c.marker?30:0);if(d<bd){bd=d;best={c,i,X,Y}}}}
+if(!best){hideTip();overlay();return}const{c,i,X,Y}=best,col=colour(c.color),out=[c.name+(c.names&&c.names[i]?' · '+c.names[i]:'')];if(p.cat)out.push(p.cat[Math.round(Math.max(0,Math.min(p.cat.length-1,c.x[i])))].join(' '));else out.push((p.xname||p.ux.name||'x')+' = '+(p.xformat==='percent'?percent(c.x[i],3):fmt(c.x[i],4,c.x.res)+(p.ux.unit?' '+p.ux.unit:'')));
+out.push((p.yname||p.u.name.replace('\n',' ')||'y')+' = '+value(p,c.y[i],c.y.res,4));if(c.lo&&c.lo[i]!=null)out.push((c.rangeName||'range')+' '+value(p,c.lo[i])+' to '+value(p,c.hi[i]));
+tip.textContent=out.join('\n');tip.style.display='block';const hex=/^#/.test(col)?col:'#8a8a96';tip.style.background=blend(colour('tipbg'),hex,.18);tip.style.borderColor=blend(colour('tipbg'),hex,.62);const tw=tip.offsetWidth,th=tip.offsetHeight;let a=X+14;if(a+tw>W-4)a=Math.max(4,X-tw-14);tip.style.left=a+'px';tip.style.top=Math.max(4,Math.min(H-th-4,Y-th-10))+'px';hits={pt:{X,Y,col}};overlay()}
+
+// ---- zoom and pan
+function zoomAt(p,x,y,fx,fy){const a=T(dx(p,x-(x-p.l)*fx),p.xscale),b=T(dx(p,x+(p.l+p.w-x)*fx),p.xscale);viewX[group(p)]=[U(a,p.xscale),U(b,p.xscale)];if(fy!==1)viewY[p.id]=[dy(p,y+(p.t+p.hh-y)*fy),dy(p,y-(y-p.t)*fy)];draw()}
+const at=e=>{const r=over.getBoundingClientRect();return[(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height]};
+over.addEventListener('pointerdown',e=>{const[x,y]=at(e);pointers.set(e.pointerId,[x,y]);if(pointers.size===2){const[a,b]=[...pointers.values()];const p=panelAt((a[0]+b[0])/2,(a[1]+b[1])/2,20);drag=p?{pinch:Math.hypot(a[0]-b[0],a[1]-b[1]),p,s:e}:null;hideTip();return}
+const p=panelAt(x,y,12);if(!tool){drag={click:[x,y],p};if(e.pointerType!=='mouse')hover(x,y);return}if(!p)return;e.preventDefault();try{over.setPointerCapture(e.pointerId)}catch(_){}hideTip();cursor=null;if(tool==='pan'){drag={pan:[x,y],p:{...p},X:p.X,Y:p.Y};stage.classList.add('drag')}else drag={from:[x,y],p,box:null};overlay()});
+over.addEventListener('pointermove',e=>{const[x,y]=at(e);if(pointers.has(e.pointerId))pointers.set(e.pointerId,[x,y]);if(drag&&drag.pinch&&pointers.size===2){const[a,b]=[...pointers.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),q=L.find(p=>p.id===drag.p.id);if(q&&d>10){const f=drag.pinch/d;drag.pinch=d;zoomAt(q,(a[0]+b[0])/2,(a[1]+b[1])/2,f,D.hover==='x'?1:f)}return}
+if(drag&&drag.pan){const p=drag.p,ex=x-drag.pan[0],ey=y-drag.pan[1];viewX[group(p)]=[dx(p,p.l-ex),dx(p,p.l+p.w-ex)];if(Math.abs(ey)>4||viewY[p.id])viewY[p.id]=[dy(p,p.t+p.hh-ey),dy(p,p.t-ey)];draw();return}
+if(drag&&drag.from){const p=drag.p,c=(v,a,b)=>Math.max(a,Math.min(b,v)),[a,b]=drag.from;let x0=c(Math.min(a,x),p.l,p.l+p.w),x1=c(Math.max(a,x),p.l,p.l+p.w),y0=c(Math.min(b,y),p.t,p.t+p.hh),y1=c(Math.max(b,y),p.t,p.t+p.hh);drag.flat=y1-y0<14;drag.thin=x1-x0<10;if(drag.flat){y0=p.t;y1=p.t+p.hh}if(drag.thin&&!drag.flat){x0=p.l;x1=p.l+p.w}drag.box=[x0,y0,x1,y1];overlay();return}hover(x,y)});
+function end(e,ok){pointers.delete(e.pointerId);const d=drag;drag=null;stage.classList.remove('drag');if(!d)return;const[x,y]=at(e);if(ok&&d.click&&Math.hypot(x-d.click[0],y-d.click[1])<5&&d.p&&V.onClick)V.onClick(dx(d.p,x),dy(d.p,y),d.p.id);
+if(ok&&d.box&&!(d.flat&&d.thin)){const p=L.find(q=>q.id===d.p.id),[a,b,c,f]=d.box;if(!d.thin)viewX[group(p)]=[dx(p,a),dx(p,c)];if(!d.flat)viewY[p.id]=[dy(p,f),dy(p,b)];draw()}overlay()}
+over.addEventListener('pointerup',e=>end(e,true));over.addEventListener('pointercancel',e=>end(e,false));
+over.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'&&!(drag&&(drag.from||drag.pan))){hideTip();if(!D.keepCursor)setCursor(null);else overlay()}});
+over.addEventListener('wheel',e=>{if(tool!=='zoom')return;const[x,y]=at(e),p=panelAt(x,y);if(!p)return;e.preventDefault();const f=Math.exp(Math.max(-60,Math.min(60,e.deltaY))*.004);zoomAt(p,x,y,f,D.hover==='x'?1:f)},{passive:false});
+over.addEventListener('dblclick',resetView);
+over.addEventListener('keydown',e=>{const p=L[0];if(!p)return;const step=e.shiftKey?.1:.01;if(e.key==='ArrowLeft'||e.key==='ArrowRight'){if(D.hover!=='x')return;const s=e.key==='ArrowLeft'?-1:1,q=L.find(q=>(q.curves||[]).some(on));if(!q)return;const c=q.curves.find(on);let v=cursor??(q.X[0]+q.X[1])/2;v=Math.max(q.X[0],Math.min(q.X[1],v+s*step*(q.X[1]-q.X[0])));setCursor(c.x[nearest(c.x,v)])}else if(e.key==='+'||e.key==='=')zoomAt(p,px(p,cursor??dx(p,p.l+p.w/2)),p.t,.7,1);else if(e.key==='-')zoomAt(p,px(p,cursor??dx(p,p.l+p.w/2)),p.t,1/.7,1);else if(e.key==='0'||e.key==='Escape'){if(e.key==='Escape'&&tool)setTool(tool);else resetView()}else return;e.preventDefault()});
+const watch=new ResizeObserver(draw);watch.observe(stage);
+
+const V={setData,draw,render,setTab,hide,setCursor,resetView,setTool,unpack:a=>unpack(a,D||{arrays:[]}),setNote:s=>{D.note=s;setNote()},get data(){return D},get tab(){return{...tab}},get cursor(){return cursor},get panels(){return L},get limits(){return L.map(p=>({id:p.id,x:p.X,y:p.Y}))},
+onCursor:null,onClick:null,onTab:null,root,stage,bar,legend,note,destroy(){watch.disconnect();for(const e of[bar,stage,legend,note])e.remove()}};
+setData(data);return V}
+// For live viewers, the two errors that the generator computes: over the whole record, and running over a centred window of one period.
+createViewer.relativeError=(ref,y)=>{let a=0,b=0;for(let i=0;i<ref.length;i++){a+=(y[i]-ref[i])**2;b+=ref[i]**2}return Math.sqrt(a/b)};
+createViewer.runningError=(t,ref,y,period)=>{const n=t.length,S=new Float64Array(n),out=new Float64Array(n);let r=0;for(let i=1;i<n;i++){const h=t[i]-t[i-1];S[i]=S[i-1]+h*((y[i]-ref[i])**2+(y[i-1]-ref[i-1])**2)/2;r+=h*(ref[i]**2+ref[i-1]**2)/2}r=Math.sqrt(r/(t[n-1]-t[0]));
+for(let i=0,a=0,b=0;i<n;i++){while(t[i]-t[a]>period/2)a++;while(b<n-1&&t[b+1]-t[i]<=period/2)b++;out[i]=b>a?Math.sqrt(Math.max(0,S[b]-S[a])/(t[b]-t[a]))/r:NaN}return out};
+const DATA={"title":"Two masses, computed as you change the load","meta":"computed in your browser","labels":"top","hover":"x","xpad":0,"arrays":[],"note":"One reduced model, built once, serves every load. It is accurate for short pulses and for impacts; a pulse that is both strong and long takes it beyond its range of validity.","styles":{"full model":{"color":"ink","width":3.2},"load projected":{"color":"blue","width":1.5},"reduced model":{"color":"purple+12","width":1.5},"force on mass 1":{"color":"green","width":1.6},"change of the ground stiffness":{"color":"green+45","width":1.6,"dash":"dashed"}},"tabs":[],"panels":[{"row":0,"h":0.75,"ylabel":"load","curves":[{"name":"force on mass 1","x":[0.0,19.0],"y":[0.0,0.0]},{"name":"change of the ground stiffness","x":[0.0,19.0],"y":[0.0,0.0]}],"share":"t","xlabel":"time","xlim":[0.0,19.0]},{"row":1,"h":1.1,"ylabel":"displacement of mass 1","curves":[{"name":"full model","x":[0.0,19.0],"y":[0.0,0.0]},{"name":"load projected","x":[0.0,19.0],"y":[0.0,0.0]},{"name":"reduced model","x":[0.0,19.0],"y":[0.0,0.0]}],"cap":"full model","share":"t","xlabel":"time","xlim":[0.0,19.0]},{"row":2,"h":1.1,"ylabel":"displacement of mass 2","curves":[{"name":"full model","x":[0.0,19.0],"y":[0.0,0.0]},{"name":"load projected","x":[0.0,19.0],"y":[0.0,0.0]},{"name":"reduced model","x":[0.0,19.0],"y":[0.0,0.0]}],"cap":"full model","share":"t","xlabel":"time","xlim":[0.0,19.0]},{"row":3,"h":0.9,"ylabel":"relative error of mass 1, moving window of one master period","yscale":"log","yformat":"percent","decades":4,"ylim":[1e-05,3],"curves":[],"optional":true,"share":"t","xlabel":"time","xlim":[0.0,19.0]}]};
+const V=DATA?createViewer(document.getElementById('wrap'),DATA):null;
+/* online_model.js: the online step of the reduced model and the full model of the two masses, in plain JavaScript.
+   A port, stage by stage, of `integrate_product` (src/OnlineIntegration/ProductIntegration.jl): every convolution by the exact
+   exponential of its rate with its load quadratic over the step, then one Runge-Kutta step of the master coordinates; impacts are jumps
+   at the boundary of a step. Complex numbers are pairs of floats: entry k of an array is (a[2k], a[2k+1]).
+   The arrays come from export_online_model.jl. `check_online_model.js` compares every run with Julia's. */
+
+function makeReduced(c, h) {
+  const {d, L, p, na, nm, nz} = c, F = n => new Float64Array(2 * n), T = a => Float64Array.from(a);
+  const I = a => Int32Array.from(a);
+  const sp = A => ({n: A.n, ptr: I(A.ptr), row: I(A.row), val: T(A.val)});
+  const drive = c.drive.map(x => sp(x)), rows = sp(c.rows), obs = sp(c.obs), grows = c.grows.map(x => sp(x));
+  const lm = T(c.lm), gM = T(c.gM), levels = c.levels.map(x => I(x)), mlev = c.mono_levels.map(x => I(x)), mpar = I(c.mono_parent), matom = I(c.mono_atom);
+  const zpar = I(c.zmono_parent), zvar = I(c.zmono_var), sl = [];
+  grows.forEach((A, l) => { if (A.val.length) sl.push(l); });
+  const cols = A => { const r = []; for (let k = 0; k < A.n; k++) if (A.ptr[k + 1] > A.ptr[k]) r.push(k); return I(r); };
+  const rc = cols(rows), oc = cols(obs), gc = grows.map(x => cols(x));
+  // the weights of one step: e^x, e^(x/2), and phi-functions (series below |x| = 1)
+  const phi = (xr, xi) => {
+    if (Math.hypot(xr, xi) < 1) {
+      const P = [0, 0, 0, 0, 0, 0]; let tr = 1, ti = 0, f1 = 1, f2 = 2, f3 = 6;
+      for (let j = 0; j < 25; j++) {
+        P[0] += tr / f1; P[1] += ti / f1; P[2] += tr / f2; P[3] += ti / f2; P[4] += tr / f3; P[5] += ti / f3;
+        const q = tr * xr - ti * xi; ti = tr * xi + ti * xr; tr = q; f1 *= j + 2; f2 *= j + 3; f3 *= j + 4;
+      }
+      return P;
+    }
+    const e = Math.exp(xr), r2 = xr * xr + xi * xi, div = (a, b) => [(a * xr + b * xi) / r2, (b * xr - a * xi) / r2];
+    const a = div(e * Math.cos(xi) - 1, e * Math.sin(xi)), b = div(a[0] - 1, a[1]), g = div(b[0] - 0.5, b[1]);
+    return [a[0], a[1], b[0], b[1], g[0], g[1]];
+  };
+  const E = F(na), Eh = F(na), w = [F(na), F(na), F(na)], v = [F(na), F(na), F(na)];
+  for (let a = 0; a < na; a++) {
+    const xr = c.rates[2 * a] * h, xi = c.rates[2 * a + 1] * h, A = phi(xr, xi), B = phi(xr / 2, xi / 2), e = Math.exp(xr), eh = Math.exp(xr / 2);
+    E[2 * a] = e * Math.cos(xi); E[2 * a + 1] = e * Math.sin(xi); Eh[2 * a] = eh * Math.cos(xi / 2); Eh[2 * a + 1] = eh * Math.sin(xi / 2);
+    for (let q = 0; q < 2; q++) {
+      const i = 2 * a + q, a1 = A[q], a2 = A[2 + q], a3 = A[4 + q], b1 = B[q], b2 = B[2 + q], b3 = B[4 + q];
+      w[0][i] = h * (a1 - 3 * a2 + 4 * a3); w[1][i] = h * (4 * a2 - 8 * a3); w[2][i] = h * (4 * a3 - a2);
+      v[0][i] = h / 2 * (b1 - 1.5 * b2 + b3); v[1][i] = h / 2 * (2 * b2 - 2 * b3); v[2][i] = h / 2 * (b3 - 0.5 * b2);
+    }
+  }
+  const [w0, wm, w1] = w, [v0, vm, v1] = v;
+  const S = () => ({Y: F(na), p: F(nm), f: F(na), R: F(d * nz), G: grows.map(() => F(d * nz))});
+  let s0 = S(), sm = S(), s1 = S();
+  const z = F(d), zt = F(d), k1 = F(d), k2 = F(d), k3 = F(d), k4 = F(d), zm = F(nz), y = new Float64Array(p);
+  const X = [new Float64Array(L), new Float64Array(L), new Float64Array(L)];
+  const force = (s, a, x) => {                                       // what drives convolution a
+    let tr = 0, ti = 0;
+    for (let l = 0; l < L; l++) {
+      const D = drive[l]; let ar = 0, ai = 0;
+      for (let q = D.ptr[a]; q < D.ptr[a + 1]; q++) {
+        const m = 2 * D.row[q], r = D.val[2 * q], i = D.val[2 * q + 1], pr = s.p[m], pi = s.p[m + 1]; ar += r * pr - i * pi; ai += r * pi + i * pr;
+      }
+      tr += ar * x[l]; ti += ai * x[l];
+    }
+    s.f[2 * a] = tr; s.f[2 * a + 1] = ti;
+  };
+  const monomials = (s, lev) => {
+    const list = mlev[lev];
+    for (let n = 0; n < list.length; n++) {
+      const i = 2 * list[n], a = 2 * mpar[list[n]], b = 2 * matom[list[n]], ar = s.p[a], ai = s.p[a + 1], br = s.Y[b], bi = s.Y[b + 1];
+      s.p[i] = ar * br - ai * bi; s.p[i + 1] = ar * bi + ai * br;
+    }
+  };
+  const times = (A, list, P, R) => {
+    for (let n = 0; n < list.length; n++) {
+      const col = list[n]; let ar = 0, ai = 0;
+      for (let q = A.ptr[col]; q < A.ptr[col + 1]; q++) {
+        const m = 2 * A.row[q], r = A.val[2 * q], i = A.val[2 * q + 1]; ar += r * P[m] - i * P[m + 1]; ai += r * P[m + 1] + i * P[m];
+      }
+      R[2 * col] = ar; R[2 * col + 1] = ai;
+    }
+  };
+  const masterRows = s => { times(rows, rc, s.p, s.R); for (const l of sl) times(grows[l], gc[l], s.p, s.G[l]); };
+  const zmonomials = Z => {
+    for (let i = 0; i < nz; i++) {
+      if (zpar[i] < 0) { zm[2 * i] = 1; zm[2 * i + 1] = 0; continue; }
+      const a = 2 * zpar[i], b = 2 * zvar[i]; const r = zm[a] * Z[b] - zm[a + 1] * Z[b + 1];
+      zm[2 * i + 1] = zm[a] * Z[b + 1] + zm[a + 1] * Z[b]; zm[2 * i] = r;
+    }
+  };
+  const addRows = (out, list, R, x) => {
+    for (let n = 0; n < list.length; n++) {
+      const col = list[n], i = 2 * ((col / d) | 0), q = 2 * (col % d), a = R[2 * col], b = R[2 * col + 1];
+      out[q] += (zm[i] * a - zm[i + 1] * b) * x; out[q + 1] += (zm[i] * b + zm[i + 1] * a) * x;
+    }
+  };
+  const field = (out, Z, s, x) => {
+    zmonomials(Z);
+    for (let q = 0; q < d; q++) {
+      out[2 * q] = lm[2 * q] * Z[2 * q] - lm[2 * q + 1] * Z[2 * q + 1]; out[2 * q + 1] = lm[2 * q] * Z[2 * q + 1] + lm[2 * q + 1] * Z[2 * q];
+      for (let l = 0; l < L; l++) { out[2 * q] += gM[2 * (l * d + q)] * x[l]; out[2 * q + 1] += gM[2 * (l * d + q) + 1] * x[l]; }
+    }
+    addRows(out, rc, s.R, 1);
+    for (const l of sl) if (x[l] !== 0) addRows(out, gc[l], s.G[l], x[l]);
+  };
+  const refresh = (s, x) => { for (let n = 0; n < mlev.length; n++) monomials(s, n); for (let a = 0; a < na; a++) force(s, a, x); masterRows(s); };
+  const observe = (out, k) => {
+    zmonomials(z); y.fill(0);
+    for (let n = 0; n < oc.length; n++) {
+      const col = oc[n], i = 2 * ((col / p) | 0); let ar = 0, ai = 0;
+      for (let q = obs.ptr[col]; q < obs.ptr[col + 1]; q++) {
+        const m = 2 * obs.row[q], r = obs.val[2 * q], g = obs.val[2 * q + 1]; ar += r * s0.p[m] - g * s0.p[m + 1]; ai += r * s0.p[m + 1] + g * s0.p[m];
+      }
+      y[col % p] += zm[i] * ar - zm[i + 1] * ai;
+    }
+    for (let q = 0; q < p; q++) out[q][k] = y[q];
+  };
+  // an impact of size D on load l: the master jumps by its share, each convolution by the exact flow of its drive, a polynomial in the impulse
+  const Q = levels.length, ya = F(na * (Q + 1)), pa = F(nm * (Q + 1));
+  const jump = (l, D) => {
+    if (sl.includes(l)) throw new Error("impacts on a load that multiplies the state are not ported");
+    for (let q = 0; q < d; q++) { z[2 * q] += gM[2 * (l * d + q)] * D; z[2 * q + 1] += gM[2 * (l * d + q) + 1] * D; }
+    ya.fill(0); pa.fill(0); pa[0] = 1; const A = drive[l], W = Q + 1;
+    for (let n = 0; n < Q; n++) {
+      for (const a of levels[n]) {
+        ya[2 * W * a] = s0.Y[2 * a]; ya[2 * W * a + 1] = s0.Y[2 * a + 1];
+        for (let q = A.ptr[a]; q < A.ptr[a + 1]; q++) {
+          const r = D * A.val[2 * q], g = D * A.val[2 * q + 1], m = A.row[q];
+          for (let k = 1; k <= Q; k++) {
+            const b = 2 * (W * m + k - 1), o = 2 * (W * a + k); ya[o] += (r * pa[b] - g * pa[b + 1]) / k; ya[o + 1] += (r * pa[b + 1] + g * pa[b]) / k;
+          }
+        }
+      }
+      for (const i of mlev[n]) for (let k = 0; k <= Q; k++) {
+        let ar = 0, ai = 0;
+        for (let j = 0; j <= k; j++) {
+          const b = 2 * (W * mpar[i] + j), e = 2 * (W * matom[i] + k - j); ar += pa[b] * ya[e] - pa[b + 1] * ya[e + 1]; ai += pa[b] * ya[e + 1] + pa[b + 1] * ya[e];
+        }
+        pa[2 * (W * i + k)] = ar; pa[2 * (W * i + k) + 1] = ai;
+      }
+    }
+    for (let a = 0; a < na; a++) { let r = 0, g = 0; for (let k = 0; k <= Q; k++) { r += ya[2 * (W * a + k)]; g += ya[2 * (W * a + k) + 1]; } s0.Y[2 * a] = r; s0.Y[2 * a + 1] = g; }
+  };
+  /* load: array of L arrays with 2N+1 samples (ends and middle of every step); hits: [{step, size, load}], sorted.
+     Returns {obs: [p arrays of N+1], stop}; stop = -1, or the step at which the masters left `limit`. */
+  return function run(load, N, hits = [], limit = 1e8) {
+    const out = Array.from({length: p}, () => new Float64Array(N + 1).fill(NaN)), sample = (x, j) => { for (let l = 0; l < L; l++) x[l] = load[l][j]; };
+    let x0 = X[0], xm = X[1], x1 = X[2], next = 0;
+    z.fill(0); s0.Y.fill(0); s0.p.fill(0); s0.p[0] = sm.p[0] = s1.p[0] = 1;
+    while (next < hits.length && hits[next].step === 0) { jump(hits[next].load || 0, hits[next].size); next++; }
+    sample(x0, 0); refresh(s0, x0); observe(out, 0);
+    for (let k = 1; k <= N; k++) {
+      sample(xm, 2 * k - 1); sample(x1, 2 * k);
+      for (let n = 0; n < Q; n++) {
+        for (const a of levels[n]) {
+          force(sm, a, xm); force(s1, a, x1);
+          const i = 2 * a, j = i + 1, yr = s0.Y[i], yi = s0.Y[j], f0 = s0.f, fm = sm.f, f1 = s1.f;
+          const g0 = f0[i], g1 = f0[j], m0 = fm[i], m1 = fm[j], n0 = f1[i], n1 = f1[j];
+          sm.Y[i] = Eh[i] * yr - Eh[j] * yi + v0[i] * g0 - v0[j] * g1 + vm[i] * m0 - vm[j] * m1 + v1[i] * n0 - v1[j] * n1;
+          sm.Y[j] = Eh[i] * yi + Eh[j] * yr + v0[i] * g1 + v0[j] * g0 + vm[i] * m1 + vm[j] * m0 + v1[i] * n1 + v1[j] * n0;
+          s1.Y[i] = E[i] * yr - E[j] * yi + w0[i] * g0 - w0[j] * g1 + wm[i] * m0 - wm[j] * m1 + w1[i] * n0 - w1[j] * n1;
+          s1.Y[j] = E[i] * yi + E[j] * yr + w0[i] * g1 + w0[j] * g0 + wm[i] * m1 + wm[j] * m0 + w1[i] * n1 + w1[j] * n0;
+        }
+        monomials(sm, n); monomials(s1, n);
+      }
+      masterRows(sm); masterRows(s1);
+      field(k1, z, s0, x0); for (let i = 0; i < 2 * d; i++) zt[i] = z[i] + h / 2 * k1[i];
+      field(k2, zt, sm, xm); for (let i = 0; i < 2 * d; i++) zt[i] = z[i] + h / 2 * k2[i];
+      field(k3, zt, sm, xm); for (let i = 0; i < 2 * d; i++) zt[i] = z[i] + h * k3[i];
+      field(k4, zt, s1, x1); let big = 0;
+      for (let i = 0; i < 2 * d; i++) { z[i] += h / 6 * (k1[i] + 2 * k2[i] + 2 * k3[i] + k4[i]); big = Math.max(big, Math.abs(z[i])); }
+      [s0, s1] = [s1, s0]; [x0, x1] = [x1, x0];
+      if (next < hits.length && hits[next].step === k) {
+        while (next < hits.length && hits[next].step === k) { jump(hits[next].load || 0, hits[next].size); next++; }
+        refresh(s0, x0);
+      }
+      observe(out, k);
+      if (!(big < limit)) return {obs: out, stop: k};
+    }
+    return {obs: out, stop: -1};
+  };
+}
+
+/* The full model: M x'' + C x' + K x + kappa x1^3 e1 = f1(t) e1 - kg x1 f2(t) e1, M the identity, by the classical Runge-Kutta rule
+   with m substeps of every step; f1, f2 functions of time; a hit is a jump of the velocity of mass 1. */
+function runFull(c, h, f1, f2, N, hits = [], m = 16) {
+  const [c11, c21, c12, c22] = c.C, [k11, k21, k12, k22] = c.K, kap = c.kappa, kg = c.kg, hh = h / m, a = new Float64Array(N + 1), b = new Float64Array(N + 1);
+  let x = 0, y = 0, u = 0, v = 0, next = 0;
+  const hit = k => { while (next < hits.length && hits[next].step === k) u += hits[next++].size; };
+  hit(0);
+  for (let k = 0; k < N * m; k++) {
+    const t = k * hh, t2 = t + hh / 2, t3 = t + hh, A = f1(t), B = f1(t2), D = f1(t3), P = kg * f2(t), Q = kg * f2(t2), R = kg * f2(t3);
+    const au = (X, Y, U, V, f, g) => -(c11 * U + c12 * V) - (k11 * X + k12 * Y) - kap * X * X * X + f - g * X, av = (X, Y, U, V) => -(c21 * U + c22 * V) - (k21 * X + k22 * Y);
+    const u1 = au(x, y, u, v, A, P), v1 = av(x, y, u, v);
+    const x2 = x + hh / 2 * u, y2 = y + hh / 2 * v, p2 = u + hh / 2 * u1, q2 = v + hh / 2 * v1, u2 = au(x2, y2, p2, q2, B, Q), v2 = av(x2, y2, p2, q2);
+    const x3 = x + hh / 2 * p2, y3 = y + hh / 2 * q2, p3 = u + hh / 2 * u2, q3 = v + hh / 2 * v2, u3 = au(x3, y3, p3, q3, B, Q), v3 = av(x3, y3, p3, q3);
+    const x4 = x + hh * p3, y4 = y + hh * q3, p4 = u + hh * u3, q4 = v + hh * v3, u4 = au(x4, y4, p4, q4, D, R), v4 = av(x4, y4, p4, q4);
+    x += hh / 6 * (u + 2 * p2 + 2 * p3 + p4); y += hh / 6 * (v + 2 * q2 + 2 * q3 + q4); u += hh / 6 * (u1 + 2 * u2 + 2 * u3 + u4); v += hh / 6 * (v1 + 2 * v2 + 2 * v3 + v4);
+    if ((k + 1) % m === 0) { const s = (k + 1) / m; hit(s); a[s] = x; b[s] = y; }
+  }
+  return [a, b];
+}
+if (typeof module !== "undefined") module.exports = {makeReduced, runFull};
+
+const C0={"h":0.01,"T1":6.283499490008854,"M":[1.0,0.0,0.0,1.0],"C":[0.06,-0.04,-0.04,0.06],"K":[2.0,-1.0,-1.0,2.0],"kappa":1.0,"kg":1.0,"reduced":{"d":2,"L":2,"p":2,"na":18,"nm":30,"nz":21,"lm":[-0.01,0.9999499987499375,-0.01,-0.9999499987499375],"gM":[-2.168621207091719e-19,-0.35357106958873924,-2.168621207091719e-19,0.35357106958873924,0.0,0.0,0.0,0.0],"rates":[-0.05,1.7313289693180787,-0.05,-1.7313289693180787,-0.04,0.7313789705681412,-0.04,-2.731278968068016,-0.04,-0.7313789705681412,-0.04,2.731278968068016,-0.05,1.7313289693180787,-0.05,-1.7313289693180787,-0.030000000000000002,-0.26857102818179635,-0.030000000000000002,-3.7312289668179535,-0.030000000000000002,1.7313289693180787,-0.030000000000000002,-1.7313289693180787,-0.030000000000000002,0.26857102818179635,-0.030000000000000002,3.7312289668179535,-0.04,0.7313789705681412,-0.04,-2.731278968068016,-0.04,-0.7313789705681412,-0.04,2.731278968068016],"levels":[[0,1,2,3,4,5,8,9,10,11,12,13],[6,7,14,15,16,17]],"drive":[{"n":18,"ptr":[0,1,2,2,2,2,2,4,6,7,8,9,10,11,12,16,20,24,28],"row":[0,0,3,6,4,5,0,0,0,0,0,0,1,2,7,9,1,2,8,10,1,2,10,11,1,2,9,12],"val":[-5.787234281824209e-19,-0.20420925015338268,-5.787234281824209e-19,0.20420925015338268,2.168621207091719e-19,0.35357106958873924,2.168621207091719e-19,-0.35357106958873924,2.168621207091719e-19,0.35357106958873924,2.168621207091719e-19,-0.35357106958873924,0.00171739524379028,0.21733441103239481,5.462754474280771e-05,0.02586843855470122,4.4176439523825435,-0.1276408772516691,4.4176439523825435,0.1276408772516691,0.00171739524379028,-0.21733441103239481,5.462754474280771e-05,-0.02586843855470122,-7.666609039319303,0.22909522017854356,0.010730459014528237,-0.159513953880812,4.337242414183438e-19,0.7071421391774785,2.168621207091719e-19,-0.35357106958873924,0.0007256445866817146,0.03428534631264463,7.666609039319303,-0.22909522017854345,4.337242414183438e-19,0.7071421391774785,2.168621207091719e-19,-0.35357106958873924,0.010730459014528237,0.159513953880812,-7.666609039319303,-0.22909522017854356,2.168621207091719e-19,0.35357106958873924,4.337242414183438e-19,-0.7071421391774785,7.666609039319303,0.22909522017854345,0.0007256445866817146,-0.03428534631264463,2.168621207091719e-19,0.35357106958873924,4.337242414183438e-19,-0.7071421391774785]},{"n":18,"ptr":[0,0,0,1,2,3,4,6,8,8,8,8,8,8,8,11,14,17,20],"row":[0,0,0,0,1,2,1,2,3,4,6,3,4,5,4,5,6,3,5,6],"val":[4.092192604993157e-19,0.1443977455644769,4.092192604993157e-19,-0.1443977455644769,4.092192604993157e-19,-0.1443977455644769,4.092192604993157e-19,0.1443977455644769,4.092192604993157e-19,0.1443977455644769,4.092192604993157e-19,0.1443977455644769,4.092192604993157e-19,-0.1443977455644769,4.092192604993157e-19,-0.1443977455644769,2.5587458436336465e-19,-0.1056147553731013,4.092192604993157e-19,0.1443977455644769,-1.5334467613595104e-19,0.2500125009375782,4.092192604993157e-19,-0.1443977455644769,2.5587458436336465e-19,-0.39441024650205514,-1.5334467613595104e-19,0.2500125009375782,-1.5334467613595104e-19,-0.2500125009375782,2.5587458436336465e-19,0.1056147553731013,4.092192604993157e-19,-0.1443977455644769,-1.5334467613595104e-19,-0.2500125009375782,4.092192604993157e-19,0.1443977455644769,2.5587458436336465e-19,0.39441024650205514]}],"mono_parent":[-1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,3,4,5,6,2,3,4,5,6],"mono_atom":[-1,0,1,2,3,4,5,8,9,10,11,12,13,6,7,14,15,16,17,0,0,0,0,0,0,1,1,1,1,1],"mono_levels":[[1,2,3,4,5,6,7,8,9,10,11,12],[13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29]],"zmono_parent":[-1,0,0,1,2,2,3,4,5,5,6,7,8,9,9,10,11,12,13,14,14],"zmono_var":[-1,0,1,0,0,1,0,0,0,1,0,0,0,0,1,0,0,0,0,0,1],"rows":{"n":42,"ptr":[0,0,0,3,6,9,12,14,16,18,20,22,24,25,26,27,28,29,30,31,32,32,32,32,32,32,32,32,32,32,32,33,34,35,36,37,38,39,40,41,42,43,44],"row":[19,20,25,19,20,25,19,20,25,19,20,25,1,2,1,2,1,2,1,2,1,2,1,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"val":[2.300170142039265e-19,0.3750187514063672,4.60034028407853e-19,0.7500375028127344,2.300170142039265e-19,0.3750187514063672,2.300170142039265e-19,-0.3750187514063672,4.60034028407853e-19,-0.7500375028127344,2.300170142039265e-19,-0.3750187514063672,2.300170142039265e-19,0.3750187514063672,4.60034028407853e-19,0.7500375028127344,2.300170142039265e-19,0.3750187514063672,2.300170142039265e-19,-0.3750187514063672,4.60034028407853e-19,-0.7500375028127344,2.300170142039265e-19,-0.3750187514063672,2.300170142039265e-19,0.3750187514063672,2.300170142039265e-19,0.3750187514063672,2.300170142039265e-19,-0.3750187514063672,2.300170142039265e-19,-0.3750187514063672,4.60034028407853e-19,0.7500375028127344,4.60034028407853e-19,0.7500375028127344,4.60034028407853e-19,-0.7500375028127344,4.60034028407853e-19,-0.7500375028127344,2.300170142039265e-19,0.3750187514063672,2.300170142039265e-19,0.3750187514063672,2.300170142039265e-19,-0.3750187514063672,2.300170142039265e-19,-0.3750187514063672,7.667233806797551e-20,0.12500625046878908,7.667233806797551e-20,-0.12500625046878908,2.300170142039265e-19,0.3750187514063672,2.300170142039265e-19,-0.3750187514063672,2.300170142039265e-19,0.3750187514063672,2.300170142039265e-19,-0.3750187514063672,7.667233806797551e-20,0.12500625046878908,7.667233806797551e-20,-0.12500625046878908,-0.0003122501998401279,0.015616413334193,0.00031225019984012787,-0.015616413334192994,-0.0034415049025605417,-0.1094835842469343,0.0034415049025605417,0.10948358424693433,-0.0031292547027204137,-0.40653281941176794,0.003129254702720413,0.40653281941176794,0.003129254702720413,-0.40653281941176794,-0.0031292547027204137,0.40653281941176794,0.0034415049025605417,-0.10948358424693433,-0.0034415049025605417,0.1094835842469343,0.00031225019984012787,0.015616413334192994,-0.0003122501998401279,-0.015616413334193]},"obs":{"n":42,"ptr":[0,4,8,16,24,32,40,44,48,52,56,60,64,65,66,67,68,69,70,71,72,72,72,72,72,72,72,72,72,72,72,73,74,75,76,77,78,79,80,81,82,83,84],"row":[1,2,13,14,1,2,13,14,0,3,4,15,16,19,20,25,0,3,4,15,16,19,20,25,0,5,6,17,18,19,20,25,0,5,6,17,18,19,20,25,1,2,7,8,1,2,7,8,1,2,9,10,1,2,9,10,1,2,11,12,1,2,11,12,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"val":[0.7071067811865475,0.0,0.7071067811865475,0.0,0.7071067811865475,0.0,0.7071067811865475,0.0,-0.7071067811865475,0.0,-0.7071067811865475,0.0,-0.7071067811865475,0.0,-0.7071067811865475,0.0,0.7071067811865475,0.0,0.7071067811865475,0.0,0.7071067811865475,0.0,0.7071067811865475,0.0,0.7071067811865475,0.0,0.031323531401351856,-0.0009917456118261276,-0.5281133399098773,-0.03166621628519106,0.17149823324489485,0.016542040750464056,0.7071067811865475,0.0,-0.7071067811865475,0.0,-0.7071067811865475,0.0,-0.7071067811865475,0.0,-0.7071067811865475,0.0,-0.031323531401351856,0.0009917456118261278,0.528113339909877,0.03166621628519195,-0.1714982332448949,-0.016542040750464063,0.7071067811865475,0.0,0.7071067811865475,-0.0,0.7071067811865475,-0.0,0.7071067811865475,-0.0,0.7071067811865475,-0.0,0.17149823324489485,-0.016542040750464056,-0.5281133399098773,0.03166621628519106,0.031323531401351856,0.0009917456118261276,0.7071067811865475,0.0,-0.7071067811865475,-0.0,-0.7071067811865475,-0.0,-0.7071067811865475,-0.0,-0.7071067811865475,-0.0,-0.1714982332448949,0.016542040750464063,0.528113339909877,-0.03166621628519195,-0.031323531401351856,-0.0009917456118261278,0.0485374296828717,-0.0006631323759779295,-0.1812592951622621,-0.0006655478985398196,0.7071067811865475,0.0,0.7071067811865475,0.0,-0.048537429682871745,0.000663132375977932,0.18125929516226236,0.0006655478985398301,-0.7071067811865475,0.0,-0.7071067811865475,0.0,-0.08845911494011416,-15.31518282963281,-0.08845911494011416,15.31518282963281,0.7071067811865475,0.0,0.7071067811865475,0.0,0.08845911494011396,15.31518282963281,0.08845911494011396,-15.31518282963281,-0.7071067811865475,0.0,-0.7071067811865475,0.0,-0.1812592951622621,0.0006655478985398196,0.0485374296828717,0.0006631323759779295,0.7071067811865475,-0.0,0.7071067811865475,-0.0,0.18125929516226236,-0.0006655478985398301,-0.048537429682871745,-0.000663132375977932,-0.7071067811865475,-0.0,-0.7071067811865475,-0.0,0.029445119010740768,0.0005887551833229752,-0.029445119010740768,-0.0005887551833229751,-0.2653241418177425,0.005311529034614211,0.26532414181774255,-0.005311529034614211,-0.2653241418177425,-0.005311529034614211,0.26532414181774255,0.005311529034614211,0.029445119010740768,-0.0005887551833229752,-0.029445119010740768,0.0005887551833229751,-0.01205617093343504,0.00016105184415282127,0.012056170933435043,-0.00016105184415282127,-0.10312760765929747,0.0005907192977121672,0.10312760765929747,-0.0005907192977121671,0.26562532424222346,-1.0614566416075004e-06,-0.26562532424222346,1.0614566416075978e-06,0.26562532424222346,1.0614566416075004e-06,-0.26562532424222346,-1.0614566416075978e-06,-0.10312760765929747,-0.0005907192977121672,0.10312760765929747,0.0005907192977121671,-0.01205617093343504,-0.00016105184415282127,0.012056170933435043,0.00016105184415282127]},"grows":[{"n":42,"ptr":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"row":[],"val":[]},{"n":42,"ptr":[0,2,4,7,10,13,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16],"row":[1,2,1,2,0,3,4,0,3,4,0,5,6,0,5,6],"val":[1.5334467613595104e-19,0.2500125009375782,1.5334467613595104e-19,0.2500125009375782,1.5334467613595104e-19,-0.2500125009375782,1.5334467613595104e-19,-0.2500125009375782,1.5334467613595104e-19,0.2500125009375782,1.5334467613595104e-19,0.2500125009375782,1.5334467613595104e-19,0.2500125009375782,1.5334467613595104e-19,-0.2500125009375782,1.5334467613595104e-19,-0.2500125009375782,1.5334467613595104e-19,-0.2500125009375782,1.5334467613595104e-19,0.2500125009375782,1.5334467613595104e-19,0.2500125009375782,1.5334467613595104e-19,0.2500125009375782,1.5334467613595104e-19,-0.2500125009375782,1.5334467613595104e-19,-0.2500125009375782,1.5334467613595104e-19,-0.2500125009375782]}]},"projected":{"d":2,"L":2,"p":2,"na":18,"nm":30,"nz":21,"lm":[-0.01,0.9999499987499375,-0.01,-0.9999499987499375],"gM":[-2.168621207091719e-19,-0.35357106958873924,-2.168621207091719e-19,0.35357106958873924,0.0,0.0,0.0,0.0],"rates":[-0.05,1.7313289693180787,-0.05,-1.7313289693180787,-0.04,0.7313789705681412,-0.04,-2.731278968068016,-0.04,-0.7313789705681412,-0.04,2.731278968068016,-0.05,1.7313289693180787,-0.05,-1.7313289693180787,-0.030000000000000002,-0.26857102818179635,-0.030000000000000002,-3.7312289668179535,-0.030000000000000002,1.7313289693180787,-0.030000000000000002,-1.7313289693180787,-0.030000000000000002,0.26857102818179635,-0.030000000000000002,3.7312289668179535,-0.04,0.7313789705681412,-0.04,-2.731278968068016,-0.04,-0.7313789705681412,-0.04,2.731278968068016],"levels":[[0,1,2,3,4,5,8,9,10,11,12,13],[6,7,14,15,16,17]],"drive":[{"n":18,"ptr":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"row":[],"val":[]},{"n":18,"ptr":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"row":[],"val":[]}],"mono_parent":[-1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,3,4,5,6,2,3,4,5,6],"mono_atom":[-1,0,1,2,3,4,5,8,9,10,11,12,13,6,7,14,15,16,17,0,0,0,0,0,0,1,1,1,1,1],"mono_levels":[[1,2,3,4,5,6,7,8,9,10,11,12],[13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29]],"zmono_parent":[-1,0,0,1,2,2,3,4,5,5,6,7,8,9,9,10,11,12,13,14,14],"zmono_var":[-1,0,1,0,0,1,0,0,0,1,0,0,0,0,1,0,0,0,0,0,1],"rows":{"n":42,"ptr":[0,0,0,3,6,9,12,14,16,18,20,22,24,25,26,27,28,29,30,31,32,32,32,32,32,32,32,32,32,32,32,33,34,35,36,37,38,39,40,41,42,43,44],"row":[19,20,25,19,20,25,19,20,25,19,20,25,1,2,1,2,1,2,1,2,1,2,1,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"val":[2.300170142039265e-19,0.3750187514063672,4.60034028407853e-19,0.7500375028127344,2.300170142039265e-19,0.3750187514063672,2.300170142039265e-19,-0.3750187514063672,4.60034028407853e-19,-0.7500375028127344,2.300170142039265e-19,-0.3750187514063672,2.300170142039265e-19,0.3750187514063672,4.60034028407853e-19,0.7500375028127344,2.300170142039265e-19,0.3750187514063672,2.300170142039265e-19,-0.3750187514063672,4.60034028407853e-19,-0.7500375028127344,2.300170142039265e-19,-0.3750187514063672,2.300170142039265e-19,0.3750187514063672,2.300170142039265e-19,0.3750187514063672,2.300170142039265e-19,-0.3750187514063672,2.300170142039265e-19,-0.3750187514063672,4.60034028407853e-19,0.7500375028127344,4.60034028407853e-19,0.7500375028127344,4.60034028407853e-19,-0.7500375028127344,4.60034028407853e-19,-0.7500375028127344,2.300170142039265e-19,0.3750187514063672,2.300170142039265e-19,0.3750187514063672,2.300170142039265e-19,-0.3750187514063672,2.300170142039265e-19,-0.3750187514063672,7.667233806797551e-20,0.12500625046878908,7.667233806797551e-20,-0.12500625046878908,2.300170142039265e-19,0.3750187514063672,2.300170142039265e-19,-0.3750187514063672,2.300170142039265e-19,0.3750187514063672,2.300170142039265e-19,-0.3750187514063672,7.667233806797551e-20,0.12500625046878908,7.667233806797551e-20,-0.12500625046878908,-0.0003122501998401279,0.015616413334193,0.00031225019984012787,-0.015616413334192994,-0.0034415049025605417,-0.1094835842469343,0.0034415049025605417,0.10948358424693433,-0.0031292547027204137,-0.40653281941176794,0.003129254702720413,0.40653281941176794,0.003129254702720413,-0.40653281941176794,-0.0031292547027204137,0.40653281941176794,0.0034415049025605417,-0.10948358424693433,-0.0034415049025605417,0.1094835842469343,0.00031225019984012787,0.015616413334192994,-0.0003122501998401279,-0.015616413334193]},"obs":{"n":42,"ptr":[0,4,8,16,24,32,40,44,48,52,56,60,64,65,66,67,68,69,70,71,72,72,72,72,72,72,72,72,72,72,72,73,74,75,76,77,78,79,80,81,82,83,84],"row":[1,2,13,14,1,2,13,14,0,3,4,15,16,19,20,25,0,3,4,15,16,19,20,25,0,5,6,17,18,19,20,25,0,5,6,17,18,19,20,25,1,2,7,8,1,2,7,8,1,2,9,10,1,2,9,10,1,2,11,12,1,2,11,12,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"val":[0.7071067811865475,0.0,0.7071067811865475,0.0,0.7071067811865475,0.0,0.7071067811865475,0.0,-0.7071067811865475,0.0,-0.7071067811865475,0.0,-0.7071067811865475,0.0,-0.7071067811865475,0.0,0.7071067811865475,0.0,0.7071067811865475,0.0,0.7071067811865475,0.0,0.7071067811865475,0.0,0.7071067811865475,0.0,0.031323531401351856,-0.0009917456118261276,-0.5281133399098773,-0.03166621628519106,0.17149823324489485,0.016542040750464056,0.7071067811865475,0.0,-0.7071067811865475,0.0,-0.7071067811865475,0.0,-0.7071067811865475,0.0,-0.7071067811865475,0.0,-0.031323531401351856,0.0009917456118261278,0.528113339909877,0.03166621628519195,-0.1714982332448949,-0.016542040750464063,0.7071067811865475,0.0,0.7071067811865475,-0.0,0.7071067811865475,-0.0,0.7071067811865475,-0.0,0.7071067811865475,-0.0,0.17149823324489485,-0.016542040750464056,-0.5281133399098773,0.03166621628519106,0.031323531401351856,0.0009917456118261276,0.7071067811865475,0.0,-0.7071067811865475,-0.0,-0.7071067811865475,-0.0,-0.7071067811865475,-0.0,-0.7071067811865475,-0.0,-0.1714982332448949,0.016542040750464063,0.528113339909877,-0.03166621628519195,-0.031323531401351856,-0.0009917456118261278,0.0485374296828717,-0.0006631323759779295,-0.1812592951622621,-0.0006655478985398196,0.7071067811865475,0.0,0.7071067811865475,0.0,-0.048537429682871745,0.000663132375977932,0.18125929516226236,0.0006655478985398301,-0.7071067811865475,0.0,-0.7071067811865475,0.0,-0.08845911494011416,-15.31518282963281,-0.08845911494011416,15.31518282963281,0.7071067811865475,0.0,0.7071067811865475,0.0,0.08845911494011396,15.31518282963281,0.08845911494011396,-15.31518282963281,-0.7071067811865475,0.0,-0.7071067811865475,0.0,-0.1812592951622621,0.0006655478985398196,0.0485374296828717,0.0006631323759779295,0.7071067811865475,-0.0,0.7071067811865475,-0.0,0.18125929516226236,-0.0006655478985398301,-0.048537429682871745,-0.000663132375977932,-0.7071067811865475,-0.0,-0.7071067811865475,-0.0,0.029445119010740768,0.0005887551833229752,-0.029445119010740768,-0.0005887551833229751,-0.2653241418177425,0.005311529034614211,0.26532414181774255,-0.005311529034614211,-0.2653241418177425,-0.005311529034614211,0.26532414181774255,0.005311529034614211,0.029445119010740768,-0.0005887551833229752,-0.029445119010740768,0.0005887551833229751,-0.01205617093343504,0.00016105184415282127,0.012056170933435043,-0.00016105184415282127,-0.10312760765929747,0.0005907192977121672,0.10312760765929747,-0.0005907192977121671,0.26562532424222346,-1.0614566416075004e-06,-0.26562532424222346,1.0614566416075978e-06,0.26562532424222346,1.0614566416075004e-06,-0.26562532424222346,-1.0614566416075978e-06,-0.10312760765929747,-0.0005907192977121672,0.10312760765929747,0.0005907192977121671,-0.01205617093343504,-0.00016105184415282127,0.012056170933435043,0.00016105184415282127]},"grows":[{"n":42,"ptr":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"row":[],"val":[]},{"n":42,"ptr":[0,2,4,7,10,13,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16],"row":[1,2,1,2,0,3,4,0,3,4,0,5,6,0,5,6],"val":[1.5334467613595104e-19,0.2500125009375782,1.5334467613595104e-19,0.2500125009375782,1.5334467613595104e-19,-0.2500125009375782,1.5334467613595104e-19,-0.2500125009375782,1.5334467613595104e-19,0.2500125009375782,1.5334467613595104e-19,0.2500125009375782,1.5334467613595104e-19,0.2500125009375782,1.5334467613595104e-19,-0.2500125009375782,1.5334467613595104e-19,-0.2500125009375782,1.5334467613595104e-19,-0.2500125009375782,1.5334467613595104e-19,0.2500125009375782,1.5334467613595104e-19,0.2500125009375782,1.5334467613595104e-19,0.2500125009375782,1.5334467613595104e-19,-0.2500125009375782,1.5334467613595104e-19,-0.2500125009375782,1.5334467613595104e-19,-0.2500125009375782]}]}},N=1900,h=C0.h,el=id=>document.getElementById(id),run1=makeReduced(C0.reduced,h),run2=makeReduced(C0.projected,h);
+const time=Float64Array.from({length:N+1},(_,k)=>k*h),first={A:.2,D:2,S:0,B:0,H:.2};let hits=[],armed=false,due=false;
+const say=v=>!isFinite(v)?'–':v<.0995?(100*v).toPrecision(2)+' %':(100*v).toFixed(0)+' %';
+function compute(){due=false;const p={};for(const k in first){p[k]=+el(k).value;el(k).nextElementSibling.textContent=k==='D'||k==='S'?p[k].toFixed(1):p[k].toFixed(2).replace('-','−')}
+  const f1=t=>t>p.S&&t<p.S+p.D?p.A*Math.sin(Math.PI*(t-p.S)/p.D)**2:0,f2=t=>t>.5&&t<4.5?p.B*Math.sin(Math.PI*(t-.5)/4)**2:0;
+  const load=[f1,f2].map(f=>Float64Array.from({length:2*N+1},(_,k)=>f(k*h/2))),H=hits.map(x=>({...x})).sort((a,b)=>a.step-b.step);
+  const F=runFull(C0,h,f1,f2,N,H),r=run1(load,N,H,30),q=run2(load,N,H,30),E=createViewer.relativeError;
+  for(const y of [r,q])if(y.stop>=0)for(const o of y.obs)o.fill(NaN,y.stop);
+  const all=(y)=>y.stop>=0?Infinity:Math.hypot(...[0,1].map(i=>E(F[i],y.obs[i])*norm(F[i])))/Math.hypot(norm(F[0]),norm(F[1]));
+  const quiet=norm(F[0])===0;el('eR').textContent=quiet?'–':say(all(r));el('eP').textContent=quiet?'–':say(all(q));
+  el('say').textContent=quiet?'No load is applied: raise the pulse amplitude or apply an impact.':r.stop>=0?`This load is beyond the range of the reduced model, which diverges at t = ${(r.stop*h).toFixed(1)}.`:'relative error over the whole record, both masses';
+  const c=(name,y)=>({name,x:time,y}),d=structuredClone(SHELL);d.panels[0].curves=[c('force on mass 1',every(load[0])),c('change of the ground stiffness',every(load[1]))];
+  d.panels[0].vlines=H.map(x=>({x:x.step*h,label:'impact '+x.size.toFixed(2).replace('-','−'),color:'green'}));
+  for(const i of [0,1])d.panels[1+i].curves=[c('full model',F[i]),c('load projected',q.obs[i]),c('reduced model',r.obs[i])];
+  if(quiet)d.panels[3].curves=[];else d.panels[3].curves=[['load projected',q],['reduced model',r]].map(([n,y])=>({...c(n,createViewer.runningError(time,F[0],y.obs[0],C0.T1)),legend:false}));
+  V.setData(d)}
+const every=a=>Float64Array.from({length:N+1},(_,k)=>a[2*k]),norm=a=>{let s=0;for(const v of a)s+=v*v;return Math.sqrt(s)},SHELL=DATA;
+const later=()=>{if(!due){due=true;requestAnimationFrame(compute)}};
+for(const k in first)if(k!=='H')el(k).addEventListener('input',later);
+el('H').addEventListener('input',()=>{const v=+el('H').value;el('H').nextElementSibling.textContent=v.toFixed(2).replace('-','−');if(hits.length){hits[hits.length-1].size=v;later()}});
+const arm=on=>{armed=on;el('hit').classList.toggle('on',on);el('hit').textContent=on?'click its time on the figure':'apply an impact'};
+el('hit').onclick=()=>arm(!armed);el('again').onclick=()=>{for(const k in first)el(k).value=first[k];hits=[];arm(false);compute()};
+V.onClick=x=>{if(!armed)return;const step=Math.max(0,Math.min(N-1,Math.round(x/h)));hits=hits.filter(q=>q.step!==step);hits.push({step,size:+el('H').value,load:0});arm(false);later()};
+compute();
+
+</script></body></html>

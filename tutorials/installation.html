@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Installation · MORFETransients.jl</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@300;400;500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" />
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]})"></script>
+<link rel="stylesheet" href="../assets/site.css" />
+<link rel="stylesheet" href="../assets/docs.css" />
+</head>
+<body class="docs-page">
+
+<div class="site">
+
+<nav id="site-nav" class="nav" data-base="../" data-active="tutorials/index.html"></nav>
+<script src="../assets/nav.js"></script>
+
+<div class="docs-shell">
+
+  <aside id="tutorial-nav" class="docs-side tutorial-side" data-active="installation.html"></aside>
+  <script src="assets/tutorial-nav.js"></script>
+
+  <main class="docs-main">
+
+    <div class="crumbs">
+      <a href="../index.html">MORFETransients.jl</a>
+      <span class="sep">/</span>
+      <a href="index.html">Tutorials</a>
+      <span class="sep">/</span>
+      <span>Installation</span>
+    </div>
+
+    <h1 id="overview">Install MORFETransients.jl</h1>
+    <p class="lede">
+      Add the package to Julia with two lines, run the smallest example, and set up the walkthroughs with one script.
+    </p>
+
+    <h2 id="requirements">Requirements</h2>
+    <ul>
+      <li><a class="inline" href="https://julialang.org/downloads/" target="_blank" rel="noopener">Julia 1.11 or later</a>. The package is tested with Julia 1.12, and its examples
+      come with package versions for 1.12.</li>
+      <li><a class="inline" href="https://github.com/MORFEproject/MORFE.jl" target="_blank" rel="noopener">MORFE.jl</a>, which is in Julia's package registry. The tested version is
+      0.2.1.</li>
+      <li>For the plots of the walkthroughs only: Python with numpy and matplotlib.</li>
+    </ul>
+    <p>For installing or running Julia itself, see the <a class="inline" href="https://docs.julialang.org/en/v1/" target="_blank" rel="noopener">Julia documentation</a>.</p>
+
+    <h2 id="package">The package</h2>
+    <p>This package is not registered, so the second line adds it by its address:</p>
+<pre class="code julia">using Pkg
+Pkg.add(name = "MORFE", version = "0.2.1")
+Pkg.add(url = "https://github.com/Paulomen2712/MORFETransients.jl", rev = "main")</pre>
+    <p>Julia compiles the package at its first use, which takes about two minutes.</p>
+
+    <h2 id="smallest" data-toc="Smallest example">The smallest example</h2>
+    <p>
+      Two unit masses, each tied to the ground and to the other by springs and dampers, with a cubic spring and a force pulse on the
+      first:
+    </p>
+    <div class="math-block">$$ \begin{aligned} \ddot x_1 + 0.06\,\dot x_1 - 0.04\,\dot x_2 + 2x_1 - x_2 + x_1^3 &amp;= f(t) \\ \ddot x_2 - 0.04\,\dot x_1 + 0.06\,\dot x_2 - x_1 + 2x_2 &amp;= 0 \end{aligned} $$</div>
+    <p>
+      The in-phase mode is the master and the out-of-phase mode a kept slave. The code describes the structure, builds the reduced
+      model and runs it under the pulse. It needs no data and runs wherever the package is installed.
+    </p>
+<pre class="code julia">using MORFETransients, LinearAlgebra, SparseArrays
+M = sparse(1.0I, 2, 2); C = sparse([0.06 -0.04; -0.04 0.06]); K = sparse([2.0 -1.0; -1.0 2.0])
+quadratic(u, v) = zeros(ComplexF64, 2)                              # no quadratic force
+cubic(u, v, w) = ComplexF64[u[1] * v[1] * w[1], 0]                  # the cubic spring on mass 1
+force = Load([1.0, 0.0])                                            # the load acts on mass 1
+structure = SparseModelOperators(M, C, K; force2 = quadratic, force3 = cubic, load = [force], sensors = Matrix(1.0I, 2, 2))
+modes = eigen(Symmetric(Matrix(K)), Symmetric(Matrix(M))).vectors
+master, slave = spectral_pair(structure, modes[:, 1]), spectral_pair(structure, modes[:, 2])
+reduced = parametrise(structure, master, [slave]; master_order = 5, joint_order = 3, max_load_letters = 2)
+h, steps = 0.01, 2000
+pulse(t) = t &lt; 2 ? 0.2 * sin(π * t / 2)^2 : 0.0
+load = reshape([pulse(k * h / 2) for k in 0:(2 * steps)], :, 1)     # at the ends and the middle of every step
+x = integrate_product(reduced, h, load).obs                         # the displacements of the two masses
+println("largest displacements: ", round.(maximum(abs, x; dims = 2)[:]; digits = 4))</pre>
+    <p class="prints">It prints</p>
+<pre class="code output">largest displacements: [0.1251, 0.1261]</pre>
+    <p>
+      The two equations themselves, integrated with a fine step, give 0.1252 and 0.1261. Over the whole record the relative error is
+      9.0e-4.
+    </p>
+    <div class="table-wrap"><table class="mi">
+      <thead><tr><th>call</th><th>returns</th></tr></thead>
+      <tbody>
+        <tr><td><a class="doc-link" href="../documentation.html#StochasticParametrisationMethod-SparseModelOperators"><code>SparseModelOperators</code></a></td><td>the structure: its matrices, its nonlinear forces, its loads and its sensors</td></tr>
+        <tr><td><a class="doc-link" href="../documentation.html#StochasticParametrisationMethod-Load"><code>Load</code></a></td><td>one load: the force vector that a unit load puts on the structure</td></tr>
+        <tr><td><a class="doc-link" href="../documentation.html#StochasticParametrisationMethod-spectral_pair"><code>spectral_pair</code></a></td><td>one mode pair: its eigenvalue, its right mode and its left mode</td></tr>
+        <tr><td><a class="doc-link" href="../documentation.html#StochasticParametrisationMethod-parametrise"><code>parametrise</code></a></td><td>the reduced model</td></tr>
+        <tr><td><a class="doc-link" href="../documentation.html#OnlineIntegration-integrate_product"><code>integrate_product</code></a></td><td>the sensors <code class="nolink">obs</code>, one row per sensor and one column per step end, and the master coordinates <code class="nolink">Z</code></td></tr>
+      </tbody>
+    </table></div>
+    <p>
+      To try another load history, replace <code class="nolink">pulse</code> and call <a class="doc-link" href="../documentation.html#OnlineIntegration-integrate_product"><code>integrate_product</code></a> again. The build stays the same. A
+      load at another place, such as <code class="nolink">Load([0.0, 1.0])</code> on mass 2, needs a new build.
+    </p>
+
+    <h2 id="examples">The examples</h2>
+    <p>For the walkthroughs, clone the repository and run its setup script:</p>
+<pre class="code shell">git clone https://github.com/Paulomen2712/MORFETransients.jl
+cd MORFETransients.jl
+julia examples/setup.jl</pre>
+    <p>
+      The script installs the packages of the examples at the versions they were tested with, compiles them, and lists the
+      walkthroughs with their run times. It takes about ten minutes on a laptop of 2019 and 0.5 GB of disk. It is needed once, and
+      running it again does no harm.
+    </p>
+    <p>
+      Among the packages is <a class="inline" href="https://github.com/MORFEproject/MORFEFerrite.jl" target="_blank" rel="noopener">MORFEFerrite.jl</a>, the finite element operators of
+      the mesh examples, at its commit <code class="nolink">b161865</code>. With a Julia other than 1.12 the script says so and resolves the package
+      versions again.
+    </p>
+    <div class="table-wrap"><table class="mi">
+      <thead><tr><th>command</th><th>what it does</th></tr></thead>
+      <tbody>
+        <tr><td><code class="nolink">julia examples/setup.jl</code></td><td>installs and compiles the packages</td></tr>
+        <tr><td><code class="nolink">julia examples/setup.jl --data</code></td><td>the same, and downloads the stored data now</td></tr>
+        <tr><td><code class="nolink">sh examples/setup.sh</code></td><td>the same script, from a shell</td></tr>
+        <tr><td><code class="nolink">examples/setup.ps1</code></td><td>the same script, from Windows PowerShell</td></tr>
+      </tbody>
+    </table></div>
+    <p>The last two pass <code class="nolink">--data</code> on to the script.</p>
+
+    <h3 id="by-hand">By hand</h3>
+    <p>The same without the script, from the top folder of the repository:</p>
+<pre class="code shell">julia --project=examples -e "using Pkg; Pkg.instantiate()"</pre>
+
+    <h3 id="first-walkthrough">First walkthrough</h3>
+    <p>The <a class="inline" href="two_masses.html">two masses</a> need no data and run in about 20 seconds:</p>
+<pre class="code shell">julia --project=examples examples/two_masses/walkthrough.jl</pre>
+
+    <h2 id="data">The data</h2>
+    <p>
+      The two masses, the car, the chain and the smallest example need no stored data. The other six walkthroughs read stored runs of
+      the full models, meshes, records and stored builds, which are too large for the repository. They are one download of 27 MB,
+      92 MB unpacked.
+    </p>
+    <p>
+      Julia downloads the data by itself the first time a walkthrough asks for them, checks them against their hash and keeps them for
+      later runs. To use a copy of your own, unpack it into <code class="nolink">examples/data</code>, or set the environment variable
+      <code class="nolink">MORFE_THESIS_DATA</code> to its folder. The file
+      <a class="inline" href="https://github.com/Paulomen2712/MORFETransients.jl/blob/main/examples/data_files.txt" target="_blank" rel="noopener"><code class="nolink">examples/data_files.txt</code></a> lists what each walkthrough reads.
+    </p>
+    <p>
+      The data contain records of others: the Hector Mine earthquake record of the USGS, and four ground motions of Zhong and
+      Christopoulos (CC0). Their terms are in the file <code class="nolink">THIRD_PARTY.md</code> of the download.
+    </p>
+
+    <h2 id="troubles">If something goes wrong</h2>
+    <ul>
+      <li><strong>“Failure artifact: morfetransients_data” appears, and then a second download.</strong> Nothing is wrong: Julia asks
+        its own package server first, which does not have the data, and then downloads them from this package's release page.</li>
+      <li><strong>A walkthrough stops with one sentence about the stored data.</strong> The download failed. The sentence gives the
+      address. Download the file by hand and unpack it into <code class="nolink">examples/data</code>, or anywhere and set
+      <code class="nolink">MORFE_THESIS_DATA</code> to its folder.</li>
+      <li><strong><code class="nolink">no plots: could not start python3</code>.</strong> Set the environment variable <code class="nolink">PYTHON</code> to a Python that has
+      numpy and matplotlib. The printed numbers and the CSV file do not need it.</li>
+      <li><strong>The first run is slow.</strong> Julia compiles the package at its first use. Later runs start faster.</li>
+      <li><strong>The last digits differ from a page.</strong> An identification is a long chain of floating point operations, and
+      round-off takes another path on another computer. The <a class="inline" href="hammer_beam.html">hammer beam</a> differs in the
+      third or fourth digit.</li>
+    </ul>
+
+    <div class="adm note">
+      <div class="adm-head">Next step</div>
+      <div class="adm-body"><p>Go on with the <a class="inline" href="two_masses.html">two masses</a>, or choose an example from the
+      <a class="inline" href="index.html">tutorials</a>.</p></div>
+    </div>
+
+    <div id="page-nav" class="page-nav"></div>
+
+  </main>
+
+  <aside class="docs-toc">
+    <h5>On this page</h5>
+    <ul id="toc-list"></ul>
+    <h5 style="margin-top:32px;">Links</h5>
+    <ul>
+      <li><a href="https://github.com/Paulomen2712/MORFETransients.jl/tree/main/examples" target="_blank" rel="noopener">Examples folder ↗</a></li>
+      <li><a href="../documentation.html">Documentation</a></li>
+    </ul>
+  </aside>
+
+</div>
+<footer id="site-footer" class="foot" data-base="../"></footer>
+<script src="../assets/footer.js"></script>
+</div>
+
+<script src="../assets/highlight.js"></script>
+<script src="assets/tutorial.js"></script>
+</body>
+</html>

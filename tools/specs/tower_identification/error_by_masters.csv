@@ -1,0 +1,50 @@
+# relative error of the tip drift; per draw the median over the records of the kind; over the draws the median, the least and the largest
+kind,model,median,least,largest,draws
+free decays,fastSSM,0.030249,0.0253393,0.0353054,3
+GM14,ARX,0.0825,0.07872,0.08543,10
+GM10,ARX,0.13585,0.129,0.1405,10
+thirty others,ARX,0.0875846,0.0820108,0.0926149,10
+"burst, shock",ARX,0.029175,0.02554,0.03134,10
+pulses,ARX,0.02853,0.01951,0.03163,10
+random 0.57,ARX,0.13965,0.1344,0.1445,10
+random 1.43,ARX,0.06952,0.06693,0.07115,10
+random 1,ARX,0.1388,0.1309,0.1424,10
+GM14,"linear model, low records",0.012325,0.009059,0.03748,10
+GM10,"linear model, low records",0.028875,0.01034,0.1617,10
+thirty others,"linear model, low records",0.036262,0.0255496,0.0592959,10
+"burst, shock","linear model, low records",0.014255,0.01323,0.0567,10
+pulses,"linear model, low records",0.0082725,0.007103,0.01264,10
+random 0.57,"linear model, low records",0.03139,0.0306,0.05119,10
+random 1.43,"linear model, low records",0.073525,0.06772,0.09128,10
+random 1,"linear model, low records",0.013485,0.01062,0.0448,10
+free decays,"linear model, low records",0.114723,0.0692507,0.158013,10
+GM14,"linear model, all records",0.0948932,0.0877619,0.107462,10
+GM10,"linear model, all records",0.148345,0.130296,0.155443,10
+thirty others,"linear model, all records",0.0944667,0.087864,0.110164,10
+"burst, shock","linear model, all records",0.0397519,0.0365797,0.0507525,10
+pulses,"linear model, all records",0.0389604,0.0344388,0.0567508,10
+random 0.57,"linear model, all records",0.132238,0.118948,0.158314,10
+random 1.43,"linear model, all records",0.0704078,0.062232,0.0856206,10
+random 1,"linear model, all records",0.134744,0.125733,0.157932,10
+free decays,"linear model, all records",0.314077,0.232208,0.430923,10
+GM14,"identified model, one master",0.0101479,0.00910499,0.0202612,10
+GM10,"identified model, one master",0.0611511,0.0575717,0.06385,10
+thirty others,"identified model, one master",0.00888101,0.00791645,0.0152689,10
+"burst, shock","identified model, one master",0.00814117,0.00762409,0.00916494,10
+pulses,"identified model, one master",0.00397404,0.00310323,0.0046964,10
+random 0.57,"identified model, one master",0.0127087,0.012102,0.0225608,10
+random 1.43,"identified model, one master",0.0131037,0.012834,0.0166975,10
+random 1,"identified model, one master",0.00945491,0.008354,0.0215463,10
+free decays,"identified model, one master",0.0161522,0.0101244,0.0637806,10
+GM14,"identified model, two masters",0.00926104,0.00877719,0.0229122,10
+GM10,"identified model, two masters",0.0308127,0.0285083,0.0663885,10
+thirty others,"identified model, two masters",0.00536563,0.00493,0.022647,10
+"burst, shock","identified model, two masters",0.00665698,0.00630703,0.013478,10
+pulses,"identified model, two masters",0.00156949,0.00136537,0.00507457,10
+random 0.57,"identified model, two masters",0.00479932,0.00402257,0.022289,10
+random 1.43,"identified model, two masters",0.00674476,0.00642325,0.0238423,10
+random 1,"identified model, two masters",0.00429492,0.00377762,0.0267581,10
+free decays,"identified model, two masters",0.0208394,0.0178471,0.0719706,10
+thirty others,"identified model, one master, from random motions only",0.0105546,0.00989143,0.0631124,10
+"burst, shock","identified model, one master, from random motions only",0.00715722,0.00419796,0.030562,10
+pulses,"identified model, one master, from random motions only",0.000994043,0.000856634,0.0335849,10

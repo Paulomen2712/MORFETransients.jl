@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Car on a rough road · MORFETransients.jl</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@300;400;500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" />
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]})"></script>
+<link rel="stylesheet" href="../assets/site.css" />
+<link rel="stylesheet" href="../assets/docs.css" />
+</head>
+<body class="docs-page">
+
+<div class="site">
+
+<nav id="site-nav" class="nav" data-base="../" data-active="tutorials/index.html"></nav>
+<script src="../assets/nav.js"></script>
+
+<div class="docs-shell">
+
+  <aside id="tutorial-nav" class="docs-side tutorial-side" data-active="car.html"></aside>
+  <script src="assets/tutorial-nav.js"></script>
+
+  <main class="docs-main">
+
+    <div class="crumbs">
+      <a href="../index.html">MORFETransients.jl</a>
+      <span class="sep">/</span>
+      <a href="index.html">Tutorials</a>
+      <span class="sep">/</span>
+      <span>Car on a rough road</span>
+    </div>
+
+    <div style="display:flex; gap:10px; margin-bottom:14px; flex-wrap:wrap;">
+      <span class="tag"><span class="tag-dot" style="background:var(--jl-green)"></span> FIRST STEPS</span>
+      <span class="tag" style="color:var(--ink-3);">ABOUT 2.5 MIN · NO DATA</span>
+    </div>
+
+    <h1 id="overview">Car on a rough road</h1>
+    <p class="lede">
+      A quarter car drives over 50 random rough roads. The road enters through a nonlinear tyre, so one road acts as four loads.
+      One reduced model serves every road, and it is compared with the full model in time and in frequency.
+    </p>
+
+    <div class="fig">
+      <iframe src="assets/car/mechanism.html" title="A quarter car driving over two seconds of the road, with the road, the wheel and the body over time" loading="lazy"></iframe>
+      <div class="fig-cap"><span class="lab">FIG · 01</span>
+        The quarter car over two seconds of road 1 at level 5. The road (green) passes below and drives the wheel through the
+        tyre; the body rests on the suspension. The vertical scale is 3 times the horizontal one. Press play, or drag over the
+        curves to move in time; the buttons select the model.</div>
+    </div>
+
+    <div class="fig">
+      <iframe src="assets/car/history.html" title="One road: elevation, displacement of the wheel and of the body, and error of the reduced model and of the load projected" loading="lazy" class="tall"></iframe>
+      <div class="fig-cap"><span class="lab">FIG · 02</span>
+        Road 1 at level 5: the road elevation, the displacements of the wheel and of the body, and each reduced model's
+        relative error. “Load projected” is the same reduced model without its kept slave. The reduced model coincides with
+        the full model; the load projected does not contain the fast oscillation of the wheel, visible under “zoom” (the two
+        seconds of the grey band). Hover to read values; click a legend entry to hide its curve.</div>
+    </div>
+
+    <div class="adm tip">
+      <div class="adm-head">Run this page</div>
+      <div class="adm-body">
+        <p>Level: first steps. Run time: about 2.5 minutes for the 50 roads. The page needs no data. Set the examples up once
+        (see <a class="inline" href="installation.html">Installation</a>), then run the script:</p>
+<pre class="code shell" style="margin-top:10px;">julia examples/setup.jl
+julia --project=examples examples/car/walkthrough.jl</pre>
+        <p style="margin-top:10px;">For a quicker look, take five roads:</p>
+<pre class="code shell" style="margin-top:10px;">julia --project=examples examples/car/walkthrough.jl roads=5</pre>
+      </div>
+    </div>
+
+    <h2 id="covers">What this tutorial covers</h2>
+    <ul>
+      <li>Writing a small structure with cubic springs as operators, with <a class="doc-link" href="../documentation.html#StochasticParametrisationMethod-SparseModelOperators"><code>SparseModelOperators</code></a>.</li>
+      <li>Splitting one road into four loads, two of which multiply the displacement.</li>
+      <li>Choosing the master and the kept slave, and building the reduced model with <a class="doc-link" href="../documentation.html#StochasticParametrisationMethod-parametrise"><code>parametrise</code></a>.</li>
+      <li>Running one build on many roads, and comparing the power in a frequency band with the full model's.</li>
+    </ul>
+
+    <h2 id="structure">The structure and its load</h2>
+    <p>The body $m_s$ rides on the suspension above the wheel $m_u$, and the wheel rides on the tyre over a rough road of
+    elevation $r(t)$. Both springs have a cubic term:</p>
+    <div class="math-block">$$ \begin{aligned}
+m_s \ddot x_s &amp;+ c_s(\dot x_s - \dot x_u) + k_s(x_s - x_u) + \kappa_1 (x_s - x_u)^3 = 0\\
+m_u \ddot x_u &amp;- c_s(\dot x_s - \dot x_u) - k_s(x_s - x_u) - \kappa_1 (x_s - x_u)^3\\
+ &amp;+ c_u(\dot x_u - \dot r) + k_u(x_u - r) + \kappa_2 (x_u - r)^3 = 0
+\end{aligned} $$</div>
+    <p>The values are those of Xu et al. (2025). The road drives the wheel only, through the tyre. The <em>road level</em>
+    multiplies the road's elevation and its rate.</p>
+    <div class="table-wrap"><table class="mi">
+      <thead><tr><th>quantity</th><th>of</th><th>value</th></tr></thead>
+      <tbody>
+        <tr><td>masses</td><td>body, wheel</td><td>229 kg, 31 kg</td></tr>
+        <tr><td>springs</td><td>suspension, tyre</td><td>60, 20 kN/m</td></tr>
+        <tr><td>cubic terms</td><td>suspension, tyre</td><td>250, 30 kN/m³</td></tr>
+        <tr><td>dampers</td><td>suspension, tyre</td><td>120 N s/m each</td></tr>
+        <tr><td>frequencies</td><td>body mode, wheel mode</td><td>1.24, 8.39 Hz</td></tr>
+        <tr><td>damping ratios</td><td>body mode, wheel mode</td><td>0.020, 0.075</td></tr>
+        <tr><td>roads</td><td>cosines up to 400 rad/s, at 30 m/s</td><td>50 roads of 60 s</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2 id="model">The model</h2>
+    <p>The file <a class="inline" href="https://github.com/Paulomen2712/MORFETransients.jl/blob/main/examples/car/model.jl" target="_blank" rel="noopener"><code class="nolink">model.jl</code></a> holds the two equations. The linear part is three matrices, for $\mathbf{x} = (x_s, x_u)$:</p>
+<pre class="code julia">using MORFETransients, LinearAlgebra, SparseArrays
+
+const ms, mu, cs, cu, ks, ku, k1, k2 =
+    229.0, 31.0, 120.0, 120.0, 60e3, 20e3, 250e3, 30e3
+const Mm = [ms 0.0; 0.0 mu];
+const Cm = [cs -cs; -cs cs+cu];
+const Km = [ks -ks; -ks ks+ku];
+const eu = [0.0, 1.0]</pre>
+    <p>The nonlinear forces are functions of two and of three displacement vectors, linear in each. There is no quadratic force;
+    the cubic one has the suspension, which acts on $x_s - x_u$, and the tyre, which acts on $x_u$:</p>
+<pre class="code julia">f2(a, b) = zeros(ComplexF64, 2)
+function f3(a, b, c)
+    (ρa = a[1] - a[2]; ρb = b[1] - b[2]; ρc = c[1] - c[2];
+        ComplexF64[k1 * ρa * ρb * ρc,
+            -k1 * ρa * ρb * ρc + k2 * a[2] * b[2] * c[2]])
+end</pre>
+    <p><a class="doc-link" href="../documentation.html#StochasticParametrisationMethod-SparseModelOperators"><code>SparseModelOperators</code></a> joins the matrices, the forces and the loads (next section). The identity matrix as
+    <code class="nolink">sensors</code> reads out both displacements.</p>
+<pre class="code julia">function car_operators()
+    SparseModelOperators(sparse(Mm), sparse(Cm), sparse(Km);
+        force2 = f2, force3 = f3,
+        load = road_letters(), sensors = Matrix{Float64}(I, 2, 2))
+end</pre>
+    <p>The walkthrough loads this file and calls the function:</p>
+<pre class="code julia">include(joinpath(@__DIR__, "..", "common", "Walkthrough.jl"))
+include(joinpath(@__DIR__, "model.jl"))
+ops = car_operators()
+println("body ", ms, " kg, wheel ", mu, " kg; springs ", ks, " and ",
+    ku, " N/m; their cubic terms ", k1, " and ", k2, " N/m³")</pre>
+    <p class="prints">It prints</p>
+<pre class="code output">body 229.0 kg, wheel 31.0 kg; springs 60000.0 and 20000.0 N/m; their cubic terms 250000.0 and 30000.0 N/m³</pre>
+
+    <h2 id="load">The load</h2>
+    <p>Expanding the tyre force $\kappa_2 (x_u - r)^3$ shows that the road enters the wheel's equation in four ways. Each becomes
+    one <a class="doc-link" href="../documentation.html#StochasticParametrisationMethod-Load"><code>Load</code></a>:</p>
+    <div class="table-wrap"><table class="mi">
+      <thead><tr><th>load</th><th>history</th><th>acts as</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>$r$</td><td>the force $k_u r$ and the term $3\kappa_2 x_u^2 r$</td></tr>
+        <tr><td>2</td><td>$\dot r$</td><td>the force $c_u \dot r$</td></tr>
+        <tr><td>3</td><td>$r^2$</td><td>the term $-3\kappa_2 x_u r^2$, a load that multiplies the displacement</td></tr>
+        <tr><td>4</td><td>$r^3$</td><td>the force $\kappa_2 r^3$</td></tr>
+      </tbody>
+    </table></div>
+    <p>In a <a class="doc-link" href="../documentation.html#StochasticParametrisationMethod-Load"><code>Load</code></a>, the first argument is the force, <code class="nolink">G1</code> is the part linear in the
+    displacement and <code class="nolink">G2</code> the part quadratic in it. This function is also in <a class="inline" href="https://github.com/Paulomen2712/MORFETransients.jl/blob/main/examples/car/model.jl" target="_blank" rel="noopener"><code class="nolink">model.jl</code></a>:</p>
+<pre class="code julia">function road_letters()
+    [Load(ku .* eu; G2 = (a, b) -&gt; ComplexF64[0, 3k2 * a[2] * b[2]]),
+        Load(cu .* eu),
+        Load(zeros(2); G1 = -3k2 .* (eu * eu')), Load(k2 .* eu)]
+end</pre>
+    <p>The four histories all come from the one road. In <a class="inline" href="https://github.com/Paulomen2712/MORFETransients.jl/blob/main/examples/car/loads.jl" target="_blank" rel="noopener"><code class="nolink">loads.jl</code></a>, <code class="nolink">road_load</code> puts them side by
+    side, one column per load:</p>
+<pre class="code julia">road_load(H, Hd) = hcat(H, Hd, H .^ 2, H .^ 3)</pre>
+    <p>A road is a sum of 3 819 cosines up to 400 rad/s, with the road spectrum of Xu et al. at 30 m/s and random phases, 60 s
+    long. The module <code class="nolink">Levels</code> holds the random generator, the seed of each road level and the periodogram
+    used further down.</p>
+<pre class="code julia">include(joinpath(@__DIR__, "loads.jl"))
+module Levels
+include(joinpath(@__DIR__, "levels_spectra.jl"))
+end
+
+options = Dict(split(a, "="; limit = 2) for a in ARGS)
+level = 5.0;
+number_of_roads = parse(Int, get(options, "roads", "50"))
+steps = 2^16;
+h = T / steps
+generator = Levels.numpy_rng(Levels.seed_of(level))
+phases = [Levels.numpy_uniform(generator, 0.0, 2π, 3819)
+          for _ in 1:number_of_roads]
+r, rdot = road(phases[1], level, steps)
+println("road 1 at level ", level, ": largest elevation ",
+    round(100 * maximum(abs, r); digits = 1), " cm")</pre>
+    <p class="prints">It prints</p>
+<pre class="code output">road 1 at level 5.0: largest elevation 13.9 cm</pre>
+    <p><code class="nolink">road</code> returns $r$ and $\dot r$ at the ends and the middle of every step,
+    $2 \cdot 2^{16} + 1$ values each. The step is 0.916 ms.</p>
+
+    <h2 id="master">The master and the kept slave</h2>
+    <p>The body mode is the master: the reduced dynamics follow its amplitude. The wheel mode is a slave, and the road drives it
+    directly, so the reduced model keeps it. <code class="nolink">car_pairs</code>, in <a class="inline" href="https://github.com/Paulomen2712/MORFETransients.jl/blob/main/examples/car/model.jl" target="_blank" rel="noopener"><code class="nolink">model.jl</code></a>, solves the
+    $4 \times 4$ eigenproblem and returns both modes with <a class="doc-link" href="../documentation.html#StochasticParametrisationMethod-spectral_pair"><code>spectral_pair</code></a>.</p>
+<pre class="code julia">body, wheel = car_pairs(ops)
+println("master: body mode at ", round(imag(body.λ) / 2π; digits = 2),
+    " Hz; kept slave: wheel mode at ",
+    round(imag(wheel.λ) / 2π; digits = 2), " Hz")</pre>
+    <p class="prints">It prints</p>
+<pre class="code output">master: body mode at 1.24 Hz; kept slave: wheel mode at 8.37 Hz</pre>
+    <p>The printed value is the damped frequency $\mathrm{Im}\,\lambda/2\pi$. The table above gives $|\lambda|/2\pi$, which is
+    8.39 Hz for the wheel; the two differ by the wheel's damping.</p>
+
+    <h2 id="build">The build</h2>
+<pre class="code julia">seconds = @elapsed pc = parametrise(ops, body, [wheel];
+    master_order = 7, joint_order = 5, max_load_letters = 3)
+projected = load_projected(pc)
+println("built in ", round(seconds; digits = 1), " s: ",
+    length(pc.rates), " convolutions")</pre>
+    <p>Three keywords set the size of the expansion:</p>
+    <ul>
+      <li><code class="nolink">master_order = 7</code>: the terms in the master alone have degree at most seven.</li>
+      <li><code class="nolink">joint_order = 5</code>: in a term with a load, the degree in the master plus the number of loads
+      is at most five.</li>
+      <li><code class="nolink">max_load_letters = 3</code>: at most three loads are multiplied in one term.</li>
+    </ul>
+    <p class="prints">It prints</p>
+<pre class="code output">built in 17.6 s: 62 convolutions</pre>
+    <p>The time changes from computer to computer. The 62 convolutions describe how the slave's response depends on the past of the road.
+    <code class="nolink">load_projected</code> returns the model to compare with: the same build without its convolutions.</p>
+
+    <h2 id="run">One road, and the full model</h2>
+    <p>The full model is the car's two equations, integrated with the fourth-order Runge-Kutta rule at the same step
+    (<code class="nolink">car</code> in <a class="inline" href="https://github.com/Paulomen2712/MORFETransients.jl/blob/main/examples/car/full_model.jl" target="_blank" rel="noopener"><code class="nolink">full_model.jl</code></a>). <a class="doc-link" href="../documentation.html#OnlineIntegration-integrate_product"><code>integrate_product</code></a> runs a reduced model and returns the
+    sensors in <code class="nolink">obs</code>: row 1 is the body, row 2 the wheel.</p>
+<pre class="code julia">include(joinpath(@__DIR__, "full_model.jl"))
+X = road_load(r, rdot)
+full = car(r, rdot, steps)
+words = integrate_product(pc, h, X).obs
+without_words = integrate_product(projected, h, X).obs
+println("road 1, relative error of the wheel's displacement: words ",
+    round(relative_l2(words[2, :], full[2, :]); sigdigits = 3),
+    ", load projected ",
+    round(relative_l2(without_words[2, :], full[2, :]); sigdigits = 3))</pre>
+    <p class="prints">It prints</p>
+<pre class="code output">road 1, relative error of the wheel's displacement: words 0.00776, load projected 0.132</pre>
+    <p>In the code and in its output, <code class="nolink">words</code> is the reduced model with its kept slave. Its relative
+    error for the wheel is 0.00776; with the load projected it is 0.132. The script also writes these histories to a CSV file and, if
+    Python with numpy and matplotlib is there, draws static plots of them; the second figure shows the same run.</p>
+
+    <p>The same reduced model on each of the 50 roads, at three road levels:</p>
+    <div class="fig">
+      <iframe class="live" src="assets/car/explore.html" title="The quarter car on 50 roads at three road levels: road elevation, wheel displacement and relative error" loading="lazy"></iframe>
+      <div class="fig-cap"><span class="lab">FIG · 03</span>
+        The wheel on each of the 50 roads, at road levels 2.5, 5 and 8, all computed with the one build of this page. The
+        controls select the road and its level. Two and a half seconds are drawn; the errors above the curves are over the
+        whole minute.</div>
+    </div>
+
+    <h2 id="band" data-toc="Power in the wheel's band">The power in the wheel mode's band</h2>
+    <p>The zoom in the second figure shows the part of the response that the load projected does not contain: the fast oscillation of the wheel mode. To measure it over
+    many roads, take the power of the wheel's displacement between 6.5 and 10.5 Hz, sum it over the roads, and divide by the full
+    model's. The same build serves all 50 roads.</p>
+<pre class="code julia">function band_power(y)
+    ω, S = Levels.periodogram(y[2, 1:4:end], 4h)
+    return sum(S[6.5 .&lt;= ω ./ 2π .&lt;= 10.5])
+end
+power = [band_power(full) band_power(words) band_power(without_words)]
+for k in 2:number_of_roads
+    rk, rdotk = road(phases[k], level, steps)
+    Xk = road_load(rk, rdotk)
+    global power = [power;
+        band_power(car(rk, rdotk, steps)) band_power(
+            integrate_product(pc, h, Xk).obs) band_power(
+            integrate_product(projected, h, Xk).obs)]
+end
+total = sum(power; dims = 1)
+println("over ", number_of_roads,
+    " roads, power in the band over the full car's: words ",
+    round(total[2] / total[1]; digits = 4),
+    ", load projected ", round(total[3] / total[1]; sigdigits = 3))</pre>
+    <p class="prints">It prints</p>
+<pre class="code output">over 50 roads, power in the band over the full car's: words 1.0041, load projected 0.000514</pre>
+    <p>The reduced model with its kept slave has the full model's power to 0.4 %. The load projected has 0.05 % of it, because it
+    has no wheel mode.</p>
+
+    <div class="fig">
+      <iframe src="assets/car/wheel_spectrum.html" title="Power spectral density of the wheel's displacement at road level 5, and at four road levels, with the relative error of each reduced model" loading="lazy" class="tall"></iframe>
+      <div class="fig-cap"><span class="lab">FIG · 04</span>
+        Power spectral density (PSD) of the wheel displacement, averaged over 50 roads, and its relative error against the
+        full model. The reduced model is the one of this page, with at most three loads per term. At level 5 it stays within a
+        few per cent of the full model across the band of the wheel mode (shaded), where the load projected lies orders of
+        magnitude below. The dashed blue curve adds only the wheel's linear response to the road to the load projected. “Four
+        road levels” shows where the series ceases to follow the full model. Hover to read values; click a legend entry to
+        hide its curve.</div>
+    </div>
+
+    <h2 id="range">How rough can the road be?</h2>
+    <p>The reduced model is a power series, so it is accurate up to a certain road level only. Up to level 5 it reproduces the full model. At level 8 its power in the
+    wheel's band is a fifth too large, and at level 10 an order of magnitude too large. With
+    <code class="nolink">level = 8.0</code> in the script it prints 1.21 for that power, and with
+    <code class="nolink">level = 10.0</code> it prints 12.0.</p>
+
+    <div class="fig">
+      <iframe src="assets/car/error_by_level.html" title="Relative error of the wheel's displacement against the road level, for one to five loads in one term" loading="lazy" class="tall"></iframe>
+      <div class="fig-cap"><span class="lab">FIG · 05</span>
+        Relative error of the wheel displacement against the road level, medians over 50 roads. “One load per term” to “five
+        loads per term” are the reduced model with at most that many loads in a term (<code
+        class="nolink">max_load_letters</code>). The coloured bands span the 10th to the 90th percentile of the roads, for the
+        load projected and for three loads per term. The grey area is the full model's time-step error, from a run with half
+        the step. At level 20, the tooltips give the number of roads excluded because the model diverged.</div>
+    </div>
+
+    <p>At level 1.5, one load per term lowers the error about eighty times, nearly all of it through the slave's linear response
+    to the road. Allowing two loads lowers it several times more, and three by more than another order of magnitude. At level 8 the
+    median error is 0.023, at level 10 about a tenth. At level 20 the reduced model with three loads grows without bound on most
+    roads.</p>
+
+    <h2 id="cost">The cost</h2>
+    <p>In the run quoted here the build took 17.6 s, and the whole page 161 s: the full model and two reduced models on each of 50
+    roads.</p>
+
+    <h2 id="change">To change</h2>
+    <ul>
+      <li><strong>Another road.</strong> Change <code class="nolink">level</code>, or give <code class="nolink">road</code> other
+      phases. Any $r$ and $\dot r$ at the ends and the middle of every step go through <code class="nolink">road_load</code> into
+      <a class="doc-link" href="../documentation.html#OnlineIntegration-integrate_product"><code>integrate_product</code></a>, with no new build.</li>
+      <li><strong>Fewer roads.</strong> Put <code class="nolink">roads=5</code> on the command line.</li>
+    </ul>
+
+    <h2 id="recap">Recap</h2>
+    <ul>
+      <li>One road enters a nonlinear tyre in four ways: four loads, with <code class="nolink">G1</code> and
+      <code class="nolink">G2</code> for the terms that multiply the displacement.</li>
+      <li>The body mode is the master. The wheel mode, which the road drives, is the kept slave.</li>
+      <li>One build with 62 convolutions serves all 50 roads; each road is only a new history.</li>
+      <li>At level 5 the reduced model keeps the full model's power in the wheel mode's band to 0.4 %; the load projected keeps
+      0.05 % of it.</li>
+      <li>The power series is accurate over a limited range: here, up to road level 5.</li>
+    </ul>
+
+    <h2 id="next">Next</h2>
+    <ul>
+      <li><a class="inline" href="tower.html">Television tower</a>: a finite-element mesh under an earthquake.</li>
+      <li><a class="inline" href="two_masses.html">Two masses</a>: the same steps on the smallest structure.</li>
+    </ul>
+
+    <p class="reference">Further reading: the thesis behind this package treats this car in more detail. See <a class="inline" href="../publications.html">Publications</a>.</p>
+
+    <!-- previous and next: filled from the list in tutorial-nav.js -->
+    <div id="page-nav" class="page-nav"></div>
+
+  </main>
+
+  <aside class="docs-toc">
+    <h5>On this page</h5>
+    <ul id="toc-list"></ul>
+    <h5 style="margin-top:32px;">Links</h5>
+    <ul>
+      <li><a href="https://github.com/Paulomen2712/MORFETransients.jl/tree/main/examples/car" target="_blank" rel="noopener">Example folder ↗</a></li>
+      <li><a href="../documentation.html">Documentation</a></li>
+    </ul>
+  </aside>
+
+</div>
+<footer id="site-footer" class="foot" data-base="../"></footer>
+<script src="../assets/footer.js"></script>
+</div>
+
+<script src="../assets/highlight.js"></script>
+<script src="assets/tutorial.js"></script>
+</body>
+</html>

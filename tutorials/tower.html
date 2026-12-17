@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Television tower · MORFETransients.jl</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@300;400;500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" />
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]})"></script>
+<link rel="stylesheet" href="../assets/site.css" />
+<link rel="stylesheet" href="../assets/docs.css" />
+</head>
+<body class="docs-page">
+
+<div class="site">
+
+<nav id="site-nav" class="nav" data-base="../" data-active="tutorials/index.html"></nav>
+<script src="../assets/nav.js"></script>
+
+<div class="docs-shell">
+
+  <aside id="tutorial-nav" class="docs-side tutorial-side" data-active="tower.html"></aside>
+  <script src="assets/tutorial-nav.js"></script>
+
+  <main class="docs-main">
+
+    <div class="crumbs">
+      <a href="../index.html">MORFETransients.jl</a>
+      <span class="sep">/</span>
+      <a href="index.html">Tutorials</a>
+      <span class="sep">/</span>
+      <span>Television tower</span>
+    </div>
+
+    <div style="display:flex; gap:10px; margin-bottom:14px; flex-wrap:wrap;">
+      <span class="tag"><span class="tag-dot" style="background:#d4a056"></span> MESH EXAMPLE</span>
+      <span class="tag" style="color:var(--ink-3);">ABOUT 70 S · READS 15 MB OF DATA</span>
+    </div>
+
+    <h1 id="overview">Television tower</h1>
+    <p class="lede">
+      A finite-element model of a slender tower is shaken at its base by a recorded earthquake, horizontally and vertically at once.
+      The vertical motion excites no master: its whole effect enters the reduced model through the kept slaves.
+    </p>
+
+    <div class="fig">
+      <iframe class="mesh" src="assets/tower/mesh.html" title="The mesh of the television tower: rotate it, select a mode and animate it" loading="lazy"></iframe>
+      <div class="fig-cap"><span class="lab">FIG · 01</span>
+        The mesh of the tower and the modes of the reduced model: the two masters and the kept slaves. Drag to rotate. Scroll
+        with ctrl held, or pinch, to zoom. Select a mode to see its shape; “animate” sets it in motion, its amplitude
+        enlarged. Arrows: the two ground motions. White dots: sensors. Frequencies are at full size.</div>
+    </div>
+
+    <div class="fig">
+      <iframe class="tall" src="assets/tower/tower_response.html" title="The two ground motions, the tip drift, the base shear and the running relative error: full model, load projected and reduced model" loading="lazy"></iframe>
+      <div class="fig-cap"><span class="lab">FIG · 02</span>
+        The earthquake, horizontal and vertical at once, and the response of the tower: the tip drift, the base shear, and the
+        relative error over a moving window of one master period. The reduced model coincides with the full model in the tip
+        drift and stays close to it in the base shear. The load projected, the same model without its kept slaves, departs
+        from it in the base shear. “Zoom” enlarges the grey band. Hover to read values; click a legend entry to hide its
+        curve. Values are at full size; the script prints the same run for the model 624 times smaller, in millimetres and
+        milliseconds.</div>
+    </div>
+
+    <div class="adm tip">
+      <div class="adm-head">Run this page</div>
+      <div class="adm-body">
+        <p>Level: mesh example. Run time: about 70 seconds. The page reads 15 MB of stored data.
+        Julia downloads the data of all the examples once, at the first run that needs them. Set the examples up once (see <a class="inline" href="installation.html">Installation</a>), then run the script:</p>
+<pre class="code shell" style="margin-top:10px;">julia examples/setup.jl
+julia --project=examples examples/tower/walkthrough.jl</pre>
+        <p style="margin-top:10px;">The script assembles the mesh model. It loads the reduced model and the full model's run, which
+        take longer to make.</p>
+      </div>
+    </div>
+
+    <h2 id="covers">What this tutorial covers</h2>
+    <ul>
+      <li>Turning a mesh model assembled with MORFEFerrite.jl into the operators of this package.</li>
+      <li>Writing a base excitation as two loads, one per ground motion.</li>
+      <li>Choosing kept slaves for a load that excites no master.</li>
+      <li>Running a stored build with <a class="doc-link" href="../documentation.html#OnlineIntegration-integrate_product"><code>integrate_product</code></a>, and comparing it with the full model.</li>
+    </ul>
+
+    <h2 id="structure">The structure and its load</h2>
+    <p>The tower is a slender cantilever with a heavy ball near its top. A horizontal ground motion bends it. A vertical one has no
+    projection on the bending modes, yet it changes the drift, because bending and axial deformation are coupled. The displacements
+    $\mathbf x$ relative to the base obey</p>
+    <div class="math-block">$$ \mathbf M\ddot{\mathbf x} + \mathbf C\dot{\mathbf x} + \mathbf K\mathbf x + \mathbf f_2(\mathbf x,\mathbf x) + \mathbf f_3(\mathbf x,\mathbf x,\mathbf x) = \mathbf g_H\,a_H(t) + \mathbf g_V\,a_V(t) $$</div>
+    <p>$a_H$ and $a_V$ are the horizontal and the vertical ground acceleration. $\mathbf g_H$ and $\mathbf g_V$ are the forces of
+    inertia of a unit acceleration in each direction. The units are mm, N and ms.</p>
+
+    <div class="fig">
+      <picture>
+        <source media="(max-width: 600px)" srcset="assets/tower/tower_mesh_shapes_narrow.svg" />
+        <img src="assets/tower/tower_mesh_shapes.svg" style="display:block; width:100%; height:auto;" alt="The mesh of the tower, its first two bending shapes in the plane of shaking with the base shear and the base moment marked, and the section through the ball" />
+      </picture>
+      <div class="fig-cap"><span class="lab">FIG · 03</span>
+        The mesh; the two bending modes used as masters, their amplitude enlarged and their frequencies at full size; and the
+        section through the ball. The arrows mark two of the sensors, the base shear and the base moment, and the directions
+        of the two ground motions.</div>
+    </div>
+
+    <p>The table gives the tower at full size. The script uses a model 624 times smaller, without self-weight, so every ratio holds
+    at full size.</p>
+    <div class="table-wrap"><table class="mi">
+      <thead><tr><th>quantity</th><th>value</th></tr></thead>
+      <tbody>
+        <tr><td>height</td><td>140 m, of which the mast 15 m</td></tr>
+        <tr><td>sections</td><td>6.9 by 8.9 m at the base, 5.6 by 7.3 m at 125 m, 1.7 by 2.2 m for the mast</td></tr>
+        <tr><td>mass</td><td>23 100 t, of which the ball 9 650 t</td></tr>
+        <tr><td>material</td><td>$E$ = 160 GPa, $\nu$ = 0.22, $\rho$ = 2 320 kg/m³</td></tr>
+        <tr><td>mesh</td><td>quadratic hexahedra, $3\times3$ across the section, 8 232 unknowns</td></tr>
+        <tr><td>damping</td><td>Rayleigh, ratios 0.0108 and 0.0113 on modes 1 and 3</td></tr>
+        <tr><td>first frequency</td><td>bending, 0.358 Hz (223.6 Hz on the small model)</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2 id="model">The model</h2>
+    <p><code class="nolink">ball_setup</code>, loaded by <a class="inline" href="https://github.com/Paulomen2712/MORFETransients.jl/blob/main/examples/tower/model.jl" target="_blank" rel="noopener"><code class="nolink">model.jl</code></a>, reads the mesh, assembles the matrices with
+    Ferrite.jl and MORFEFerrite.jl and computes the lowest modes. It returns the size <code class="nolink">N</code>, the first period
+    <code class="nolink">T1</code>, the matrices, the modes <code class="nolink">Φ</code> and the two load vectors
+    <code class="nolink">gH</code> and <code class="nolink">gV</code>.</p>
+<pre class="code julia">include(joinpath(@__DIR__, "..", "common", "Walkthrough.jl"))
+need_thesis_data(@__FILE__)     # the stored data, downloaded at the first run
+using MORFETransients, Statistics
+using MORFETransients.OnlineIntegration: integrate_product
+include(joinpath(@__DIR__, "model.jl"))
+include(joinpath(@__DIR__, "loads.jl"))
+LinearAlgebra.BLAS.set_num_threads(1)
+S = ball_setup(; nev = 24);
+T1 = S.T1
+println(S.N, " unknowns; first bending frequency ",
+    round(1000 / T1; digits = 1), " Hz")</pre>
+    <p class="prints">It prints</p>
+<pre class="code output">8232 unknowns; first bending frequency 223.6 Hz</pre>
+    <p>The mesh reader prints a few <code class="nolink">Info</code> lines of its own before this one.</p>
+
+    <h3 id="operators">From the mesh to the operators</h3>
+    <p>The walkthrough loads a stored build, so it does not need this step. For a mesh of your own it is the one to copy. It is
+    shortened here from <a class="inline" href="https://github.com/Paulomen2712/MORFETransients.jl/blob/main/examples/tower/reduced_model.jl" target="_blank" rel="noopener"><code class="nolink">reduced_model.jl</code></a>:</p>
+<pre class="code julia">include(joinpath(@__DIR__, "..", "common", "MeshOperators.jl"))
+using .MeshOperators
+
+# the quadratic and the cubic internal force of the mesh
+Fg = GradientForces(S.m.dh, S.m.cv, S.m.free_to_local, S.N, CMAT.λ, CMAT.μ)
+f2(u, v) = MeshOperators.gradient_force2(Fg, u, v)
+f3(u, v, w) = MeshOperators.gradient_force3(Fg, u, v, w)
+
+# one column per sensor
+sensors = zeros(S.N, 4)
+sensors[S.tip, 1] = 1           # tip drift
+sensors[S.ball, 2] = 1          # drift of the ball
+sensors[:, 3] .= S.sV           # base shear
+sensors[:, 4] .= S.sM           # base moment
+
+ops = SparseModelOperators(S.M, S.C, S.K; force2 = f2, force3 = f3,
+    load = hcat(S.gH, S.gV), sensors = sensors, threadsafe = true)</pre>
+    <p>The base excitation is the matrix <code class="nolink">load</code>: one column for each ground motion.
+    <code class="nolink">GradientForces</code> evaluates the internal forces of a mesh with a Saint Venant-Kirchhoff material, and
+    <code class="nolink">CMAT</code> holds the material.</p>
+
+    <h2 id="load">The earthquake</h2>
+    <p>The record is the Hector Mine earthquake, California, 1999: the horizontal and the vertical motion at the station Montecito
+    Memorial Park of the U.S. Geological Survey. The model is 224 mm tall, so the time axis of the record is compressed 624 times. At its recorded
+    size the tip drift is almost linear. Both motions are therefore multiplied by 59.6, to a peak of about 7.5 g, so that the response is nonlinear.</p>
+<pre class="code julia">quake = thesis_data("tower", "hector_mine")
+function table(file)
+    (L = filter(l -&gt; !startswith(l, "#"), readlines(file));
+        (split(L[1], ","),
+            reduce(hcat,
+                [parse.(Float64, split(l, ",")) for l in L[2:end]])))
+end
+# rows: time (ms), horizontal, vertical (mm/ms²)
+_, record = table(joinpath(quake, "record_B.csv"))
+const dt = record[1, 2]         # the record's own step, 0.0447 ms
+function between(t, a)          # linear between the readings
+    (k = floor(Int, t / dt + 1e-9);
+        k + 2 &gt; length(a) ? 0.0 :
+        a[k + 1] + (a[k + 2] - a[k + 1]) * clamp(t / dt - k, 0, 1))
+end
+h = T1 / 400;
+n = 2400                        # 400 steps per master period, six periods
+# at the ends and the middle of every step
+X = [between((j - 1) * h / 2, record[i, :]) for j in 1:(2n + 1), i in 2:3]
+println("peaks: horizontal ", round(maximum(abs, X[:, 1]); digits = 1),
+    ", vertical ", round(maximum(abs, X[:, 2]); digits = 1), " mm/ms²")</pre>
+    <p class="prints">It prints</p>
+<pre class="code output">peaks: horizontal 45.5, vertical 14.1 mm/ms²</pre>
+    <p><code class="nolink">X</code> has one column per load, in the order of the columns of <code class="nolink">load</code>.</p>
+
+    <h2 id="masters">The masters and the kept slaves</h2>
+    <p>The masters are modes 1 and 3, the two bending pairs in the plane of shaking. Ten slaves are kept:</p>
+    <ul>
+      <li>the bending modes 6, 9, 12, 14, 18, 19 and 23, which the horizontal load drives;</li>
+      <li>the modes 8, 15 and 24, which the vertical load drives most.</li>
+    </ul>
+    <p>The component of each load on modes 1, 3 and 8 shows why the second group is needed:</p>
+<pre class="code julia">for (name, g) in (("horizontal", S.gH), ("vertical", S.gV))
+    println(rpad(name, 11), "load on modes 1, 3, 8: ",
+        join([round(abs(S.Φ[:, j]' * g); sigdigits = 2)
+              for j in (1, 3, 8)], ", "))
+end</pre>
+    <p class="prints">It prints, with “…” for components below $10^{-12}$, which are round-off and differ between machines</p>
+<pre class="code output">horizontal load on modes 1, 3, 8: 8.1, 3.8, …
+vertical   load on modes 1, 3, 8: …, …, 8.8</pre>
+    <p>The horizontal load drives the masters. Of these three modes, the vertical load drives mode 8 alone, a slave.</p>
+    <p>The slowest kept slave decays 59 times as fast as the first master, so every convolution decays. The
+    <a class="inline" href="../features.html#section-06">method page</a> gives this condition.</p>
+
+    <h2 id="build">The build</h2>
+    <p>With the operators above, a build with these masters and kept slaves is one call:</p>
+<pre class="code julia">pair(j) = spectral_pair(ops, S.Φ[:, j])
+masters = [pair(j) for j in (1, 3)]
+kept = [pair(j) for j in (6, 9, 12, 14, 18, 19, 23, 8, 15, 24)]
+pc = parametrise(ops, masters, kept;
+    master_order = 7, joint_order = 3, max_load_letters = 2)</pre>
+    <p>Three keywords set the size of the expansion:</p>
+    <ul>
+      <li><code class="nolink">master_order = 7</code>: the terms in the masters alone have degree at most seven.</li>
+      <li><code class="nolink">joint_order = 3</code>: in a term with a load, the degree in the masters plus the number of loads is
+      at most three.</li>
+      <li><code class="nolink">max_load_letters = 2</code>: at most two loads are multiplied in one term. The product of the
+      horizontal and the vertical motion needs two.</li>
+    </ul>
+    <p>The build takes longer than a walkthrough should, so the script loads a stored one, a
+    <a class="doc-link" href="../documentation.html#StochasticParametrisationMethod-ProductParametrisation"><code>ProductParametrisation</code></a> like the one <a class="doc-link" href="../documentation.html#StochasticParametrisationMethod-parametrise"><code>parametrise</code></a> returns:</p>
+<pre class="code julia">using Serialization
+pc = deserialize(stored_build)  # the path of the file is in walkthrough.jl
+println("loaded: 4 master coordinates and ", length(pc.rates),
+    " convolutions, for ", S.N, " unknowns")
+projected = load_projected(pc)  # the same build without its convolutions</pre>
+    <p class="prints">It prints</p>
+<pre class="code output">loaded: 4 master coordinates and 400 convolutions, for 8232 unknowns</pre>
+
+    <h2 id="run">One run, and the full model</h2>
+    <p><a class="doc-link" href="../documentation.html#OnlineIntegration-integrate_product"><code>integrate_product</code></a> runs the reduced model along <code class="nolink">X</code> and returns the sensors in
+    <code class="nolink">obs</code>: row 1 is the tip drift, row 3 the base shear. The full model's run at the same step is stored. It
+    took twenty minutes; <a class="inline" href="https://github.com/Paulomen2712/MORFETransients.jl/blob/main/examples/tower/full_model.jl" target="_blank" rel="noopener"><code class="nolink">full_model.jl</code></a> makes such runs.</p>
+<pre class="code julia">seconds = @elapsed y = integrate_product(pc, h, X).obs
+println("words: ", round(seconds; digits = 2), " s, with compilation")
+yp = integrate_product(projected, h, X).obs
+head, F = table(joinpath(quake, "fom", "s1_HV_npt400", "obs.csv"))
+full = Dict(1 =&gt; F[findfirst(==("tip_drift_mm"), head), :],
+    3 =&gt; F[findfirst(==("base_shear_N"), head), :])
+for (i, name) in ((1, "tip drift"), (3, "base shear"))
+    println(name, ", relative error with the load projected: ",
+        round(relative_l2(yp[i, :], full[i]); sigdigits = 3))
+end</pre>
+    <p class="prints">It prints, after the time of the run, which changes from computer to computer</p>
+<pre class="code output">tip drift, relative error with the load projected: 0.00922
+base shear, relative error with the load projected: 0.208</pre>
+    <p>For the reduced model with its kept slaves, called <code class="nolink">words</code> in the code, the script computes the same
+    errors with <code class="nolink">relative_l2(y[1, :], full[1])</code> and
+    <code class="nolink">relative_l2(y[3, :], full[3])</code>. They are 0.0013371 and 0.04847.</p>
+    <div class="table-wrap"><table class="mi">
+      <thead><tr><th>relative error</th><th>load projected</th><th>with the kept slaves</th></tr></thead>
+      <tbody>
+        <tr><td>tip drift</td><td>0.9 %</td><td>0.13 %</td></tr>
+        <tr><td>base shear</td><td>21 %</td><td>4.8 %</td></tr>
+      </tbody>
+    </table></div>
+    <p>The full model has a step error of its own at this step: $7.3\times10^{-4}$ in the tip drift and 0.013 in the base shear.</p>
+    <p>The script also writes these histories to a CSV file and, if Python with numpy and matplotlib is there, draws static plots of
+    them; the second figure shows the same run.</p>
+
+    <p>The same run on the mesh, computed by the reduced model:</p>
+    <div class="fig">
+      <iframe class="live" src="assets/tower/playback.html" title="The motion of the tower under the earthquake, played on its mesh" loading="lazy"></iframe>
+      <div class="fig-cap"><span class="lab">FIG · 04</span>
+        The tower during the earthquake of this page, as the reduced model computes it. Press play, or drag over the curves to
+        move in time; drag the tower to rotate it. The mesh follows the motion of its axis, magnified by the factor given
+        below the figure.</div>
+    </div>
+
+    <h2 id="vertical">What the vertical motion adds</h2>
+    <p>Alone, the vertical motion leaves the tip at rest, up to round-off. Together with the horizontal one it changes the tip drift by about one hundredth of its value. This increment is the interaction of the two motions, so it is zero in every model that is linear in the load.
+    In the load projected it is zero. The reduced model reproduces it through the three slaves that the vertical load drives.</p>
+
+    <div class="fig">
+      <iframe class="tall" src="assets/tower/tower_vertical_increment.html" title="The two ground motions, the increment of the tip drift due to the vertical one, and its running relative error, for the full model and three reduced models" loading="lazy"></iframe>
+      <div class="fig-cap"><span class="lab">FIG · 05</span>
+        Top: the two ground accelerations. Middle: the increment of the tip drift caused by the vertical motion, at full size.
+        Bottom: each model's relative error in this increment. The reduced model of this page, with at most two loads per
+        term, coincides with the full model; the load projected gives no increment. Static condensation is another type of
+        reduced model, here on four mode pairs. “Zoom” enlarges the last master period, which contains the largest increment.
+        Hover to read values; click a legend entry to hide its curve.</div>
+    </div>
+
+    <p>The seven slaves of the horizontal load matter for the other sensor. Without them the base-shear error rises fourfold, while the
+    tip-drift error stays below 0.002.</p>
+
+    <h2 id="orders" data-toc="Joint order and size">Joint order and the size of the motion</h2>
+    <p>At the size used here, the tip-drift error falls with each joint order: $9.2\times10^{-3}$, $2.7\times10^{-3}$ and
+    $1.3\times10^{-3}$ at joint orders one to three. At joint order one the error is about that of the load projected. The base-shear error does
+    not follow the joint order.</p>
+
+    <div class="fig">
+      <iframe class="tall" src="assets/tower/tower_error_by_joint_order.html" title="Relative error of the tip drift and of the base shear against the size of the motion, for joint orders one to three, the load projected and static condensation" loading="lazy"></iframe>
+      <div class="fig-cap"><span class="lab">FIG · 06</span>
+        Relative error against a factor $s$ applied to both ground motions; $s = 1$ is the run of this page. In the tip drift,
+        each joint order lowers the error from $s = 1$ on. Open markers: error against the full model at the time step of this
+        page. Filled markers: error against a reference extrapolated from finer steps. Static condensation uses eight mode
+        pairs. Hover to read values; click a legend entry to hide its curve.</div>
+    </div>
+
+    <p>Without a full model, the difference between two successive joint orders estimates the error of the tip drift within a factor of
+    two.</p>
+
+    <h2 id="many">One build, many earthquakes</h2>
+    <p>The build does not depend on the record. The same one was run on 1 000 pairs of ground motions: 100 horizontal motions, each
+    with ten others acting vertically. On twenty pairs with a full-model run, the error of the tip drift is as small as the time-step error of the full model, nearly two orders of magnitude below that of the load projected. The median base-shear error is a sixth of the load projected's.</p>
+
+    <p>The next figure applies the same build to seven ground motions at several scale factors. The full model was run on some of them; there its curves and the errors are shown.</p>
+    <div class="fig">
+      <iframe class="live" src="assets/tower/explore.html" title="The tower under seven ground motions and several scale factors: ground acceleration, tip drift, base shear and relative error" loading="lazy"></iframe>
+      <div class="fig-cap"><span class="lab">FIG · 07</span>
+        The tower under other ground motions, all computed with the one build of this page. The controls select a stored run;
+        the error over the whole record is shown above the curves. Without a stored run of the full model only the reduced
+        models are drawn. Values are at full size.</div>
+    </div>
+
+    <h2 id="cost">The cost</h2>
+    <p>Online, for each master period:</p>
+    <div class="table-wrap"><table class="mi">
+      <thead><tr><th>model</th><th>time per master period</th></tr></thead>
+      <tbody>
+        <tr><td>reduced model with its kept slaves</td><td>0.40 s</td></tr>
+        <tr><td>static condensation, four pairs</td><td>$5.5\times10^{-4}$ s</td></tr>
+        <tr><td>full model (timed on another ground motion)</td><td>203 s</td></tr>
+      </tbody>
+    </table></div>
+    <p>The reduced model takes several hundred times the computing time of static condensation, with a far smaller error, and two to three orders of magnitude less than the full model.</p>
+
+    <h2 id="change">To change</h2>
+    <ul>
+      <li><strong>Another earthquake.</strong> Put two accelerations, at the ends and the middle of every step, in the two columns of
+      <code class="nolink">X</code>, and call <a class="doc-link" href="../documentation.html#OnlineIntegration-integrate_product"><code>integrate_product</code></a> again. The build holds for every pair of base motions.</li>
+      <li><strong>The vertical motion alone.</strong> Set the first column of <code class="nolink">X</code> to zero: the tip does not
+      move.</li>
+      <li><strong>Other orders or kept slaves.</strong> They need a new build from the mesh, as in the section on the build.</li>
+    </ul>
+
+    <h2 id="recap">Recap</h2>
+    <ul>
+      <li>A base excitation enters as forces of inertia, one load per ground motion.</li>
+      <li>The vertical motion excites no master. Its effect enters through three kept slaves, and the load projected does not contain it.</li>
+      <li>A stored build with 4 master coordinates and 400 convolutions replaces the 8 232 unknowns of the full model, for any pair of base motions.</li>
+      <li>The kept slaves reduce the error from 0.9 % to 0.13 % in the tip drift, and from 21 % to 4.8 % in the base shear.</li>
+    </ul>
+
+    <h2 id="next">Next</h2>
+    <ul>
+      <li><a class="inline" href="hammer_beam.html">Hammer beam</a>: a reduced model identified from records instead of built.</li>
+      <li><a class="inline" href="tower_identification.html">Tower identified</a>: a tower model identified from its records.</li>
+      <li><a class="inline" href="arch.html">Shallow arch</a>: a mesh model whose reduced model is built inside the script.</li>
+    </ul>
+
+    <p class="reference">Further reading: the master's thesis this package was written for treats this tower in more detail. See <a class="inline" href="../publications.html">Publications</a>.</p>
+
+    <!-- previous and next: filled from the list in tutorial-nav.js -->
+    <div id="page-nav" class="page-nav"></div>
+
+  </main>
+
+  <aside class="docs-toc">
+    <h5>On this page</h5>
+    <ul id="toc-list"></ul>
+    <h5 style="margin-top:32px;">Links</h5>
+    <ul>
+      <li><a href="https://github.com/Paulomen2712/MORFETransients.jl/tree/main/examples/tower" target="_blank" rel="noopener">Example folder ↗</a></li>
+      <li><a href="../documentation.html">Documentation</a></li>
+    </ul>
+  </aside>
+
+</div>
+<footer id="site-footer" class="foot" data-base="../"></footer>
+<script src="../assets/footer.js"></script>
+</div>
+
+<script src="../assets/highlight.js"></script>
+<script src="assets/tutorial.js"></script>
+</body>
+</html>
