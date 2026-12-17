@@ -1,0 +1,20 @@
+{
+ "csv": "two_masses.csv",
+ "title": "Two masses under two smooth pulses",
+ "meta": "two smooth pulses · dimensionless",
+ "xlabel": "time",
+ "load_labels": {
+  "force on mass 1": "loads",
+  "change of the ground spring": "loads"
+ },
+ "output_labels": {
+  "mass 1": "mass 1, displacement",
+  "mass 2": "mass 2, displacement"
+ },
+ "period_name": "one master period",
+ "zoom": [
+  2.557,
+  15.123
+ ],
+ "note": "Both masses together: reduced model 0.21 %, load projected 36 %."
+}

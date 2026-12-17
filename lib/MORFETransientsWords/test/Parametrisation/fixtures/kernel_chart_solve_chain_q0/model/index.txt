@@ -1,0 +1,13 @@
+omega f8 1 4
+damping f8 1 4
+quad f8 3 4 4 4
+cubic f8 4 4 4 4 4
+forces f8 2 4 1
+obs f8 1 4
+masters i8 1 1
+slaves i8 1 3
+p i8 1 1
+q i8 1 1
+one_letter i8 1 1
+offline_python_s f8 1 1
+offline_python_parts f8 1 3

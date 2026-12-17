@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>MORFETransients.jl: reduced models under loads that change in time</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@300;400;500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" />
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]})"></script>
+<link rel="stylesheet" href="assets/site.css" />
+<script src="assets/feat-grid.js"></script>
+<script defer src="assets/highlight.js"></script>
+<style>
+/* Landing-specific */
+.hero {
+  position: relative;
+  padding: 64px 0 120px;
+}
+.hero h1 {
+  font-size: clamp(40px, 5vw, 64px);
+  max-width: 24ch;
+  margin: 18px 0 22px;
+}
+.hero h1 .accent { color: var(--jl-purple); }
+.hero h1 .accent-2 { color: var(--jl-red); }
+.hero .lede {
+  max-width: 56ch;
+  font-size: 19px;
+  color: var(--ink-2);
+  margin-bottom: 28px;
+}
+.hero-cta { display: flex; gap: 14px; flex-wrap: wrap; }
+
+.hero-meta {
+  margin-top: 24px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0;
+  border-top: 1px solid var(--hair);
+  border-bottom: 1px solid var(--hair);
+}
+.hero-meta > div {
+  padding: 22px 26px;
+  border-right: 1px solid var(--hair);
+}
+.hero-meta > div:last-child { border-right: 0; }
+.hero-meta .k { font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 8px; }
+
+.eq-note { margin: 10px 0 0; font-size: 15px; color: var(--ink-2); }
+.hero-example { margin-top: 48px; font-size: 15px; color: var(--ink-2); }
+.hero-example a { color: var(--jl-purple); }
+.hero-meta .v { font-size: 16px; letter-spacing: 0; font-family: var(--mono); }
+
+.hero-live { margin-top: 44px; }
+.hero-live iframe { width: 100%; height: 760px; border: 1px solid var(--hair); border-radius: 6px; display: block; }
+.hero-live p { margin: 14px 0 0; font-size: 15px; color: var(--ink-2); max-width: 78ch; }
+.hero-live a { color: var(--jl-purple); }
+@media (max-width: 600px) { .hero-live iframe { height: 660px; } }
+
+/* equation strip */
+.eqstrip {
+  margin-top: 32px;
+  padding: 22px 28px;
+  border: 1px solid var(--hair);
+  border-radius: 6px;
+  background: rgba(7,7,11,0.6);
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 24px;
+  align-items: center;
+}
+.eqstrip .label {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.eqstrip .label .katex { text-transform: none; }
+.eqstrip .arrow-line {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--ink-3);
+  font-family: var(--mono);
+  font-size: 12px;
+}
+
+section { padding: 110px 0; position: relative; }
+body.home-page .foot { margin-top: 0; }
+
+.section-head { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; margin-bottom: 56px; align-items: end; }
+.section-head h2 { max-width: 28ch; }
+.section-head .desc { color: var(--ink-2); max-width: 52ch; }
+
+/* Features */
+.feat-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0;
+  border-top: 1px solid var(--hair);
+  border-left: 1px solid var(--hair);
+}
+.feat {
+  padding: 36px 32px 40px;
+  border-right: 1px solid var(--hair);
+  border-bottom: 1px solid var(--hair);
+  background: rgba(10,10,15,0.55);
+  position: relative;
+  transition: background .25s;
+}
+.feat:hover { background: rgba(20,20,29,0.7); }
+.feat .num { font-family: var(--mono); font-size: 11px; letter-spacing: 0.18em; color: var(--ink-3); margin-bottom: 18px; }
+.feat h3 { margin-bottom: 12px; letter-spacing: -0.01em; }
+.feat p { color: var(--ink-2); font-size: 15px; margin: 0; }
+.feat .accent-bar {
+  position: absolute;
+  top: 0; left: 0;
+  width: 36px; height: 1px;
+  background: var(--jl-purple);
+}
+.feat:nth-child(2) .accent-bar { background: var(--jl-red); }
+.feat:nth-child(3) .accent-bar { background: var(--jl-green); }
+.feat:nth-child(4) .accent-bar { background: var(--jl-blue); }
+.feat:nth-child(5) .accent-bar { background: var(--jl-purple); }
+.feat:nth-child(6) .accent-bar { background: var(--jl-red); }
+
+/* code teaser */
+.code-teaser {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 24px;
+  align-items: stretch;
+}
+.code-teaser .copy { grid-column: 1 / -1; padding-bottom: 24px; }
+.code-teaser .copy h2 { margin-bottom: 0; }
+.code-teaser .copy p { font-size: 16px; max-width: 60ch; }
+.teaser-actions { display: flex; gap: 14px; margin-top: 48px; flex-wrap: wrap; }
+.teaser-actions button { cursor: pointer; }
+.teaser-actions .install-command { border-style: dashed; }
+.teaser-actions .install-command.copied { color: var(--jl-green); border-color: rgba(56,152,38,0.5); background: rgba(56,152,38,0.08); }
+.code-teaser .code-wrap {
+  border: 1px solid var(--hair);
+  border-radius: 6px;
+  overflow: hidden;
+  background: #07070b;
+}
+.code-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--hair);
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--ink-3);
+  letter-spacing: 0.06em;
+}
+.code-head .dots { display: flex; gap: 6px; margin-right: 8px; }
+.code-head .dots span { width: 9px; height: 9px; border-radius: 50%; background: #25253a; }
+.code-head .dots span:nth-child(1) { background: #ff5f56; }
+.code-head .dots span:nth-child(2) { background: #ffbd2e; }
+.code-head .dots span:nth-child(3) { background: #27c93f; }
+.code-head .file { color: var(--ink-2); border-bottom: 1px solid transparent; transition: color .15s, border-color .15s; }
+.code-head a.file:hover { color: #fff; border-bottom-color: var(--jl-purple); }
+.code-wrap .code { border: none; border-radius: 0; margin: 0; }
+.tutorial-link { grid-column: 1 / -1; display: flex; justify-content: center; margin-top: 4px; }
+
+/* CTA band */
+.cta-band {
+  text-align: center;
+  padding: 90px 0;
+  border-top: 1px solid var(--hair);
+  border-bottom: 1px solid var(--hair);
+}
+.cta-band h2 { max-width: 22ch; margin: 0 auto 22px; }
+.cta-band .lede { max-width: 50ch; margin: 0 auto 32px; color: var(--ink-2); }
+.cta-band .actions { display: flex; gap: 14px; justify-content: center; }
+
+/* Picture under the code, and "Built on MORFE.jl" */
+.picture { border: 1px solid var(--hair); border-radius: 6px; overflow: hidden; background: #07070b; margin: 0; }
+.picture.wide { width: 100%; max-width: 900px; justify-self: center; }
+.picture figcaption { padding: 10px 16px; border-top: 1px solid var(--hair); font-family: var(--mono); font-size: 11px; color: var(--ink-3); line-height: 1.6; }
+.code-teaser .wide { grid-column: 1 / -1; min-width: 0; }
+.picture img { display: block; width: 100%; height: auto; }
+.picture figcaption { font-size: 13px; color: var(--ink-2); }
+.picture figcaption a { color: var(--jl-purple); }
+.code-intro { font-size: 16px; margin: 0; max-width: 76ch; }
+.built-on { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: start; }
+.built-on p { font-size: 16px; max-width: 56ch; }
+
+@media (max-width: 960px) {
+  .section-head { grid-template-columns: 1fr; gap: 24px; }
+  .feat-grid { grid-template-columns: 1fr; }
+  .code-teaser { grid-template-columns: 1fr; }
+  .code-teaser .copy { grid-column: auto; }
+  .tutorial-link { grid-column: auto; }
+  .hero-meta { grid-template-columns: repeat(2, 1fr); }
+  .hero-meta > div:nth-child(2) { border-right: 0; }
+  .foot-grid { grid-template-columns: 1fr 1fr; }
+  .built-on { grid-template-columns: 1fr; gap: 24px; }
+  .code-teaser .wide { grid-column: auto; }
+}
+@media (max-width: 600px) {
+  .hero { padding: 64px 0 80px; }
+  .hero h1 { font-size: 40px; }
+  .eqstrip { display: block; padding: 18px 16px; overflow-x: auto; }
+  .eqstrip .katex-display { font-size: 0.74em; }
+  .hero-meta { grid-template-columns: 1fr; }
+  .hero-meta > div { border-right: 0; }
+}
+</style>
+</head>
+<body class="home-page">
+
+<div class="backdrop" aria-hidden="true">
+  <canvas id="manifold-bg"></canvas>
+</div>
+
+<div class="site">
+
+<!-- NAV -->
+<nav id="site-nav" class="nav"></nav>
+<script src="assets/nav.js"></script>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="wrap">
+    <span class="kicker">Companion of MORFE.jl · Julia 1.11+ · MIT licensed</span>
+    <h1>Model order reduction under <span class="accent-2">transient</span> and <span class="accent-2">random</span> loads</h1>
+    <p class="lede">
+      Reduced models of nonlinear structures under loads that change in time: impacts, recorded ground motions and
+      random loads.
+    </p>
+    <div class="hero-cta">
+      <a class="btn btn-primary" href="tutorials/installation.html">
+        Get started
+        <span class="arrow">→</span>
+      </a>
+    </div>
+
+    <!-- the live two masses: tools/make_live.py -->
+    <div class="hero-live">
+      <iframe src="tutorials/assets/two_masses/live.html" title="Two masses, computed as you change the load: sliders for the pulse, the ground spring and an impact; below, the full model, the reduced model and the load projected with their errors"></iframe>
+      <p>Two masses on springs, computed in your browser. Change the load: the reduced model was built once and reproduces the
+      full model; the same model with the load projected on its master does not. <a href="tutorials/two_masses.html">How it is built →</a></p>
+    </div>
+
+    <!-- equation strip -->
+    <div class="eqstrip">
+      <div>
+        <div class="label">From a finite element model with $N$ degrees of freedom and loads $u_l(t)$</div>
+        <div style="margin-top:8px; font-size:18px;">
+          $$ \mathbf{M}\,\ddot{\mathbf{x}} + \mathbf{C}\,\dot{\mathbf{x}} + \mathbf{K}\,\mathbf{x} + \mathbf{F}(\mathbf{x}) = \sum_l \mathbf{G}_l(\mathbf{x},\,\dot{\mathbf{x}})\,u_l(t) $$
+        </div>
+      </div>
+      <div style="grid-column: 1 / -1; border-top:1px solid var(--hair); padding-top:18px;">
+        <div class="label">To a reduced model with $n$ master coordinates ($n \ll N$)</div>
+        <div style="margin-top:8px; font-size:18px;">
+          $$ \dot{\mathbf{z}} = \mathbf{R}(\mathbf{z}, t) \,, \qquad \qquad \mathbf{x} = \mathbf{W}(\mathbf{z}, t) $$
+        </div>
+        <p class="eq-note">Time enters $\mathbf{W}$ and $\mathbf{R}$ through the loads and their convolutions, so the coefficients are computed once and serve every load history.</p>
+      </div>
+    </div>
+
+    <!-- one example in four numbers: tutorials/tower.html -->
+    <p class="hero-example">For example, a <a href="tutorials/tower.html">television tower under a recorded earthquake</a>:</p>
+    <div class="hero-meta">
+      <div><div class="k">Full model</div><div class="v">8 232 unknowns</div></div>
+      <div><div class="k">Reduced model</div><div class="v">4 master coordinates,<br/>400 convolutions</div></div>
+      <div><div class="k">Relative error, tip drift</div><div class="v">0.13 %</div></div>
+      <div><div class="k">Relative error, base shear</div><div class="v">4.8 %</div></div>
+    </div>
+
+    <div class="tutorial-link" style="margin-top:65px;">
+      <a href="features.html" style="font-family:var(--mono); font-size:11px; letter-spacing:0.14em; text-transform:uppercase; color:var(--jl-purple)">How the method works →</a>
+    </div>
+  </div>
+</section>
+
+<!-- CAPABILITIES: the six cards are in assets/feat-grid.js -->
+<section id="features">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <span class="kicker">01 · Capabilities</span>
+        <h2 style="margin-top:18px;">What MORFETransients.jl does.</h2>
+      </div>
+    </div>
+    <div id="feat-grid-mount"></div>
+  </div>
+</section>
+
+<!-- IN CODE -->
+<section id="install">
+  <div class="wrap">
+    <div class="code-teaser">
+      <div class="copy">
+        <span class="kicker">02 · In code</span>
+        <h2 style="margin-top:18px;">Get started.</h2>
+        <div class="teaser-actions">
+          <a class="btn btn-primary" href="tutorials/installation.html">Installation <span class="arrow">→</span></a>
+        </div>
+      </div>
+
+      <div class="code-wrap wide">
+        <div class="code-head">
+          <div class="dots"><span></span><span></span><span></span></div>
+          <span class="file">julia&gt;</span>
+          <span style="margin-left:auto; font-size:10px; letter-spacing:0.12em; text-transform:uppercase;">install</span>
+        </div>
+<pre class="code julia">using Pkg
+Pkg.add(name = "MORFE", version = "0.2.1")
+Pkg.add(url = "https://github.com/Paulomen2712/MORFETransients.jl", rev = "main")</pre>
+      </div>
+
+      <p class="wide code-intro">The smallest example: two unit masses between springs and dampers, a cubic spring and a pulse on the first. The in-phase mode is the master, the out-of-phase mode the slave. The first three calls are MORFE.jl's; the loads come after.</p>
+
+      <div class="code-wrap wide">
+        <div class="code-head">
+          <div class="dots"><span></span><span></span><span></span></div>
+          <span class="file">smallest_example.jl</span>
+        </div>
+<pre class="code julia">using MORFE, MORFETransients, LinearAlgebra
+K = [2.0 -1.0; -1.0 2.0]; C = [0.06 -0.04; -0.04 0.06]; M = Matrix(1.0I, 2, 2)
+cubic = MultilinearMap((r, u, v, w) -&gt; (r[1] -= u[1] * v[1] * w[1]; r), (3, 0); fully_asymmetric = false)     # the cubic spring on mass 1
+model = NthOrderModel((K, C, M), (cubic,))
+spectral = SpectralData(model, spectrum(model); master = master_by_sorting(2))       # the first pair of modes is the master
+
+force = Load([1.0, 0.0])                                                             # the load acts on mass 1
+reduced = parametrise(model, spectral, 5, [force]; joint_order = 3)                  # MORFE.jl's call, and the loads
+pulse(t) = t &lt; 2 ? 0.2 * sin(π * t / 2)^2 : 0.0
+run = integrate_product(reduced, pulse, (0.0, 20.0); dt = 0.01)                      # run.obs: the displacements, run.t: the times
+println("largest displacements: ", round.(maximum(abs, run.obs; dims = 2)[:]; digits = 4))</pre>
+      </div>
+      <div class="wide">
+        <p class="code-intro" style="margin-bottom:8px;">It prints</p>
+<pre class="code output">largest displacements: [0.1251, 0.1261]</pre>
+        <p class="code-intro" style="margin-top:14px;">The equations themselves, integrated with a fine step, give 0.1252 and 0.1261; over the whole record the relative error is 9.0e-4.</p>
+      </div>
+
+      <!-- one picture, the full model against the reduced model: from the two masses' walkthrough -->
+      <figure class="picture wide">
+        <picture>
+          <source media="(max-width: 600px)" srcset="assets/landing_two_masses_narrow.svg" />
+          <img src="assets/landing_two_masses.svg" alt="Above, the two loads against time: a force pulse on mass 1 and a change of its ground spring. Below, the displacement of mass 2: the reduced model lies on the full model, and the model with the load on the master only departs from both." />
+        </picture>
+        <figcaption>The <a class="inline" href="tutorials/two_masses.html">two masses</a> under two loads, a force and a spring that changes in time. Relative error over the record, both displacements: 0.0021 for the reduced model, 0.36 when the load acts on the master only.</figcaption>
+      </figure>
+
+      <div class="tutorial-link" style="margin-top:41px;">
+        <a href="tutorials/index.html" style="font-family:var(--mono); font-size:11px; letter-spacing:0.14em; text-transform:uppercase; color:var(--jl-purple)">See the tutorials →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- BUILT ON MORFE.JL -->
+<section id="morfe" style="border-top: 1px solid var(--hair);">
+  <div class="wrap built-on">
+    <div>
+      <span class="kicker">03 · Foundation</span>
+      <h2 style="margin-top:18px;">Built on MORFE.jl.</h2>
+    </div>
+    <div>
+      <p>MORFE.jl is the parametrisation of a structure without loads, or with loads periodic in time; this package takes from it the sets of monomials, the quadratic and cubic forces, the model of any order in time and the external variables. The loads given as histories, their convolutions, the build, the integration in time and the identification from records are new here.</p>
+      <a class="btn" href="https://morfeproject.github.io/MORFE.jl/" target="_blank" rel="noopener">MORFE.jl ↗</a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer id="site-footer" class="foot"></footer>
+<script src="assets/footer.js"></script>
+
+</div>
+
+<script src="assets/manifold-bg.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,54 @@
+dims i8 1 12
+targets i8 1 10
+level_offsets i8 1 7
+rates c16 2 6 10
+coupling_row i8 1 456
+coupling_col i8 1 456
+coupling_val c16 1 456
+coupling_letter i8 1 456
+constant c16 2 60 2
+VqTs c16 2 6 4
+PT c16 2 4 8
+slave_cols i8 1 6
+master_cols i8 1 2
+quad i8 2 4 4
+quad_offsets i8 1 7
+pair_j i8 1 10
+pair_k i8 1 10
+pair_same f8 1 10
+pair_mix f8 1 10
+Q2 c16 2 10 4
+cubic_const i8 2 6 5
+cubic_const_offsets i8 1 7
+Cphi c16 3 3 10 4
+cubic_dyn i8 2 1 5
+cubic_dyn_offsets i8 1 7
+triple_j i8 1 20
+triple_k i8 1 20
+triple_l i8 1 20
+C3 c16 2 20 4
+Cs c16 4 4 4 4 4
+drz_dyn i8 2 14 4
+drz_dyn_w f8 1 14
+drz_dyn_offsets i8 1 7
+drz_const i8 2 22 4
+drz_const_offsets i8 1 7
+dWc c16 3 2 20 6
+rlin_pos i8 1 132
+rlin_v i8 1 132
+rlin_col i8 1 132
+rlin_val c16 1 132
+rmas_e i8 1 132
+rmas_v i8 1 132
+rmas_col i8 1 132
+rmas_val c16 1 132
+R0c c16 2 20 2
+Rcl c16 3 1 20 2
+exponents i8 2 20 2
+dyn i8 1 10
+wobs_c c16 1 20
+wobs_d c16 1 6
+h f8 1 1
+X f8 2 1601 1
+obs f8 1 801
+z c16 2 801 2

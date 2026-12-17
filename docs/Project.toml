@@ -1,0 +1,14 @@
+[deps]
+Documenter = "e30172f5-a6a5-5a46-863b-614d45cd2de4"
+MORFE = "5d3630f1-b769-440d-b6a6-faf39c53b66e"
+MORFETransients = "76ac966e-12f2-408a-9d5b-e6588ae9fdf0"
+MORFETransientsWords = "87e0c3e0-ed89-4af9-beb9-ef42267d23a9"
+
+[sources]
+MORFETransients = {path = ".."}
+MORFETransientsWords = {path = "../lib/MORFETransientsWords"}
+
+[compat]
+Documenter = "1"
+# the version the package was tested with
+MORFE = "=0.2.1"

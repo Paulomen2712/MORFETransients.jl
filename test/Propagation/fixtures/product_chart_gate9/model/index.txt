@@ -1,0 +1,11 @@
+omega f8 1 9
+damping f8 1 9
+quad f8 3 9 9 9
+cubic f8 4 9 9 9 9
+forces f8 2 9 1
+obs f8 1 9
+master i8 1 1
+kernel i8 1 4
+T1 f8 1 1
+Tend f8 1 1
+peak f8 1 1

@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Tutorials · MORFETransients.jl</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@300;400;500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" />
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]})"></script>
+<link rel="stylesheet" href="../assets/site.css" />
+<link rel="stylesheet" href="../assets/docs.css" />
+</head>
+<body class="docs-page">
+
+<div class="site">
+
+<nav id="site-nav" class="nav" data-base="../" data-active="tutorials/index.html"></nav>
+<script src="../assets/nav.js"></script>
+
+<div class="docs-shell">
+
+  <aside id="tutorial-nav" class="docs-side tutorial-side" data-active="index.html"></aside>
+  <script src="assets/tutorial-nav.js"></script>
+
+  <main class="docs-main">
+
+    <div class="crumbs">
+      <a href="../index.html">MORFETransients.jl</a>
+      <span class="sep">/</span>
+      <span>Tutorials</span>
+    </div>
+
+    <h1 id="overview">Tutorials</h1>
+    <p class="lede">
+      Each page follows one script of the examples folder, from the structure and its loads to the error against the full model
+      or against test records. New here? Install, then take the two masses.
+    </p>
+
+    <!-- One card per tutorial. Level: class "intro" first steps (green), "mid" mesh example (amber), "ident" identification (blue).
+         .corner: the structure; .flag: "no data" or "needs the data"; .meta: the run time and key facts. -->
+    <div class="tut-grid">
+      <a class="tut-card" href="installation.html">
+        <div class="thumb">
+          <span class="corner">Setup</span>
+          <span class="flag">no data</span>
+          <img src="assets/installation/thumb.svg" loading="lazy" alt="A curved surface, the reduced model over its masters, with a decaying trajectory on it" />
+        </div>
+        <div class="card-body">
+          <div class="row"><span class="lvl intro">First steps</span></div>
+          <h3>Installation</h3>
+          <p>The package, and the examples with one setup script. The stored data comes by itself when an example needs it.</p>
+          <div class="meta"><span>two lines</span><span>Julia 1.11+</span></div>
+        </div>
+      </a>
+      <a class="tut-card" href="two_masses.html">
+        <div class="thumb">
+          <span class="corner">Two masses</span>
+          <span class="flag">no data</span>
+          <img src="assets/two_masses/thumb.svg" loading="lazy" alt="Displacement of the second mass: the reduced model lies on the full model, the load projected does not" />
+        </div>
+        <div class="card-body">
+          <div class="row"><span class="lvl intro">First steps</span></div>
+          <h3>Two masses</h3>
+          <p>The whole method on two degrees of freedom: a force, a spring that changes in time, one master pair and one kept slave.</p>
+          <div class="meta"><span>about 20 s</span><span>2 unknowns</span><span>built in the script</span></div>
+        </div>
+      </a>
+      <a class="tut-card" href="car.html">
+        <div class="thumb">
+          <span class="corner">Quarter car</span>
+          <span class="flag">no data</span>
+          <img src="assets/car/thumb.svg" loading="lazy" alt="The road under the wheel, and above it the displacement of the wheel: full and reduced model" />
+        </div>
+        <div class="card-body">
+          <div class="row"><span class="lvl intro">First steps</span></div>
+          <h3>Car on a rough road</h3>
+          <p>One road acts through a nonlinear tyre as four loads. One build serves 50 random roads.</p>
+          <div class="meta"><span>about 2.5 min</span><span>2 unknowns</span><span>50 roads</span></div>
+        </div>
+      </a>
+      <a class="tut-card" href="tower.html">
+        <div class="thumb">
+          <span class="corner">Tower</span>
+          <span class="flag">needs the data</span>
+          <img src="assets/tower/thumb.svg" loading="lazy" alt="The mesh of the tower at rest and bent, the ground motion, and the tip drift: full and reduced model" />
+        </div>
+        <div class="card-body">
+          <div class="row"><span class="lvl mid">Mesh example</span></div>
+          <h3>Television tower</h3>
+          <p>A recorded earthquake shakes the base in two directions. The vertical motion excites the slaves only.</p>
+          <div class="meta"><span>about 70 s</span><span>8&nbsp;232 unknowns</span><span>stored build</span></div>
+        </div>
+      </a>
+      <a class="tut-card" href="hammer_beam.html">
+        <div class="thumb">
+          <span class="corner">Clamped beam</span>
+          <span class="flag">needs the data</span>
+          <img src="assets/hammer_beam/thumb.svg" loading="lazy" alt="The hammer's force, and the velocity at two sensors of the beam on a test record: measured and identified model" />
+        </div>
+        <div class="card-body">
+          <div class="row"><span class="lvl ident">Identification</span></div>
+          <h3>Hammer beam</h3>
+          <p>A reduced model from records alone: hammer forces and three velocity sensors, then a prediction of records not used in the identification.</p>
+          <div class="meta"><span>about 2 min</span><span>4 master pairs</span><span>3 sensors</span></div>
+        </div>
+      </a>
+      <a class="tut-card" href="arch.html">
+        <div class="thumb">
+          <span class="corner">Arch</span>
+          <span class="flag">needs the data</span>
+          <img src="assets/arch/thumb.svg" loading="lazy" alt="The mesh of the arch at rest, and pressed down by the load at its crown" />
+        </div>
+        <div class="card-body">
+          <div class="row"><span class="lvl mid">Mesh example</span></div>
+          <h3>Shallow arch</h3>
+          <p>A mesh model assembled with MORFEFerrite.jl, reduced inside the script and loaded by a pulse at its crown.</p>
+          <div class="meta"><span>about 2.5 min</span><span>4&nbsp;977 unknowns</span><span>built in the script</span></div>
+        </div>
+      </a>
+      <a class="tut-card" href="blade.html">
+        <div class="thumb">
+          <span class="corner">Blade</span>
+          <span class="flag">needs the data</span>
+          <img src="assets/blade/thumb.svg" loading="lazy" alt="The mesh of the twisted blade, clamped at its root, with arrows for the pressure" />
+        </div>
+        <div class="card-body">
+          <div class="row"><span class="lvl mid">Mesh example</span></div>
+          <h3>Turbine blade</h3>
+          <p>A twisted solid blade under a pressure pulse, with three master pairs and six kept slaves.</p>
+          <div class="meta"><span>about 70 s</span><span>8&nbsp;910 unknowns</span><span>stored build</span></div>
+        </div>
+      </a>
+      <a class="tut-card" href="swimmer.html">
+        <div class="thumb">
+          <span class="corner">Swimmer</span>
+          <span class="flag">needs the data</span>
+          <img src="assets/swimmer/thumb.svg" loading="lazy" alt="Three links with a torque at each joint, and below the net displacement: measured and identified model" />
+        </div>
+        <div class="card-body">
+          <div class="row"><span class="lvl ident">Identification</span></div>
+          <h3>Swimmer</h3>
+          <p>Two torques bend three links in a fluid. The model is identified from two sensors, and distinguishes which torque acts first.</p>
+          <div class="meta"><span>about 50 s</span><span>no master</span><span>63 terms</span></div>
+        </div>
+      </a>
+      <a class="tut-card" href="tower_identification.html">
+        <div class="thumb">
+          <span class="corner">Tower</span>
+          <span class="flag">needs the data</span>
+          <img src="assets/tower_identification/thumb.svg" loading="lazy" alt="A ground motion, and the tip drift of the tower: measured and identified model" />
+        </div>
+        <div class="card-body">
+          <div class="row"><span class="lvl ident">Identification</span></div>
+          <h3>Tower identified</h3>
+          <p>One master from the ground acceleration and the tip drift, then fifteen test records.</p>
+          <div class="meta"><span>about 1.5 min</span><span>1 master pair</span><span>1 sensor</span></div>
+        </div>
+      </a>
+      <a class="tut-card" href="chain_moments.html">
+        <div class="thumb">
+          <span class="corner">Random load</span>
+          <span class="flag">no data</span>
+          <img src="assets/chain_moments/thumb.svg" loading="lazy" alt="Six masses between springs, and the shift of the mean of the last mass inside the band of sampled paths" />
+        </div>
+        <div class="card-body">
+          <div class="row"><span class="lvl intro">First steps</span></div>
+          <h3>Mean and variance of a chain</h3>
+          <p>White noise changes a spring of a chain of six masses. The mean and the variance of its response are computed without sampled paths.</p>
+          <div class="meta"><span>about a minute</span><span>6 unknowns</span><span>white noise</span></div>
+        </div>
+      </a>
+    </div>
+
+    <div class="adm note" style="margin-top:36px;">
+      <div class="adm-head">Time and data</div>
+      <div class="adm-body">
+        <p>The times include Julia's compilation, but not the setup. They change from computer to computer.</p>
+        <p>“Needs the data” marks the examples that read stored meshes, records and full-model runs. Julia downloads the data of
+        all the examples once, at the first run that needs them. See
+        <a class="inline" href="installation.html">Installation</a>.</p>
+      </div>
+    </div>
+
+  </main>
+
+  <aside class="docs-toc">
+    <h5>Links</h5>
+    <ul>
+      <li><a href="https://github.com/Paulomen2712/MORFETransients.jl/tree/main/examples" target="_blank" rel="noopener">Examples folder ↗</a></li>
+      <li><a href="../documentation.html">Documentation</a></li>
+    </ul>
+  </aside>
+
+</div>
+<footer id="site-footer" class="foot" data-base="../"></footer>
+<script src="../assets/footer.js"></script>
+</div>
+
+<script src="../assets/highlight.js"></script>
+<script src="assets/tutorial.js"></script>
+</body>
+</html>

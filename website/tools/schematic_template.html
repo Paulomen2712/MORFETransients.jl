@@ -1,0 +1,145 @@
+<!doctype html>
+<!-- Viewer code adapted from MORFE.jl's website (MIT licence). Made by make_schematic.py: edit the template or the data, not this file. -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>@@TITLE@@</title>
+<style>
+:root{--bg:#0a0a0f;--stage:#07070b;--ink:#e8e8ee;--ink2:#a0a0b0;--ink3:#8a8a96;--hair:#26262f;--purple:#9558b2;--blue:#4063d8;--green:#389826;--red:#cb3c33;--mono:ui-monospace,SFMono-Regular,Menlo,monospace}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);overflow:hidden;font:13px/1.5 -apple-system,"Segoe UI",Roboto,sans-serif}
+#wrap{display:flex;flex-direction:column;height:100%;padding:10px 12px;gap:8px}
+#bar{display:flex;align-items:center;gap:6px 14px;min-height:28px;flex-wrap:wrap}
+.group{display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap}
+button{font:inherit;font-size:12px;padding:3px 9px;min-width:30px;border-radius:5px;cursor:pointer;background:transparent;color:var(--ink2);border:1px solid var(--hair)}
+button:hover{border-color:var(--purple);color:var(--ink)}button.on{border-color:var(--purple);color:var(--ink);background:#9558b233}
+button:focus-visible,canvas:focus-visible,input:focus-visible{outline:2px solid var(--purple);outline-offset:1px}
+i.key{display:inline-block;width:16px;height:3px;vertical-align:middle;margin-right:6px}.load{color:var(--ink2);font-size:12px}
+#stages{flex:1;min-height:0;display:flex;gap:8px}.stage{position:relative;flex:1;min-width:0;min-height:0;border:1px solid var(--hair);border-radius:6px;background:var(--stage);overflow:hidden}
+canvas{display:block;position:absolute;inset:0;width:100%;height:100%}#curves{cursor:ew-resize;touch-action:pan-y}
+#time{display:flex;align-items:center;gap:10px}#time input{flex:1;accent-color:var(--purple);min-width:60px}#time output{font:12px var(--mono);color:var(--ink2);min-width:9em;text-align:right}#play{min-width:54px}
+#note{color:var(--ink3);font-size:11.5px;min-height:1.3em}
+@media (max-width:560px){#wrap{padding:8px;gap:6px}#bar{gap:4px 10px}#stages{flex-direction:column}#note{line-height:1.35;font-size:11px}#plots{flex:1.1}}
+</style></head><body><div id="wrap">
+<div id="bar"></div>
+<div id="stages"><div class="stage"><canvas id="scene" role="img" aria-label="@@LABEL@@"></canvas></div>
+<div class="stage" id="plots"><canvas id="curves" tabindex="0" role="img" aria-label="The curves of the same run over time; drag, or use the arrow keys, to move the time"></canvas></div></div>
+<div id="time"><button id="play" title="play or stop">play</button><input type="range" id="scrub" min="0" max="2000" aria-label="time"><output id="now"></output></div>
+<div id="note"></div>
+</div><script>
+const D=@@DATA@@;
+const $=id=>document.getElementById(id),P=D.scene;
+// a series: 16-bit numbers, little-endian, in base64; its samples are evenly spaced from the first to the last time of the record
+const Y={};for(const[k,s]of Object.entries(D.series)){const v=new Int16Array(Uint8Array.from(atob(s.y),c=>c.charCodeAt(0)).buffer);Y[k]=Float64Array.from(v,z=>z*s.step)}
+// value at u, from 0 to 1, with a smooth curve through the four samples around it
+function at(name,u){const v=Y[name],n=v.length-1,x=Math.max(0,Math.min(1,u))*n,i=Math.min(n-1,Math.floor(x)),f=x-i,b=v[i],c=v[i+1],a=i?v[i-1]:2*b-c,d=i+2<=n?v[i+2]:2*c-b;
+  return b+f/2*(c-a+f*(2*a-5*b+4*c-d+f*(3*(b-c)+d-a)))}
+let u=D.start,on=false,last=0,first=true,show='both',pending=false;
+const INK='#e8e8ee',INK2='#a0a0b0',INK3='#8a8a96',GREEN='#52c13d',GREEN2='#a3dc98',STAGE='#07070b';
+// the look of a model: alone, or the full model as a light outline behind the other one
+const LOOK={full:{line:'#dcdce4',fill:'#2b2c36',w:1.7},behind:{line:'rgba(232,232,238,.62)',fill:null,w:5.5},other:{line:'#b98ad0',fill:'#3a2747',w:1.8}};
+const layers=()=>show==='full'?[['full',LOOK.full]]:show==='other'?[['other',LOOK.other]]:[['full',LOOK.behind],['other',LOOK.other]];
+const front=()=>show==='full'?'full':'other';
+
+// ---------------------------------------------------------------- pieces of a drawing
+let g;
+const line=(c,w,...p)=>{g.strokeStyle=c;g.lineWidth=w;g.beginPath();p.forEach((q,i)=>i?g.lineTo(...q):g.moveTo(...q));g.stroke()};
+function text(t,x,y,c=INK2,align='center',size=12,bold=false){g.font=`${bold?'600 ':''}${size}px -apple-system,"Segoe UI",sans-serif`;const w=g.measureText(t).width,W=g.canvas.clientWidth,l=align==='center'?x-w/2:align==='right'?x-w:x,s=Math.max(6,Math.min(W-w-6,l));y=Math.max(13,Math.min(g.canvas.clientHeight-7,y));
+  g.textAlign='left';g.lineJoin='round';g.lineWidth=3.5;g.strokeStyle=STAGE;g.strokeText(t,s,y);g.fillStyle=c;g.fillText(t,s,y)}
+// a zigzag between two points: the ends stay straight, the zigzag takes up the change of length
+function spring(a,b,c,w,size=7,turns=6){const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1,e=[dx/L,dy/L],n=[-e[1],e[0]],r=Math.min(9,L*.14),q=[a,[a[0]+r*e[0],a[1]+r*e[1]]];
+  for(let i=0;i<2*turns;i++){const s=r+(L-2*r)*(i+.5)/(2*turns),o=i%2?-size:size;q.push([a[0]+s*e[0]+o*n[0],a[1]+s*e[1]+o*n[1]])}q.push([b[0]-r*e[0],b[1]-r*e[1]],b);g.lineJoin='round';line(c,w,...q)}
+function damper(a,b,c,w,size=6){const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1,e=[dx/L,dy/L],n=[-e[1],e[0]],p=(s,o)=>[a[0]+s*e[0]+o*n[0],a[1]+s*e[1]+o*n[1]],m=Math.min(.42*L,L-8),cup=Math.max(10,.3*L),k=Math.min(L-4,m+.45*cup);
+  line(c,w,a,p(m,0));line(c,w,p(m+cup*.95,size),p(m,size),p(m,-size),p(m+cup*.95,-size));line(c,w,p(k,size-2),p(k,2-size));line(c,w,p(k,0),b)}
+function block(x,y,w,h,s,r=4){g.beginPath();g.roundRect(x-w/2,y-h/2,w,h,r);if(s.fill){g.fillStyle=s.fill;g.fill()}g.strokeStyle=s.line;g.lineWidth=s.w;g.stroke()}
+function disc(x,y,r,s){g.beginPath();g.arc(x,y,r,0,7);if(s.fill){g.fillStyle=s.fill;g.fill()}g.strokeStyle=s.line;g.lineWidth=s.w;g.stroke()}
+function head(x,y,a,c,size=10){g.fillStyle=c;g.beginPath();g.moveTo(x,y);g.lineTo(x-size*Math.cos(a-.42),y-size*Math.sin(a-.42));g.lineTo(x-size*Math.cos(a+.42),y-size*Math.sin(a+.42));g.fill()}
+function arrow(a,b,c,w=2.6){const L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<3)return;const t=Math.atan2(b[1]-a[1],b[0]-a[0]),h=Math.min(11,.6*L);line(c,w,a,[b[0]-.8*h*Math.cos(t),b[1]-.8*h*Math.sin(t)]);head(b[0],b[1],t,c,h)}
+// the ground: a line, with strokes on the side away from the structure
+function ground(a,b,side){const L=Math.hypot(b[0]-a[0],b[1]-a[1]),e=[(b[0]-a[0])/L,(b[1]-a[1])/L];for(let s=5;s<L;s+=9)line('#4a4a58',1,[a[0]+s*e[0],a[1]+s*e[1]],[a[0]+s*e[0]+side[0]*8-e[0]*5,a[1]+s*e[1]+side[1]*8-e[1]*5]);line('#9a9aa8',1.6,a,b)}
+const mix=(a,b,f)=>`rgb(${a.map((v,i)=>Math.round(v+(b[i]-v)*f)).join(',')})`,nice=v=>{const p=10**Math.floor(Math.log10(v)),m=v/p;return(m>=5?5:m>=2?2:1)*p};
+const minus=s=>String(s).replace('-','−');
+
+// ---------------------------------------------------------------- the mechanisms
+const SCENES={
+  masses(w,h){const b=Math.min(.2*w,.36*h,92),x0=14,x1=w-14,gap=(x1-x0-2*b)/3,yc=h*.47,A=.36*gap/P.largest,floor=yc+b/2+10,c=[x0+gap+b/2,x1-gap-b/2],s=at('spring',u),f=at('force',u),near=front();
+    const wall=yc-b/2-(h>240?46:20);ground([x0,wall],[x0,floor],[-1,0]);ground([x1,floor],[x1,wall],[1,0]);ground([x0,floor],[x1,floor],[0,1]);
+    c.forEach((x,i)=>{g.setLineDash([3,4]);line('#4a4a58',1,[x,yc-b*.62],[x,yc-b/2-30]);g.setLineDash([])});
+    const ys=yc-b*.22,yd=yc+b*.24;
+    for(const[m,k]of layers()){const a=c[0]+A*at(m+'1',u),d=c[1]+A*at(m+'2',u),back=k===LOOK.behind,lw=back?4.5:1.6,col=back?'rgba(232,232,238,.28)':k.line;
+      for(const[p,q]of[[x0,a-b/2],[a+b/2,d-b/2],[d+b/2,x1]]){if(p!==x0||back)spring([p,ys],[q,ys],col,lw,h>240?10:7);damper([p,yd],[q,yd],col,back?4:1.3)}
+      if(m===near){const e=Math.min(1,Math.abs(s)/P.spring);spring([x0,ys],[a-b/2,ys],mix([150,150,164],[163,220,152],Math.sqrt(e)),2*(1+s)**2,h>240?10:7)}
+      for(const[x,t]of[[a,'mass 1'],[d,'mass 2']]){for(const o of[-.3,.3])disc(x+o*b,floor-5,4.2,{line:k.line,fill:k.fill,w:back?4:1.3});block(x,yc,b,b,k);if(!back)text(t,x,yc+4,INK,'center',b<56?11:12)}
+      if(m===near&&Math.abs(f)>.02*P.force){const y=yc-b/2-16;disc(a,y,2.5,{line:GREEN,fill:GREEN,w:1});arrow([a,y],[a+.95*gap*f/P.force,y],GREEN,3);text('force',a+.95*gap*f/P.force+8,y+4,'#7ddc69','left',12,true)}}
+    text('ground spring × '+(1+s).toFixed(2),x0+6,wall-(h>240?12:5),Math.abs(s)>.004?GREEN2:INK3,'left',12,Math.abs(s)>.004);
+    const unit=nice(P.largest),L=unit*A,y=Math.min(h-12,floor+36);line(INK2,1.4,[c[0]-L/2,y-4],[c[0]-L/2,y+4]);line(INK2,1.4,[c[0]+L/2,y-4],[c[0]+L/2,y+4]);line(INK2,1.4,[c[0]-L/2,y],[c[0]+L/2,y]);text('displacement '+unit,c[0]+L/2+8,y+4,INK2,'left',11.5)},
+
+  car(w,h){const V=h/2.4,S=V/P.exaggerate,x=w*.45,y0=h-.3*V,t=P.window[0]+u*(P.window[1]-P.window[0]),[ra,rb]=P.road,road=X=>at('road',(t+(X-x)/S/P.speed-ra)/(rb-ra)),R=X=>y0-V*road(X);
+    const Q=[];for(let X=0;X<=w+2;X+=2)Q.push([X,R(X)]);
+    g.beginPath();g.moveTo(0,h);for(const q of Q)g.lineTo(...q);g.lineTo(w,h);g.closePath();g.fillStyle='#10140f';g.fill();
+    const m0=Math.ceil(t*P.speed-x/S),step=S<26?5:1;for(let m=Math.ceil(m0/step)*step;;m+=step){const X=x+(m-t*P.speed)*S;if(X>w)break;const big=m%5===0;line(big?'#5b8a50':'#2f4a29',1,[X,R(X)+3],[X,R(X)+(big?13:8)])}
+    g.lineJoin='round';line(GREEN,2.6,...Q);
+    const Lt=.58*V,Ls=.74*V,bw=Math.min(.5*w,1.25*V),bh=.42*V,r=.115*V,yr=R(x);
+    g.setLineDash([3,4]);line('#4a4a58',1,[x-bw/2-26,y0-Lt-Ls-bh/2],[x+bw/2+26,y0-Lt-Ls-bh/2]);line('#4a4a58',1,[x-r-44,y0-Lt],[x+r+64,y0-Lt]);g.setLineDash([]);if(h>240){text('at rest',x+bw/2+30,y0-Lt-Ls-bh/2+4,INK3,'left',11);text('at rest',x+r+68,y0-Lt+4,INK3,'left',11)}
+    for(const[m,k]of layers()){const yu=y0-Lt-V*at(m+'Wheel',u),yb=y0-Lt-Ls-V*at(m+'Body',u),back=k===LOOK.behind,col=back?'rgba(232,232,238,.28)':k.line,d=Math.max(9,.13*V),z=Math.max(4,.05*V);
+      const part=(a,b)=>{line(col,back?4:1.5,[x-d,a],[x+d,a]);line(col,back?4:1.5,[x-d,b],[x+d,b]);spring([x-d,a],[x-d,b],col,back?4.5:1.7,z,5);damper([x+d,b],[x+d,a],col,back?4:1.4,z)};
+      line(col,back?4:1.5,[x,yb+bh/2],[x,yb+bh/2+6]);part(yb+bh/2+6,yu-r-5);part(yu+r+5,yr-8);line(col,back?4:1.5,[x,yr-8],[x,yr-4]);disc(x,yr-5,3.4,{line:k.line,fill:k.fill,w:back?4:1.3});
+      line(col,back?4:1.5,[x,yu-r-5],[x,yu-r]);line(col,back?4:1.5,[x,yu+r],[x,yu+r+5]);
+      g.beginPath();const l=x-bw/2,q=yb-bh/2;g.moveTo(l+4,yb+bh/2);g.lineTo(l,yb+bh*.02);g.quadraticCurveTo(l+2,yb-bh*.08,l+bw*.16,yb-bh*.12);g.lineTo(l+bw*.3,q);g.lineTo(l+bw*.66,q);g.lineTo(l+bw*.82,yb-bh*.1);g.quadraticCurveTo(l+bw,yb-bh*.04,l+bw,yb+bh*.16);g.lineTo(l+bw-4,yb+bh/2);g.closePath();
+      if(k.fill){g.fillStyle=k.fill;g.fill()}g.strokeStyle=k.line;g.lineWidth=k.w;g.stroke();disc(x,yu,r,k);if(!back)disc(x,yu,r*.3,{line:k.line,fill:STAGE,w:1.2});
+      if(!back){text('body',x,yb+bh*.28,INK);if(h>240){text('suspension',x-d-z-8,(yb+bh/2+yu-r)/2+4,INK3,'right',11.5);text('tyre',x-d-z-8,(yu+r+yr)/2+4,INK3,'right',11.5)}text('wheel',x+r+8,yu+4,INK,'left')}}
+    text('road',w-10,R(w-20)+26,'#7ddc69','right',12,true);
+    const L=.2*V,X=14,y=h>240?24:16;line(INK2,1.4,[X,y],[X,y+L]);line(INK2,1.4,[X-4,y],[X+4,y]);line(INK2,1.4,[X-4,y+L],[X+4,y+L]);text('200 mm',X+9,y+L/2+4,INK2,'left',11.5)},
+
+  swimmer(w,h){const S=w/P.width,yc=h*(h>240?.43:.36),half=P.links[0]/2,wl=Math.max(7,.0026*S),yr=h>240?yc+Math.min(.34*h,.26*w):h-28,um=P.exaggerate*S*1e-6,reach=nice(P.largest),near=front();
+    g.setLineDash([3,4]);line('#3c3c48',1,[w/2,yc-Math.min(.3*h,80)],[w/2,yr]);g.setLineDash([]);
+    line(INK3,1.2,[w/2-1.6*reach*um,yr],[w/2+1.6*reach*um,yr]);for(let k=-3;k<=3;k++){const v=k*reach/2,X=w/2+v*um;line(INK3,1.2,[X,yr],[X,yr+(k%2?4:7)]);if(k%2===0)text(minus(v),X,yr+20,INK2,'center',11)}
+    text(h>240?'net displacement (µm)':'µm',h>240?w/2:w/2+1.6*reach*um+8,h>240?yr+38:yr+20,INK2,h>240?'center':'left',11.5);
+    for(const[m,k]of layers()){const X=w/2+um*at(m+'X',u),Yc=yc-P.sideways*S*at('y',u),th=P.sideways*at('heading',u),back=k===LOOK.behind,p=(q,l,a)=>[q[0]+S*l*Math.cos(a),q[1]-S*l*Math.sin(a)];
+      const j1=p([X,Yc],-half,th),j2=p([X,Yc],half,th),a1=th+P.sideways*at('angle1',u),a2=th+P.sideways*at('angle2',u),e1=p(j1,-P.links[1],a1),e2=p(j2,P.links[2],a2);
+      const link=(a,b,A,B)=>{const L=Math.hypot(b[0]-a[0],b[1]-a[1]),d=[(b[0]-a[0])/L,(b[1]-a[1])/L],n=[-d[1]*wl/2,d[0]*wl/2];a=[a[0]+A*d[0],a[1]+A*d[1]];b=[b[0]-B*d[0],b[1]-B*d[1]];g.lineJoin='round';g.beginPath();g.moveTo(a[0]+n[0],a[1]+n[1]);g.lineTo(b[0]+n[0],b[1]+n[1]);g.lineTo(b[0]-n[0],b[1]-n[1]);g.lineTo(a[0]-n[0],a[1]-n[1]);g.closePath();if(k.fill){g.fillStyle=k.fill;g.fill()}g.strokeStyle=k.line;g.lineWidth=k.w;g.stroke()},R=wl*.62;
+      if(!back){g.setLineDash([4,4]);line('#5a5a68',1,j1,p(j1,-P.links[1]*.8,th));line('#5a5a68',1,j2,p(j2,P.links[2]*.8,th));g.setLineDash([])}
+      link(j1,j2,R+2,R+2);link(j1,e1,R+2,0);link(j2,e2,R+2,0);for(const j of[j1,j2]){disc(...j,R,{...k,fill:back?null:STAGE});if(!back){g.beginPath();for(let q=0;q<=40;q++){const a=q/40*4.4*Math.PI,r=R*(.15+.6*q/40);q?g.lineTo(j[0]+r*Math.cos(a),j[1]+r*Math.sin(a)):g.moveTo(j[0]+r,j[1])}g.strokeStyle=k.line;g.lineWidth=.9;g.stroke()}}
+      line(back?'rgba(232,232,238,.62)':k.line,back?5:1.8,[X,Yc+wl/2+(back?0:1)],[X,yr]);head(X,yr+1,Math.PI/2,back?'#dcdce4':k.line,back?11:8);
+      if(m===near)[[j1,'torque1',GREEN,'torque 1'],[j2,'torque2',GREEN2,'torque 2']].forEach(([j,q,c,n],i)=>{const f=at(q,u)/P.torque,s=(i?-1:1),mid=s>0?Math.PI/2:-Math.PI/2,ext=2.5*f,r=Math.min(34,.075*w),a0=mid-ext/2,a1=mid+ext/2;
+        if(Math.abs(f)>.03){const H=Math.min(.3,Math.abs(ext)*.5)*Math.sign(ext);g.strokeStyle=c;g.lineWidth=2.6;g.beginPath();g.arc(j[0],j[1],r,-a0,-(a1-H),ext>0);g.stroke();const E=[j[0]+r*Math.cos(a1),j[1]-r*Math.sin(a1)],tan=-(a1-H/2)-Math.sign(ext)*Math.PI/2;head(E[0],E[1],tan,c,9)}
+        text(n,j[0]+(i?1:-1)*(h>240?0:8),j[1]-s*(r+(s>0?9:18)),c,'center',12,true)})}},
+
+  chain(w,h){const n=6,tall=h>240,b=Math.min(.095*w,.17*h,44),base=h-(tall?46:24),yc=tall?h*.44:h*.45,x=i=>w*.085+i*(w*.8)/(n-1),A=.27*h/P.largest,z=Math.max(3,.11*b),grey={line:'#8a8a96',fill:'#1d1d26',w:1.4};
+    ground([x(0)-b*.7,base],[x(n-1)+b*.7,base],[0,1]);const X=x(n-1),L=layers();
+    for(let i=0;i<n;i++){const c=i===0?GREEN:'#77778a';spring([x(i),yc+b/2],[x(i),base],c,i===0?2.6:1.4,z*1.2,tall?10:6);if(i<n-1)spring([x(i)+b/2,yc],[x(i+1)-b/2,yc],'#77778a',1.4,z,4)}
+    text('random stiffness',x(0)-b*.6,base+(tall?24:18),'#7ddc69','left',12,true);for(let i=0;i<n-1;i++){block(x(i),yc,b,b,grey);text(i+1,x(i),yc+4,INK)}
+    const r=b*.5+8;for(const[m,k]of L){const s=A*at(m+'Sd',u),y=yc-A*at(m+'Mean',u),back=k===LOOK.behind,c=back?'rgba(232,232,238,.7)':k.line;
+      if(!back){g.fillStyle=m==='full'?'rgba(232,232,238,.15)':'rgba(149,88,178,.30)';g.fillRect(X-r,y-s,2*r,2*s)}for(const q of[y-s,y+s])line(c,back?5.5:2,[X-r,q],[X+r,q]);
+      block(X,y,b,b,k);if(!back){text(n,X,y+4,INK);text('± one standard deviation',X+r,y-s-9,k.line,'right',11.5)}}
+    if(tall){const v=nice(P.largest),H=v*A,q=x(0)-b*.4;line(INK2,1.4,[q,24],[q,24+H]);line(INK2,1.4,[q-4,24],[q+4,24]);line(INK2,1.4,[q-4,24+H],[q+4,24+H]);text('displacement '+v,q+10,24+H/2+4,INK2,'left',11.5)}}
+};
+
+// ---------------------------------------------------------------- the curves: drawn once, then only the cursor moves
+let still=null,box=null;
+function ticks(a,b,size){const need=(size<60?13:22)*(b-a)/size,p=10**Math.floor(Math.log10(need)),s=p*[1,2,5,10].find(m=>m*p>=need*.999),v=[];for(let k=Math.ceil(a/s-1e-9);k*s<=b+1e-9*s;k++)v.push(+(k*s).toPrecision(6));return v}
+function curves(){const c=$('curves'),w=c.clientWidth,h=c.clientHeight,d=devicePixelRatio||1;still=document.createElement('canvas');still.width=c.width;still.height=c.height;const q=still.getContext('2d');q.setTransform(d,0,0,d,0,0);
+  const p=h<235?D.panels.filter(p=>!p.optional):D.panels,left=52,right=12,head=20,foot=36,space=h<235?18:24,H=(h-head-foot-space*(p.length-1))/p.length,W=w-left-right;box={left,W,panels:[]};
+  q.font='11px -apple-system,"Segoe UI",sans-serif';
+  p.forEach((p,j)=>{const y0=head+j*(H+space);let lo=0,hi=0;for(const[s]of p.curves)for(const v of Y[s]){lo=Math.min(lo,v);hi=Math.max(hi,v)}const m=.07*(hi-lo);if(lo<0)lo-=m;hi+=m;const y=v=>y0+H-(v-lo)/(hi-lo)*H;box.panels.push({p,y,y0,H});
+    q.strokeStyle='#26262f';q.lineWidth=1;q.strokeRect(left,y0,W,H);q.fillStyle='#a0a0b0';q.textAlign='left';q.fillText(p.label,left,y0-6);
+    q.textAlign='right';for(const v of ticks(lo,hi,H)){q.fillStyle='#a0a0b0';q.fillText(minus(v),left-6,Math.max(y0+8,y(v)+4));q.beginPath();q.moveTo(left,y(v));q.lineTo(left+W,y(v));q.strokeStyle=v===0?'#34343f':'#191920';q.stroke()}
+    for(const[s,c,l]of p.curves){const v=Y[s];q.strokeStyle=c;q.lineWidth=l;q.lineJoin='round';q.beginPath();for(let i=0;i<v.length;i++){const x=left+i/(v.length-1)*W;i?q.lineTo(x,y(v[i])):q.moveTo(x,y(v[i]))}q.stroke()}});
+  q.textAlign='center';q.fillStyle='#a0a0b0';const[a,b]=D.time;for(const t of ticks(a,b,W/3)){const x=left+(t-a)/(b-a)*W;q.fillText(t,Math.min(w-10,x),h-foot+14)}q.fillText(D.axis,left+W/2,h-5)}
+function cursor(){const c=$('curves'),q=c.getContext('2d'),w=c.clientWidth,h=c.clientHeight,x=box.left+u*box.W;q.clearRect(0,0,w,h);q.drawImage(still,0,0,w,h);
+  q.strokeStyle='rgba(232,232,238,.75)';q.lineWidth=1;q.beginPath();for(const b of box.panels){q.moveTo(x,b.y0);q.lineTo(x,b.y0+b.H)}q.stroke();for(const{p,y}of box.panels)for(const[s,c,l]of p.curves){q.fillStyle=c;q.beginPath();q.arc(x,y(at(s,u)),l>2?4.2:2.9,0,7);q.fill()}}
+
+// ---------------------------------------------------------------- time and controls
+function draw(now){pending=false;const c=$('scene'),w=c.clientWidth,h=c.clientHeight;if(!w||!h)return;
+  if(on){if(last)u+=(now-last)/1000/D.seconds;last=now;if(u>=1){u=1;stop()}}
+  g=c.getContext('2d');g.clearRect(0,0,w,h);g.lineCap='round';SCENES[P.kind](w,h);cursor();
+  $('scrub').value=u*2000;$('now').textContent=(D.time[0]+u*(D.time[1]-D.time[0])).toFixed(D.digits)+' '+D.unit;if(on)redraw()}
+function redraw(){if(!pending){pending=true;requestAnimationFrame(draw)}}
+function stop(){on=false;$('play').textContent='play';$('play').classList.remove('on')}
+function seek(v){u=Math.max(0,Math.min(1,v));first=false;redraw()}
+$('play').onclick=()=>{if(on)stop();else{on=true;last=0;if(first||u>=1)u=0;first=false;$('play').textContent='pause';$('play').classList.add('on')}redraw()};  // the first press starts at the beginning
+$('scrub').oninput=e=>seek(e.target.value/2000);
+{const c=$('curves'),go=e=>seek((e.clientX-c.getBoundingClientRect().left-box.left)/box.W);c.addEventListener('pointerdown',e=>{c.setPointerCapture(e.pointerId);go(e)});c.addEventListener('pointermove',e=>{if(e.buttons)go(e)});
+ c.addEventListener('keydown',e=>{const s={ArrowLeft:-.005,ArrowRight:.005,Home:-1,End:1}[e.key];if(s){e.preventDefault();seek(u+s)}})}
+{const s=document.createElement('span');s.className='group';for(const[k,n,c]of D.buttons){const b=document.createElement('button');b.dataset.show=k;b.innerHTML=(c?`<i class="key" style="background:${c}"></i>`:'')+n;b.title=k==='both'?'draw both models, the full model as an outline behind':'draw the '+n+' alone';b.onclick=()=>{show=k;for(const o of s.children)o.classList.toggle('on',o===b);redraw()};b.classList.toggle('on',k===show);s.append(b)}$('bar').append(s);
+ const l=document.createElement('span');l.className='load';l.innerHTML=D.loads.map(([c,n])=>`<i class="key" style="background:${c}"></i>${n}`).join('&ensp;');$('bar').append(l);$('note').textContent=D.note}
+function fit(){const d=devicePixelRatio||1;for(const c of document.querySelectorAll('canvas')){c.width=Math.round(c.clientWidth*d);c.height=Math.round(c.clientHeight*d);c.getContext('2d').setTransform(d,0,0,d,0,0)}curves();redraw()}
+addEventListener('resize',fit);fit();
+</script></body></html>

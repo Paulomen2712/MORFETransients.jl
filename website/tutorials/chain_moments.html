@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Mean and variance of a chain · MORFETransients.jl</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@300;400;500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" />
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]})"></script>
+<link rel="stylesheet" href="../assets/site.css" />
+<link rel="stylesheet" href="../assets/docs.css" />
+</head>
+<body class="docs-page">
+
+<div class="site">
+
+<nav id="site-nav" class="nav" data-base="../" data-active="tutorials/index.html"></nav>
+<script src="../assets/nav.js"></script>
+
+<div class="docs-shell">
+
+  <aside id="tutorial-nav" class="docs-side tutorial-side" data-active="chain_moments.html"></aside>
+  <script src="assets/tutorial-nav.js"></script>
+
+  <main class="docs-main">
+
+    <div class="crumbs">
+      <a href="../index.html">MORFETransients.jl</a>
+      <span class="sep">/</span>
+      <a href="index.html">Tutorials</a>
+      <span class="sep">/</span>
+      <span>Mean and variance of a chain</span>
+    </div>
+
+    <div style="display:flex; gap:10px; margin-bottom:14px; flex-wrap:wrap;">
+      <span class="tag"><span class="tag-dot" style="background:var(--jl-green)"></span> FIRST STEPS</span>
+      <span class="tag" style="color:var(--ink-3);">ABOUT A MINUTE · NO DATA</span>
+    </div>
+
+    <h1 id="overview">Mean and variance of a chain under a random load</h1>
+    <p class="lede">
+      White noise changes a spring of a nonlinear chain of six masses. The mean and the variance of the response are computed
+      without drawing a single random load, then compared with a thousand sampled ones.
+    </p>
+
+    <div class="fig">
+      <iframe src="assets/chain_moments/mechanism.html" title="The chain of six masses, the spring of the first one random, with a band of one standard deviation at the last mass, and the standard deviation and the mean shift over time" loading="lazy"></iframe>
+      <div class="fig-cap"><span class="lab">FIG · 01</span>
+        The chain, drawn with vertical displacements. The random load acts on the stiffness of the green spring. Since a
+        random load has no single history, the last mass is drawn at its mean position, inside a band of one standard
+        deviation on each side, both relative to the run without the load; the scale bar gives their size. Press play, or drag
+        over the curves to move in time; the buttons select the model.</div>
+    </div>
+
+    <div class="fig">
+      <iframe class="tall" src="assets/chain_moments/moments.html" title="Shift of the mean and variance of the last mass against time, computed without sampling and from sampled paths with a grey band of two standard errors, and the relative error of each" loading="lazy"></iframe>
+      <div class="fig-cap"><span class="lab">FIG · 02</span>
+        The last mass of the chain, against time in master periods $T_{\mathrm m}$: the shift of its mean, and its variance.
+        Purple: computed without sampling, with at most three loads per term; dashed: with one load per term. White: the mean
+        or variance of 10 000 sampled paths of the full model; grey: two standard errors of that sample. Lower panels: the
+        relative error against the sample over a moving window of one master period, on a logarithmic axis. Inside the grey
+        area the sample is too small to distinguish the two. The second tab compares with the thousand paths of the reduced
+        model that the walkthrough draws. Hover to read values; click a legend entry to hide its curve.</div>
+    </div>
+
+    <div class="adm tip">
+      <div class="adm-head">Run this page</div>
+      <div class="adm-body">
+        <p>First steps, about a minute once compiled, needs no data. Set up the examples once (see
+        <a class="inline" href="installation.html">Installation</a>), then run the walkthrough from the package's folder:</p>
+<pre class="code shell" style="margin-top:10px;">julia examples/setup.jl
+julia --project=examples examples/chains/walkthrough.jl</pre>
+        <p style="margin-top:10px;">The code below comes from
+        <a class="inline" href="https://github.com/Paulomen2712/MORFETransients.jl/blob/main/examples/chains/walkthrough.jl" target="_blank" rel="noopener">examples/chains/walkthrough.jl</a>,
+        with its checks left out, and long lines of the code and of the output broken to
+        fit.</p>
+      </div>
+    </div>
+
+    <h2 id="covers">What this tutorial covers</h2>
+    <ul>
+      <li>How to describe a random load that multiplies the state.</li>
+      <li>How the mean and the variance of the response follow from the model, without sampled paths.</li>
+      <li>How to draw sampled paths of a reduced model under white noise.</li>
+      <li>How the two compare, and how precise a sample of a given size is.</li>
+    </ul>
+    <p>In the other tutorials each load has a given history: a pulse, a road, an earthquake. A random load has no single history to
+    compare against. What you want from it are statistics, here the mean and the variance of one displacement against time.</p>
+
+    <h2 id="structure">The structure and its load</h2>
+    <p>Six masses stand in a line. Each is tied to the ground by a spring $k_g$ and to its neighbours by springs $k_c$. The damping is
+    Rayleigh's, $\mathbf C = \alpha \mathbf M + \beta \mathbf K$. Mass 1 also carries a quadratic spring $\kappa_2 x_1^2$ and a
+    cubic spring $\kappa_3 x_1^3$. The load changes the ground spring of mass 1 in time:</p>
+    <div class="math-block">$$ \mathbf M \ddot{\mathbf x} + \mathbf C \dot{\mathbf x} + \mathbf K \mathbf x
+      + \mathbf f_2(\mathbf x, \mathbf x) + \mathbf f_3(\mathbf x, \mathbf x, \mathbf x)
+      = -\varepsilon\, \mathbf K_p\, \mathbf x\, \sigma \dot B(t) $$</div>
+    <p>The matrix $\mathbf K_p$ holds only the ground spring of mass 1. $\dot B$ is white noise, the derivative of a Brownian path
+    $B(t)$, and $\sigma$ is its intensity. The products with white noise are read in the Stratonovich sense, as the limit of smoother
+    and smoother loads, so the usual rules of calculus hold.</p>
+    <p>The load multiplies the state and has no constant part. A chain at rest stays at rest whatever the noise, so the chain is given an initial displacement.</p>
+    <div class="table-wrap"><table class="mi">
+      <thead><tr><th>quantity</th><th>value</th></tr></thead>
+      <tbody>
+        <tr><td>masses</td><td>1.0, 1.1, 0.9, 1.2, 1.0, 0.8</td></tr>
+        <tr><td>$k_g$, $k_c$ *</td><td>4, 18</td></tr>
+        <tr><td>$\alpha$, $\beta$ *</td><td>0.04, 0.002</td></tr>
+        <tr><td>$\kappa_2$, $\kappa_3$ *</td><td>8, 0.35</td></tr>
+        <tr><td>$\varepsilon$</td><td>0.3</td></tr>
+        <tr><td>start</td><td>$x_1(0) = 0.2$ on the master pair</td></tr>
+        <tr><td>length</td><td>five master periods</td></tr>
+      </tbody>
+    </table></div>
+    <p>* Before a scaling of the stiffness that gives the fastest mode the circular frequency $4\pi/10$. The unit of time is
+    free.</p>
+
+    <h2 id="model">The chain in code</h2>
+    <p>The matrices are written by hand. <code class="nolink">s</code> is the scaling.</p>
+<pre class="code julia">include(joinpath(@__DIR__, "..", "common", "Walkthrough.jl"))
+using MORFETransients, LinearAlgebra, SparseArrays
+using Random, Statistics, Printf
+using MORFETransients.OnlineIntegration: BrownianSampler,
+    integrate_product_noise
+using MORFETransients.ResponseStatistics: word_moments
+
+masses = [1.0, 1.1, 0.9, 1.2, 1.0, 0.8]
+n = length(masses)
+kg, kc, α28, β28, k2_28, k3_28 = 4.0, 18.0, 0.04, 0.002, 8.0, 0.35
+ε = 0.3
+M = Matrix(Diagonal(masses))
+K28 = zeros(n, n)
+for i in 1:n
+    K28[i, i] += kg
+    i &lt; n &amp;&amp; (K28[i, i] += kc; K28[i + 1, i + 1] += kc;
+        K28[i, i + 1] -= kc; K28[i + 1, i] -= kc)
+end
+s = (4π / 10) / sqrt(maximum(eigvals(Symmetric(K28), Symmetric(M))))
+K = s^2 .* K28
+C = s * α28 .* M .+ (β28 / s) .* K
+κ2, κ3 = s^2 * k2_28, s^2 * k3_28
+Kp = zeros(n, n)
+Kp[1, 1] = s^2 * kg</pre>
+
+    <h2 id="idea">The idea: integrals of the load and of time</h2>
+    <p>The response to a load can be written as a sum of terms, ordered by how many times the load appears in them. Each term is a
+    coefficient, which the structure gives, times an <em>iterated integral</em>: integrate the load, then integrate the result again
+    against the load or against time, and so on. The shortest ones are</p>
+    <div class="math-block">$$ B(t) = \int_0^t \mathrm dB, \qquad \int_0^t B(r)\,\mathrm dr, \qquad \int_0^t B(r)\circ\mathrm dB(r) = \tfrac12 B(t)^2 $$</div>
+    <p>The first is the load integrated once. The second integrates it once more over time. The third has the load twice. The circle
+    marks the Stratonovich reading.</p>
+    <p>For a random load these integrals are the only random part of the response, and their statistics are known. The first two have
+    mean zero. The third has the mean $t/2$, because the mean of $B(t)^2$ is $t$. So the mean and the variance of the response can be
+    computed, and no random load needs to be drawn:</p>
+    <ul>
+      <li>the terms with one load have mean zero and give the main part of the variance, of order $\sigma^2$;</li>
+      <li>the terms with two loads move the mean away from the response without noise, also at order $\sigma^2$;</li>
+      <li>the terms with two and three loads correct the variance at order $\sigma^4$.</li>
+    </ul>
+    <p>The code calls a load in such a term a <em>letter</em>, and the sequence of integrations a <em>word</em>. Hence the name of the
+    function below, <a class="doc-link" href="../documentation.html#ResponseStatistics-word_moments"><code>word_moments</code></a>: it returns the moments, the mean and the variance, that these terms give.</p>
+
+    <h2 id="moments">The mean and the variance, without sampling</h2>
+    <p><a class="doc-link" href="../documentation.html#ResponseStatistics-word_moments"><code>word_moments</code></a> takes the full chain in first-order form. With the displacements and the velocities in one vector
+    $\mathbf y = (\mathbf x, \dot{\mathbf x})$,</p>
+    <div class="math-block">$$ \mathrm d\mathbf y = \bigl(\mathbf A\mathbf y + \tfrac12 \mathbf H[\mathbf y, \mathbf y]
+      + \tfrac16 \mathbf T[\mathbf y, \mathbf y, \mathbf y]\bigr)\,\mathrm dt
+      + (\mathbf g + \mathbf G\mathbf y)\circ\sigma\,\mathrm dB $$</div>
+    <p>Here $\mathbf g = \mathbf 0$, as the load has no constant part. $\mathbf H$ and $\mathbf T$ are the second and third derivatives
+    of the nonlinear force, with one entry each.</p>
+
+    <div class="step">
+      <div class="num">01</div>
+      <div class="body">
+        <h3 id="moments-form" data-toc="The first-order form">The first-order form</h3>
+<pre class="code julia">N = 2n
+A = [zeros(n, n) I; -(M \ K) -(M \ C)]
+G = zeros(N, N)
+G[(n + 1):end, 1:n] .= -ε .* (M \ Kp)
+H = zeros(N, N, N)
+H[n + 1, 1, 1] = -2κ2 / masses[1]
+T = zeros(N, N, N, N)
+T[n + 1, 1, 1, 1] = -6κ3 / masses[1]</pre>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="num">02</div>
+      <div class="body">
+        <h3 id="moments-start" data-toc="The start and the intensity">The start, the intensity and the length</h3>
+        <p>The lowest mode pair is the master. The start puts mass 1 at 0.2 along it. The intensity is a strong one,
+        $\sigma = 3 \cdot 0.3 \,/\, (\varepsilon \sqrt{3\pi/\omega_{\mathrm{max}}})$, with $\omega_{\mathrm{max}}$ the frequency of the fastest
+        mode.</p>
+<pre class="code julia">ev, Φ = eigen(A)
+order = sortperm(abs.(ev))
+ev, Φ = ev[order], Φ[:, order]
+λ1 = ev[findfirst(e -> imag(e) > 0, ev)]
+φ1 = Φ[:, findfirst(e -> imag(e) > 0, ev)]
+φ1 = φ1 ./ φ1[1]
+T1 = 2π / imag(λ1)
+ωmax = maximum(abs.(ev))
+σ = 3 * 0.3 / (ε * sqrt(3π / ωmax))
+tend = 5T1
+steps = Int(ceil(tend / (2π / ωmax / 60) / 100)) * 100
+x0 = 2 .* real.(0.1 .* φ1)
+tip = [zeros(1, n - 1) 1.0 zeros(1, n)]  # reads the last mass
+println(@sprintf("master period T1 = %.6g, fastest mode %.4g rad per unit time, σ = %.6g, %d steps over 5 T1",
+    T1, ωmax, σ, steps))
+println(@sprintf("start on the master pair: x1(0) = %.3g", x0[1]))</pre>
+        <p class="prints">It prints</p>
+<pre class="code output">master period T1 = 20.8988, fastest mode 1.257 rad per unit time,
+  σ = 1.09545, 1300 steps over 5 T1
+start on the master pair: x1(0) = 0.2</pre>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="num">03</div>
+      <div class="body">
+        <h3 id="moments-call" data-toc="The moments">The moments</h3>
+        <p>The moments of the terms obey ordinary differential equations in time. One call integrates them.
+        <code class="nolink">mean_shift</code> is the mean minus the response without noise.</p>
+<pre class="code julia">closed = word_moments(A, zeros(N), G, x0, σ, tend, steps;
+    H, T, readouts = tip)
+shift = closed.mean_shift[1, :]
+variance = closed.variance[1, :]
+println(@sprintf("tip at 5 T1, from the words: mean shift %.4g, variance %.4g (one letter %.4g, two and three letters %.4g)",
+    shift[end], variance[end], closed.variance_one_letter[1, end],
+    closed.variance_two_letters[1, end] +
+    closed.variance_three_letters[1, end]))</pre>
+        <p class="prints">It prints</p>
+<pre class="code output">tip at 5 T1, from the words: mean shift -0.0003094,
+  variance 0.0003264 (one letter 0.000318,
+  two and three letters 8.429e-06)</pre>
+      </div>
+    </div>
+
+    <p>These are the ends of the purple curves in the second figure. The terms with one load give almost all of the variance at five
+    master periods. Against 10&nbsp;000 sampled paths of the full chain, the grey bands of the figure, the mean lies inside two standard errors at every time from half a master period on, and the variance at 94 % of the times.</p>
+
+    <h2 id="sampled">Sampled paths of the reduced model</h2>
+    <p>The walkthrough now makes a check of its own. It reduces the same chain and draws paths of the reduced model.</p>
+
+    <div class="step">
+      <div class="num">04</div>
+      <div class="body">
+        <h3 id="sampled-build" data-toc="The reduced model">The reduced model</h3>
+        <p>The springs are force functions. The load is a <a class="doc-link" href="../documentation.html#StochasticParametrisationMethod-Load"><code>Load</code></a> with a zero vector and the matrix
+        $-\varepsilon \mathbf K_p$ as its part linear in the displacement. The lowest pair is the master, and the five other pairs are
+        kept slaves.</p>
+<pre class="code julia">f2(u, v) = (y = zeros(ComplexF64, n);
+    y[1] = κ2 * u[1] * v[1]; y)
+f3(u, v, w) = (y = zeros(ComplexF64, n);
+    y[1] = κ3 * u[1] * v[1] * w[1]; y)
+ops = SparseModelOperators(sparse(M), sparse(C), sparse(K);
+    force2 = f2, force3 = f3,
+    load = [Load(zeros(n); G1 = -ε .* Kp)],
+    sensors = reshape([zeros(n - 1); 1.0], n, 1))
+modes = eigen(Symmetric(K), Symmetric(M)).vectors
+master = spectral_pair(ops, modes[:, 1])
+kernel = [spectral_pair(ops, modes[:, j]) for j in 2:n]
+chart = parametrise(ops, master, kernel;
+    master_order = 3, joint_order = 3, max_load_letters = 3)
+println("the reduced model: ", length(chart.rates), 
+    " convolutions, ", size(chart.exponents, 1), " master monomials")</pre>
+        <p>Three keywords set the size of the expansion:</p>
+        <ul>
+          <li><code class="nolink">master_order = 3</code>: the terms in the master alone have degree at most three.</li>
+          <li><code class="nolink">joint_order = 3</code>: in a term with loads, the degree in the master plus the number of loads is at
+          most three.</li>
+          <li><code class="nolink">max_load_letters = 3</code>: the load appears at most three times in one term, as in the
+          computation above.</li>
+        </ul>
+        <p class="prints">It prints</p>
+<pre class="code output">the reduced model: 70 convolutions, 10 master monomials</pre>
+        <div class="adm note">
+          <div class="adm-head">Two warnings to expect</div>
+          <div class="adm-body"><p>The package warns that 8 of the kept terms do not decay faster than the master's motion that
+          multiplies them, and gives the time over which they can be used, 16.9 master periods. The run is five periods long, and
+          the master decays freely. It also warns that 39 rates lie near an eigenvalue of a kept slave, the closest at 0.46 % of
+          it.</p></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="num">05</div>
+      <div class="body">
+        <h3 id="sampled-paths" data-toc="A thousand paths">A thousand paths</h3>
+        <p>A Brownian path is rough, so a smooth interpolation over a step does not fit it. Over one step the increments of the load
+        and of the convolutions with one load are jointly Gaussian, with a known covariance. <a class="doc-link" href="../documentation.html#OnlineIntegration-BrownianSampler"><code>BrownianSampler</code></a> prepares
+        this law once for the step <code class="nolink">h</code>. <a class="doc-link" href="../documentation.html#OnlineIntegration-integrate_product_noise"><code>integrate_product_noise</code></a> then draws one path per call.
+        The last line runs the same start without the load; the sampled mean shift is measured from it.</p>
+<pre class="code julia">z0 = ComplexF64[0.1 / master.φ[1], 0.1 / conj(master.φ[1])]
+h = tend / steps
+paths = 1000
+sampler = BrownianSampler(chart, h; σ = [σ])
+rng = MersenneTwister(20261214)
+Y = zeros(paths, steps + 1)
+seconds = @elapsed for p in 1:paths
+    Y[p, :] .= integrate_product_noise(chart, h, steps, rng;
+        σ = [σ], z0, sampler).obs[1, :]
+end
+quiet = integrate_product(chart, h, zeros(2steps + 1); z0).obs[1, :]</pre>
+      </div>
+    </div>
+
+    <h2 id="compare">The two compared</h2>
+    <p>The sampled mean and variance have standard errors of their own, $\sqrt{v/m}$ and $v\sqrt{2/(m-1)}$ for a variance $v$ and $m$
+    paths. The comparison counts the times, from half a master period on, at which the computed value lies within two standard errors
+    of the sampled one.</p>
+<pre class="code julia">mean_shift_sampled = vec(mean(Y; dims = 1)) .- quiet
+variance_sampled = vec(var(Y; dims = 1))
+se_mean = sqrt.(variance_sampled ./ paths)
+se_var = variance_sampled .* sqrt(2 / (paths - 1))
+k0 = steps ÷ 10 + 1                     # from half a master period on
+inside_mean = count(abs.(shift[k0:end] .- mean_shift_sampled[k0:end]) .&lt;=
+    2 .* se_mean[k0:end]) / length(k0:steps + 1)
+inside_var = count(abs.(variance[k0:end] .- variance_sampled[k0:end]) .&lt;=
+    2 .* se_var[k0:end]) / length(k0:steps + 1)</pre>
+    <p class="prints">The walkthrough prints</p>
+<pre class="code output">tip at 5 T1, sampled: mean shift -0.0005613 ± 0.0012,
+  variance 0.0003362 ± 3e-05
+times from 0.5 T1 on with the closed form inside two standard errors:
+  mean 100 %, variance 81 %
+largest variance: words 0.0005798, sampled 0.0005906</pre>
+    <p>The sampled values depend on the random number generator. With the seed above they are the same on every run of one
+    machine.</p>
+    <ul>
+      <li><strong>The mean.</strong> At five master periods the shift is about $-0.0003$, and two standard errors of the sample are
+      0.0012. A thousand paths are too few to resolve the shift. The computation without sampling gives it directly.</li>
+      <li><strong>The variance.</strong> The computed value is inside two standard errors at 81 % of the times, fewer than the 94 % of
+      the second figure. The two samples differ: this one has a thousand paths of the reduced model, that one 10&nbsp;000 of the full
+      chain. The largest variances are 0.0005798 computed and 0.0005906 sampled.</li>
+    </ul>
+    <p>The walkthrough also writes the four curves to <code class="nolink">examples/chains/out/walkthrough.csv</code>.</p>
+
+    <h2 id="cost">The cost</h2>
+    <p>The computation without sampling is one integration over the 1&nbsp;300 steps of the run. The thousand paths take most of the
+    walkthrough's time. The standard error of a sampled mean falls only as one over the square root of the number of paths.</p>
+
+    <h2 id="recap">Recap</h2>
+    <ul>
+      <li>White noise that changes a spring is a <a class="doc-link" href="../documentation.html#StochasticParametrisationMethod-Load"><code>Load</code></a> with a zero vector and a matrix part.</li>
+      <li>The response is a sum of coefficients times iterated integrals of the load and of time. Under white noise the statistics of
+      these integrals are known.</li>
+      <li><a class="doc-link" href="../documentation.html#ResponseStatistics-word_moments"><code>word_moments</code></a> gives the mean and the variance of a readout against time, without sampled paths.</li>
+      <li><a class="doc-link" href="../documentation.html#OnlineIntegration-BrownianSampler"><code>BrownianSampler</code></a> and <a class="doc-link" href="../documentation.html#OnlineIntegration-integrate_product_noise"><code>integrate_product_noise</code></a> draw paths of a reduced model when a sample is what you
+      need.</li>
+    </ul>
+
+    <h2 id="next">Next</h2>
+    <ul>
+      <li><a class="inline" href="car.html">Car on a rough road</a>: random roads, each given as a history.</li>
+      <li><a class="inline" href="../features.html">The method</a>: how the loads enter the reduced model.</li>
+    </ul>
+
+    <p class="reference">Further reading: the master's thesis this package was written for treats this chain in more detail. See <a class="inline" href="../publications.html">Publications</a>.</p>
+
+    <div id="page-nav" class="page-nav"></div>
+
+  </main>
+
+  <aside class="docs-toc">
+    <h5>On this page</h5>
+    <ul id="toc-list"></ul>
+    <h5 style="margin-top:32px;">Links</h5>
+    <ul>
+      <li><a href="https://github.com/Paulomen2712/MORFETransients.jl/tree/main/examples/chains" target="_blank" rel="noopener">Example folder ↗</a></li>
+      <li><a href="../documentation.html">Documentation</a></li>
+    </ul>
+  </aside>
+
+</div>
+<footer id="site-footer" class="foot" data-base="../"></footer>
+<script src="../assets/footer.js"></script>
+</div>
+
+<script src="../assets/highlight.js"></script>
+<script src="assets/tutorial.js"></script>
+</body>
+</html>

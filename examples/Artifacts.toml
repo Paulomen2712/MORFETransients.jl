@@ -1,0 +1,7 @@
+[morfetransients_data]
+git-tree-sha1 = "ab375a3dc0dd84a107a9db121ce7579f785f5f59"
+lazy = true
+
+    [[morfetransients_data.download]]
+    sha256 = "30f86f558703113781ff10e2a04416beef762fdf9ee55b775f801fa21059ef6b"
+    url = "https://github.com/Paulomen2712/MORFETransients.jl/releases/download/data-v1/morfetransients-data-v1.tar.gz"

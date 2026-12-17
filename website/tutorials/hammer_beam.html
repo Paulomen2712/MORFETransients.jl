@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Hammer beam · MORFETransients.jl</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@300;400;500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" />
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]})"></script>
+<link rel="stylesheet" href="../assets/site.css" />
+<link rel="stylesheet" href="../assets/docs.css" />
+</head>
+<body class="docs-page">
+
+<div class="site">
+
+<nav id="site-nav" class="nav" data-base="../" data-active="tutorials/index.html"></nav>
+<script src="../assets/nav.js"></script>
+
+<div class="docs-shell">
+
+  <aside id="tutorial-nav" class="docs-side tutorial-side" data-active="hammer_beam.html"></aside>
+  <script src="assets/tutorial-nav.js"></script>
+
+  <main class="docs-main">
+
+    <div class="crumbs">
+      <a href="../index.html">MORFETransients.jl</a>
+      <span class="sep">/</span>
+      <a href="index.html">Tutorials</a>
+      <span class="sep">/</span>
+      <span>Hammer beam</span>
+    </div>
+
+    <div style="display:flex; gap:10px; margin-bottom:14px; flex-wrap:wrap;">
+      <span class="tag"><span class="tag-dot" style="background:var(--jl-blue)"></span> IDENTIFICATION</span>
+      <span class="tag" style="color:var(--ink-3);">ABOUT 2 MIN · READS 2.3 MB OF DATA</span>
+    </div>
+
+    <h1 id="overview">Hammer beam</h1>
+    <p class="lede">
+      A clamped beam is struck by hammers, and three sensors record its velocity. This page identifies a reduced model from those records alone, then uses it to predict records that were not used in the identification.
+    </p>
+
+    <div class="fig">
+      <iframe class="mesh" src="assets/hammer_beam/mesh.html" title="The mesh of the hammer beam: rotate it, select a mode and animate it" loading="lazy"></iframe>
+      <div class="fig-cap"><span class="lab">FIG · 01</span>
+        The mesh of the beam and its lowest bending modes in the plane of the hammers. Drag to rotate. Scroll with ctrl held,
+        or pinch, to zoom. Select a mode to see its shape; “animate” sets it in motion, its amplitude enlarged. Arrows: the
+        three hammers. White dots: the three sensors. The identification does not use the mesh; it produced the stored records
+        of the full model.</div>
+    </div>
+
+    <div class="fig">
+      <iframe src="assets/hammer_beam/response.html" title="Velocity at the three sensors on a test record with two impacts: measured, and predicted by the identified model" class="tall" loading="lazy"></iframe>
+      <div class="fig-cap"><span class="lab">FIG · 02</span>
+        A test record with two impacts, not used in the identification: the measured and the predicted velocity at the three
+        sensors. The identified model receives the two forces only. The tabs select the sensor and enlarge the impacts
+        (lighter band). Hover to read values; click a legend entry to hide its curve. The errors are computed for each sensor
+        against the measurement with its noise; those printed further down are against the noise-free velocities, all sensors
+        together.</div>
+    </div>
+
+    <div class="adm tip">
+      <div class="adm-head">Run this page</div>
+      <div class="adm-body">
+        <p>Level: identification. Run time: about 2 minutes. The page reads 2.3 MB of stored data.
+        Julia downloads the data of all the examples once, at the first run that needs them. Set the examples up once (see
+        <a class="inline" href="installation.html">Installation</a>), then run the script:</p>
+<pre class="code shell" style="margin-top:10px;">julia examples/setup.jl
+julia --project=examples examples/hammer_beam/walkthrough.jl</pre>
+      </div>
+    </div>
+
+    <h2 id="identification" data-toc="What identification means">What identification means here</h2>
+    <p>In most tutorials the reduced model is computed from the equations of the structure: its matrices and its nonlinear
+    forces. Here no equation, matrix or mesh of the beam is used. The package receives two measurements only:</p>
+    <ul>
+      <li>the force of each hammer in time;</li>
+      <li>the velocity at three points of the beam in time.</li>
+    </ul>
+    <p>The form of the reduced model is fixed beforehand. Its numbers (frequencies, damping, how both change with the amplitude, how
+    strongly each hammer excites each mode, how each mode shows at each sensor) are unknown. Identification finds the numbers with
+    which the model, given the forces, best reproduces the recorded velocities. The model is then tested on records that were not used to find these numbers.</p>
+    <div class="adm note">
+      <div class="adm-head">Where the records come from</div>
+      <div class="adm-body"><p>The records were made by runs of a full model of the beam, with noise added to the sensors. So the true
+      velocities are known, and the error of the prediction can be measured exactly. The identification does not use the full
+      model.</p></div>
+    </div>
+
+    <h2 id="covers">What this tutorial covers</h2>
+    <ul>
+      <li>What a record holds, and how records are split to train, to validate and to test.</li>
+      <li>Choosing the masters by their share of the measured response.</li>
+      <li>Refining the model on its own prediction, and reading frequencies and damping from it.</li>
+      <li>Predicting a new record with <a class="doc-link" href="../documentation.html#Identification-simulate"><code>simulate</code></a>.</li>
+    </ul>
+
+    <h2 id="structure">The beam and its records</h2>
+    <p>A beam clamped at both ends vibrates freely after an impact. Its frequency rises with the size of the impact, whereas the frequency of a linear model is the same at every size.</p>
+    <div class="table-wrap"><table class="mi">
+      <thead><tr><th>quantity</th><th>value</th></tr></thead>
+      <tbody>
+        <tr><td>beam</td><td>1 000 × 24 × 10 mm, clamped at both ends</td></tr>
+        <tr><td>material</td><td>$E$ = 160 GPa, $\nu$ = 0.22, $\rho$ = 2 320 kg/m³</td></tr>
+        <tr><td>first mode</td><td>$f_1$ = 85.5 Hz, damping ratio 0.01 (mass-proportional)</td></tr>
+        <tr><td>hammers</td><td>at 0.31, 0.49 and 0.69 of the span; each impact a half sine of length $0.02/f_1$</td></tr>
+        <tr><td>sensors</td><td>velocity at 0.25, 0.5 and 0.7 of the span, noise of 1 % of their rms</td></tr>
+        <tr><td>readings</td><td>one every $1/(133 f_1)$</td></tr>
+        <tr><td>full model</td><td>4 977 unknowns; it made the records</td></tr>
+      </tbody>
+    </table></div>
+    <p>Each record starts from rest and holds impacts of one to three hammers. Forces and velocities pass a low-pass filter,
+    at about $15 f_1$, before they are recorded. Each hammer is one load. The model reads it as impulses: the filtered force
+    summed between two readings.</p>
+<pre class="code julia">include(joinpath(@__DIR__, "..", "common", "Walkthrough.jl"))
+need_thesis_data(@__FILE__)
+include(joinpath(@__DIR__, "identify.jl"))
+
+records = beam_records();
+tests = [r for r in records if r.split == "test"]
+println(count(r -&gt; r.split != "test", records),
+    " records to train and validate, ", length(tests),
+    " test records of ", length(tests[1].t), " readings")</pre>
+    <p class="prints">It prints</p>
+<pre class="code output">14 records to train and validate, 4 test records of 987 readings</pre>
+    <p>The length printed is that of the first test record. <code class="nolink">need_thesis_data</code> finds the stored data, or downloads them. <code class="nolink">beam_records</code>,
+    in <a class="inline" href="https://github.com/Paulomen2712/MORFETransients.jl/blob/main/examples/hammer_beam/loads.jl" target="_blank" rel="noopener"><code class="nolink">loads.jl</code></a>, returns one named tuple per record:</p>
+    <div class="table-wrap"><table class="mi">
+      <thead><tr><th>field</th><th>holds</th></tr></thead>
+      <tbody>
+        <tr><td>split</td><td>the use of the record: <code class="nolink">"train"</code>, <code class="nolink">"val"</code> (validate) or <code class="nolink">"test"</code></td></tr>
+        <tr><td>t</td><td>the times of the readings</td></tr>
+        <tr><td>Y</td><td>the velocities with noise, one row per sensor</td></tr>
+        <tr><td>C</td><td>the velocities without noise, to measure the error</td></tr>
+        <tr><td>path</td><td>the time step in the first row, then the impulses, one row per hammer</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2 id="model" data-toc="The form of the model">The form of the model</h2>
+    <p>The model has seven mode pairs. Four of them are masters. The amplitude $z_j$ of a master follows its own equation, with
+    $u_l$ the force of hammer $l$:</p>
+    <div class="math-block">$$ \dot z_j = \lambda_j z_j + \sum_{m} R_{jm}\, z_j |z_m|^2 + \sum_{l} G_{jl}\, u_l(t) $$</div>
+    <ul>
+      <li>$\lambda_j$ holds the frequency and the damping at small amplitude.</li>
+      <li>The cubic terms $R_{jm}$ let the frequency and the damping follow the amplitudes. They make the model nonlinear.</li>
+      <li>$G_{jl}$ is how strongly hammer $l$ excites the master.</li>
+    </ul>
+    <p>The other three pairs stay linear: each enters the sensors as a convolution of the forces with one fixed frequency and damping.
+    The sensors are sums of all these parts. The model is integrated from rest over the whole record, with the forces as its only input; the measured velocities are not used to correct it.</p>
+
+    <h2 id="fit">The masters and the identification</h2>
+<pre class="code julia">folder = mkpath(joinpath(@__DIR__, "out", "walkthrough",
+    "fit_" * Libc.strftime("%Y%m%d_%H%M%S", time())))
+context = fit_context("beam", records; out = folder, worker = "walkthrough")
+fit_task(context, 7, 4, 1, 240)
+fit = deserialize(joinpath(folder, "fit_p7_m4_d1_cap240.jls"))
+for (j, λ) in enumerate(fit.model.λ)
+    println("master ", j, ": ",
+        round(imag(λ) / imag(fit.model.λ[argmin(imag.(fit.model.λ))]);
+            digits = 2),
+        " times the lowest master's frequency, damping ratio ",
+        round(-real(λ) / abs(λ); digits = 4))
+end</pre>
+    <p><code class="nolink">fit_context</code> gathers the records and the settings. The numbers given to
+    <code class="nolink">fit_task</code> are, in order:</p>
+    <ul>
+      <li><code class="nolink">7</code>: the number of mode pairs;</li>
+      <li><code class="nolink">4</code>: how many of them are masters;</li>
+      <li><code class="nolink">1</code>: the draw, which fixes the noise and which ten of the fourteen records train and which four
+      are kept to validate;</li>
+      <li><code class="nolink">240</code>: the largest number of evaluations of the error, per parameter.</li>
+    </ul>
+    <p>It then works in three steps, in <a class="inline" href="https://github.com/Paulomen2712/MORFETransients.jl/blob/main/examples/common/IdentifyDeclaredMasters.jl" target="_blank" rel="noopener"><code class="nolink">IdentifyDeclaredMasters.jl</code></a>:</p>
+    <div class="step">
+      <div class="num">01</div>
+      <div class="body">
+        <h3 id="step-linear">A linear start</h3>
+        <p>A linear model of seven pairs is identified on the training records with the smallest peaks, where the beam is nearly
+        linear (<a class="doc-link" href="../documentation.html#Identification-identify_linear_start"><code>identify_linear_start</code></a>).</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="num">02</div>
+      <div class="body">
+        <h3 id="step-masters">The masters</h3>
+        <p>The pairs are ordered by their share of the measured response, and the first four become the masters
+        (<a class="doc-link" href="../documentation.html#Identification-masters_by_share"><code>masters_by_share</code></a>, <a class="doc-link" href="../documentation.html#Identification-start_with_masters"><code>start_with_masters</code></a>). Each of the other three has a share below 1 %.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="num">03</div>
+      <div class="body">
+        <h3 id="step-refine">The refinement</h3>
+        <p>The cubic terms are zero at first. All 140 parameters are then adjusted together, to lower the error of the prediction over the training records (<a class="doc-link" href="../documentation.html#Identification-refine"><code>refine</code></a>).</p>
+      </div>
+    </div>
+    <p><code class="nolink">fit_task</code> prints its progress and writes the result to a file in a new folder. The script reads
+    that file back and prints the masters.</p>
+    <p class="prints">It prints</p>
+<pre class="code output">master 1: 2.75 times the lowest master's frequency, damping ratio 0.0038
+master 2: 1.0 times the lowest master's frequency, damping ratio 0.0102
+master 3: 13.26 times the lowest master's frequency, damping ratio 0.0007
+master 4: 5.4 times the lowest master's frequency, damping ratio 0.0018</pre>
+    <p>The masters are listed by share, not by frequency: master 2 is the first mode. Its identified damping ratio is 0.0102, and the
+    beam's is 0.01. The ratio falls as the frequency rises, as it must with mass-proportional damping.</p>
+
+    <h2 id="test">Prediction of the test records</h2>
+    <p>The script runs the identified model on the four test records and prints its relative error. Beside it stands the error of a
+    stored identification of the same draw, so that you can check your own run.</p>
+<pre class="code julia">stored = deserialize(thesis_data("hammer_beam", "fixtures",
+    "pc_results_2026-12-01", "A", "fits", "beam_tr",
+    "fit_p7_m4_d1_cap240.jls"))
+for (new, old) in zip(fit.scores, stored.scores)
+    println(rpad(new[1], 42),
+        "relative error ", round(new[3]; sigdigits = 5),
+        ", stored ", round(old[3]; sigdigits = 5))
+end</pre>
+    <p class="prints">It prints</p>
+<pre class="code output">test_mesh_m_pair_0.30_0.70_a0.1_d1        relative error 0.029847, stored 0.029847
+test_mesh_m_pair_0.30_0.70_a0.2_d0.5      relative error 0.064451, stored 0.064451
+test_mesh_m_single_0.50_a0.05             relative error 0.011978, stored 0.011978
+test_mesh_m_single_0.50_a0.2              relative error 0.0093569, stored 0.0093569</pre>
+    <p>In the names, <code class="nolink">single</code> is one impact and <code class="nolink">pair</code> two, followed by their
+    rounded positions along the span; <code class="nolink">a</code> grows with the size of the impact. The error of the prediction lies between 0.94 % and 6.4 %, measured against the velocities without noise.</p>
+    <div class="adm note">
+      <div class="adm-head">Your last digits may differ</div>
+      <div class="adm-body"><p>The refinement consists of many operations, so its round-off errors differ between computers. On another computer the four errors
+      were 0.029847, 0.064397, 0.011974 and 0.0093512. Two significant digits should agree.</p></div>
+    </div>
+
+    <p>The model’s prediction of each of these records:</p>
+    <div class="fig">
+      <iframe class="live" src="assets/hammer_beam/explore.html" title="The identified model on the test records: hammer forces, velocity at the three sensors and relative error" loading="lazy"></iframe>
+      <div class="fig-cap"><span class="lab">FIG · 03</span>
+        The identified model on each test record, none of them used in the identification. The controls select a stored run;
+        the error over the whole record is shown above the curves. In the names, $a$ grows with the size of the impact.</div>
+    </div>
+
+    <h2 id="predict">One test record</h2>
+    <p>To predict, the model needs the forces only. This is the test record with two impacts and the largest velocity, the one of the
+    second figure:</p>
+<pre class="code julia">record = argmax(r -&gt; maximum(abs, r.C),
+    [r for r in tests if occursin("pair", r.name)]);
+y = simulate(fit.model, record.path)</pre>
+    <p><code class="nolink">y</code> has one row per sensor, like <code class="nolink">record.Y</code>. The script also writes both to a
+    CSV file and, if Python with numpy and matplotlib is there, draws the second figure.</p>
+
+    <div class="fig">
+      <iframe src="assets/hammer_beam/test_record.html" title="A test record: the two forces, the midspan velocity, ten milliseconds of it enlarged, and its power spectral density" class="tall" loading="lazy"></iframe>
+      <div class="fig-cap"><span class="lab">FIG · 04</span>
+        Two impacts, at 0.31 and 0.69 of the span (L), a layout absent from the training records. The identified model
+        reproduces the midspan velocity after the second impact (“10 to 20 ms”), whereas a linear model identified on all
+        records overestimates most of its peaks. In the spectrum, the linear model's peak at the first mode is 5.5 times too
+        high, and near 760 Hz it has a peak that the full model does not have; the one of the identified model there is about eight
+        times lower. The model shown comes from the study of thirty
+        draws described below, in which the damping is bounded, and it is the draw of median error. Its error differs from the
+        one printed above, which is that of this page's own draw, over all three sensors. Hover to read values; click a legend entry to hide its curve.</div>
+    </div>
+
+    <p>The same record on the mesh:</p>
+    <div class="fig">
+      <iframe class="live" src="assets/hammer_beam/playback.html" title="The motion of the beam under two impacts, played on its mesh" loading="lazy"></iframe>
+      <div class="fig-cap"><span class="lab">FIG · 05</span>
+        The beam during the test record with two impacts. The first 40 ms are shown. The beam is drawn from the first three
+        bending shapes of its mesh, combined so that they pass through the model's motion at the three sensors, and magnified
+        by the factor given below the figure. Press play, or drag over the curves to move in time; drag the beam to rotate it.</div>
+    </div>
+
+    <h2 id="masters" data-toc="How many masters?">How many masters?</h2>
+    <p>This page uses one draw of the records and prescribes four masters, so its four validation records are not used. A fuller study repeats the identification over thirty draws, from a
+    larger pool of records, and lets the validation records choose the number of masters. It also bounds the damping: inside the
+    trained amplitudes, the damping of each master stays above half its value at small amplitude. This page does not run that study;
+    figures 4, 6 and 7 show its results.</p>
+
+    <div class="fig">
+      <iframe src="assets/hammer_beam/error_by_masters.html" title="Validation loss and test error against the number of masters, for thirty draws of the records" class="tall" loading="lazy"></iframe>
+      <div class="fig-cap"><span class="lab">FIG · 06</span>
+        Thirty draws of the records: small markers are single draws, large markers their median. The linear model occupies the
+        first column (0 masters), and its median continues as a horizontal line. In brackets: the number of draws whose
+        validation records select that number of masters. Hover over a marker to read its draw and its value; click a legend
+        entry to hide its markers.</div>
+    </div>
+
+    <p>From three to four masters the median error on the stored test records falls by nearly an order of magnitude. A pair that is not a master has one fixed frequency, so it cannot reproduce a frequency that depends on the amplitude. The median validation loss is
+    lowest at four masters.</p>
+
+    <h2 id="learned" data-toc="What a master learns">What a master learns</h2>
+    <div class="fig">
+      <iframe src="assets/hammer_beam/masters_frequency_and_damping.html" title="Change of frequency and damping ratio of the first master against the amplitude, for the beam and for the tower" class="tall" loading="lazy"></iframe>
+      <div class="fig-cap"><span class="lab">FIG · 07</span>
+        Frequency and damping of the beam's first bending master against the amplitude (solid), over thirty draws. The dashed
+        lines are the tower, another tutorial. The amplitude is divided by the largest one in the training records (dotted
+        line). For the beam this is 0.88 m/s at 0.25 of the span, the median over the draws. The tab “beam” shows the thirty
+        draws individually; the damping is positive in all of them. Hover to read values; click a legend entry to hide its curve.</div>
+    </div>
+    <p>The identified frequency rises with the amplitude, as it does in the free decays of the full model; in one of the thirty draws it falls. The median follows the blue
+    line, the same curve computed from the equations without records. The decays lie above both: by 0.1 to 0.4 percentage points
+    of the median between 0.4 and 0.72 of the largest trained amplitude, and by 1.1 and 1.4 points at the two larger amplitudes. The
+    median damping ratio stays between 0.0099 and 0.0102 up to the dotted line, within the range of the decays, 0.0085 to 0.0107.</p>
+    <div class="adm warn">
+      <div class="adm-head">A limit</div>
+      <div class="adm-body">
+        <p>The model is valid only for the amplitudes that its training records contain.</p>
+      </div>
+    </div>
+
+    <h2 id="cost">The cost</h2>
+    <p>In the run timed for this page the refinement took 51.9 s and the whole script 119 s, with compilation and without plots.
+    The full model has 4 977 unknowns; the identified model replaces it by four master pairs and three convolutions per hammer.</p>
+
+    <h2 id="change">To change</h2>
+    <ul>
+      <li><strong>Other forces.</strong> <code class="nolink">simulate(fit.model, path)</code> takes any impulses at the
+      three positions: the time step in the first row of <code class="nolink">path</code>, the impulses in the others.</li>
+      <li><strong>Your own records.</strong> Give <code class="nolink">fit_context</code> a vector of named tuples like those of
+      <code class="nolink">beam_records</code>.</li>
+      <li><strong>Another number of masters.</strong> <code class="nolink">fit_task(context, 7, 2, 1, 240)</code> identifies two
+      masters instead of four. Draws 2, 3 and so on take another split of the records and another noise.</li>
+      <li><strong>Masters you choose.</strong> Give <code class="nolink">fit_task</code> the keyword
+      <code class="nolink">chosen_masters</code>, a list of pairs as the linear start numbers them. This run took pairs 6, 1, 4
+      and 2.</li>
+    </ul>
+
+    <h2 id="recap">Recap</h2>
+    <ul>
+      <li>The model comes from the hammer forces and three velocity records, without the equations of the beam.</li>
+      <li>It integrates four master pairs with cubic terms and keeps the other three pairs as convolutions of the forces.</li>
+      <li>It is integrated from rest, with the forces as its only input. On four test records, not used in the identification, its error is between 0.94 % and 6.4 %.</li>
+      <li>It is valid only for the amplitudes that its training records contain.</li>
+    </ul>
+
+    <h2 id="next">Next</h2>
+    <ul>
+      <li><a class="inline" href="tower_identification.html">Tower identified</a>: one master and one sensor, under base motion.</li>
+      <li><a class="inline" href="swimmer.html">Swimmer</a>: identification on a small structure with two sensors.</li>
+    </ul>
+
+    <p class="reference">Further reading: the master's thesis this package was written for treats this beam over thirty draws of the records. See <a class="inline" href="../publications.html">Publications</a>.</p>
+
+    <!-- previous and next: filled from the list in tutorial-nav.js -->
+    <div id="page-nav" class="page-nav"></div>
+
+  </main>
+
+  <aside class="docs-toc">
+    <h5>On this page</h5>
+    <ul id="toc-list"></ul>
+    <h5 style="margin-top:32px;">Links</h5>
+    <ul>
+      <li><a href="https://github.com/Paulomen2712/MORFETransients.jl/tree/main/examples/hammer_beam" target="_blank" rel="noopener">Example folder ↗</a></li>
+      <li><a href="../documentation.html">Documentation</a></li>
+    </ul>
+  </aside>
+
+</div>
+<footer id="site-footer" class="foot" data-base="../"></footer>
+<script src="../assets/footer.js"></script>
+</div>
+
+<script src="../assets/highlight.js"></script>
+<script src="assets/tutorial.js"></script>
+</body>
+</html>

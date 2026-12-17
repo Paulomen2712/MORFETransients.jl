@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Tower identified · MORFETransients.jl</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@300;400;500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" />
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]})"></script>
+<link rel="stylesheet" href="../assets/site.css" />
+<link rel="stylesheet" href="../assets/docs.css" />
+</head>
+<body class="docs-page">
+
+<div class="site">
+
+<nav id="site-nav" class="nav" data-base="../" data-active="tutorials/index.html"></nav>
+<script src="../assets/nav.js"></script>
+
+<div class="docs-shell">
+
+  <aside id="tutorial-nav" class="docs-side tutorial-side" data-active="tower_identification.html"></aside>
+  <script src="assets/tutorial-nav.js"></script>
+
+  <main class="docs-main">
+
+    <div class="crumbs">
+      <a href="../index.html">MORFETransients.jl</a>
+      <span class="sep">/</span>
+      <a href="index.html">Tutorials</a>
+      <span class="sep">/</span>
+      <span>Tower identified</span>
+    </div>
+
+    <div style="display:flex; gap:10px; margin-bottom:14px; flex-wrap:wrap;">
+      <span class="tag"><span class="tag-dot" style="background:var(--jl-blue)"></span> IDENTIFICATION</span>
+      <span class="tag" style="color:var(--ink-3);">ABOUT 1.5 MIN · READS 8 MB OF DATA</span>
+    </div>
+
+    <h1 id="overview">Tower identified</h1>
+    <p class="lede">
+      A television tower is shaken at its base, and one sensor records the drift of its tip. From these records alone, this page
+      identifies a reduced model with one master, then predicts fifteen test records.
+    </p>
+
+    <div class="fig">
+      <iframe class="tall" src="assets/tower_identification/response.html" title="The ground acceleration, the tip drift and the running relative error on the test motion GM14: measured, and predicted by the identified model" loading="lazy"></iframe>
+      <div class="fig-cap"><span class="lab">FIG · 01</span>
+        GM14, a ground motion not used in the identification: the ground acceleration, the tip drift and the relative error
+        over a moving window of one period of the first mode. The identified model receives the ground acceleration only, and
+        its drift coincides with the measured one. “Zoom” enlarges the lighter band around the largest drift. Hover to read
+        values; click a legend entry to hide its curve. The error is computed against the measurement with its noise of
+        1&nbsp;%, so it is larger than the one in the table further down, which is against the noise-free drift. Values are at
+        full size; the script writes the same run for the model 624 times smaller, in millimetres and milliseconds.</div>
+    </div>
+
+    <div class="adm tip">
+      <div class="adm-head">Run this page</div>
+      <div class="adm-body">
+        <p>Level: identification. Run time: about 1.5 minutes. The page reads 8 MB of stored data.
+        Julia downloads the data of all the examples once, at the first run that needs them. Set the examples up once (see <a class="inline" href="installation.html">Installation</a>), then run the script:</p>
+<pre class="code shell" style="margin-top:10px;">julia examples/setup.jl
+julia --project=examples examples/tower/walkthrough_identification.jl</pre>
+        <p style="margin-top:10px;">New to identification? The <a class="inline" href="hammer_beam.html">hammer beam</a> page explains
+        what it means here and how the steps work. This page is shorter on both.</p>
+      </div>
+    </div>
+
+    <h2 id="covers">What this tutorial covers</h2>
+    <ul>
+      <li>Identifying a structure under base motion from one load and one sensor.</li>
+      <li>A master whose damping rises with the amplitude, which a linear model cannot reproduce.</li>
+      <li>Testing on kinds of motion that differ from the training records.</li>
+    </ul>
+
+    <h2 id="structure">The tower and its records</h2>
+    <p>Horizontal base motion bends the tower. At large amplitude its damping rises, while its frequency barely changes. It is the
+    tower of the <a class="inline" href="tower.html">television tower</a> page, on a coarser mesh. The full model only makes the
+    records; the identification does not use its equations.</p>
+    <div class="table-wrap"><table class="mi">
+      <thead><tr><th>quantity</th><th>value</th></tr></thead>
+      <tbody>
+        <tr><td>tower</td><td>140 m high, with a heavy ball near the top</td></tr>
+        <tr><td>material</td><td>$E$ = 160 GPa, $\nu$ = 0.22, $\rho$ = 2 320 kg/m³</td></tr>
+        <tr><td>first mode</td><td>bending, 0.358 Hz (on the finer mesh of the other page)</td></tr>
+        <tr><td>full model</td><td>1 512 unknowns, the ball as added mass; it made the records</td></tr>
+        <tr><td>load</td><td>the horizontal ground acceleration</td></tr>
+        <tr><td>sensor</td><td>the tip drift, with noise of 1 % of its rms</td></tr>
+        <tr><td>readings</td><td>400 per period of the first mode</td></tr>
+      </tbody>
+    </table></div>
+    <p>Every record starts from rest. The records have three uses:</p>
+    <ul>
+      <li><strong>Ten random motions</strong>: a random draw takes six to train and leaves four to validate.</li>
+      <li><strong>Four strong motions</strong>, which always train: the ground motions GM15 and GM16, each at 1.5 and 3 times its
+      size. They extend the training to large amplitudes.</li>
+      <li><strong>Fifteen test records</strong>: random motion at three levels, other ground motions, pulses, a burst and a shock.
+      GM15 and GM16 at their own size are among them, so these two are not independent of the training.</li>
+    </ul>
+
+    <div class="fig">
+      <iframe class="tall" src="assets/tower_identification/training_records.html" title="The ten training records of one draw: the ground acceleration above the tip drift, for six random motions and for GM15 and GM16 at two sizes" loading="lazy"></iframe>
+      <div class="fig-cap"><span class="lab">FIG · 02</span>
+        The ten training records of one draw, at full size: the ground acceleration (top) and the tip drift (bottom). One tab
+        holds the six random motions, eight periods of the first mode long; the other holds GM15 and GM16 scaled by 1.5 and 3,
+        six periods long. All panels share the same axes; GM15 scaled by 3 gives the largest drift, 17 m. Hover to read
+        values; click a record to isolate it.</div>
+    </div>
+
+<pre class="code julia">include(joinpath(@__DIR__, "..", "common", "Walkthrough.jl"))
+need_thesis_data(@__FILE__)     # the stored data, downloaded at the first run
+include(joinpath(@__DIR__, "identify.jl"))
+
+R = tower_records();
+tests = [[r for r in R.records if r.split == "test"]; R.aside]
+println(count(r -&gt; r.split != "test", R.records), " random motions, ",
+    length(R.strong), " strong motions, ", length(tests), " test records")</pre>
+    <p class="prints">It prints</p>
+<pre class="code output">10 random motions, 4 strong motions, 15 test records</pre>
+    <p><code class="nolink">tower_records</code>, in <a class="inline" href="https://github.com/Paulomen2712/MORFETransients.jl/blob/main/examples/tower/identification_records.jl" target="_blank" rel="noopener"><code class="nolink">identification_records.jl</code></a>, reads the records. Each is a named tuple
+    with the fields described on the <a class="inline" href="hammer_beam.html#structure">hammer beam</a> page. The load is stored as
+    impulses: the ground acceleration summed between two readings.</p>
+
+    <h2 id="model" data-toc="The form of the model">The form of the model</h2>
+    <p>The model has five mode pairs. One is the master, $z_1$. With the ground acceleration $a(t)$ it follows</p>
+    <div class="math-block">$$ \dot z_1 = \lambda_1 z_1 + R\, z_1 |z_1|^2 + G\, a(t) $$</div>
+    <p>The cubic term lets the frequency and the damping of the master follow its amplitude. The other four pairs stay linear. Each is a
+    convolution of the ground acceleration with one fixed rate $\lambda_j$:</p>
+    <div class="math-block">$$ \mathcal Z_j(t) = \int_0^t e^{\lambda_j(t-s)}\, a(s)\,\mathrm ds, \qquad \widehat y = 2\,\mathrm{Re}\Bigl[ W_1 z_1 + \sum_{j=2}^{5} W_j\, \mathcal Z_j \Bigr] $$</div>
+    <p>$\widehat y$ is the predicted tip drift. The model is integrated from rest over the whole record, with the ground acceleration as its only input; the measured drift is not used to correct it.</p>
+
+    <h2 id="fit">The master and the identification</h2>
+<pre class="code julia">folder = mkpath(joinpath(@__DIR__, "out", "walkthrough",
+    "fit_" * Libc.strftime("%Y%m%d_%H%M%S", time())))
+context = fit_context("tower", R.records;
+    R.strong, R.aside, out = folder, worker = "walkthrough")
+fit_task(context, 5, 1, 1, 60)  # pairs, masters, draw, cap per parameter
+fit = deserialize(joinpath(folder, "fit_p5_m1_d1_cap60.jls"))
+λ = fit.model.λ[1]
+println("master: damping ratio ", round(-real(λ) / abs(λ); digits = 4),
+    " at small amplitude; ", fit.parameters, " parameters, ",
+    fit.nfev, " evaluations")</pre>
+    <p><code class="nolink">fit_task</code>, in <a class="inline" href="https://github.com/Paulomen2712/MORFETransients.jl/blob/main/examples/common/IdentifyDeclaredMasters.jl" target="_blank" rel="noopener"><code class="nolink">IdentifyDeclaredMasters.jl</code></a>, takes the same three steps as on the
+    hammer beam:</p>
+    <ul>
+      <li><a class="doc-link" href="../documentation.html#Identification-identify_linear_start"><code>identify_linear_start</code></a> identifies a linear model of five pairs.</li>
+      <li><a class="doc-link" href="../documentation.html#Identification-masters_by_share"><code>masters_by_share</code></a> orders the pairs by their share of the response. The first one, the first bending mode, has a
+      share of 0.998 and becomes the master. The next has 0.00149.</li>
+      <li><a class="doc-link" href="../documentation.html#Identification-refine"><code>refine</code></a> adjusts all parameters together, to lower the error of the prediction over the training records.</li>
+    </ul>
+    <p class="prints">It prints, after its progress lines</p>
+<pre class="code output">master: damping ratio 0.0111 at small amplitude; 22 parameters, … evaluations</pre>
+    <p>The last argument of <code class="nolink">fit_task</code> caps the evaluations of the error at 60 per parameter. Their number is left out here, because it differs between computers. The test errors below agree to five digits or more.</p>
+
+    <h2 id="test">Fifteen test records</h2>
+    <p><code class="nolink">fit.scores</code> holds the relative error of the prediction on each test record, measured against the drift
+    without noise. The script prints it beside the error of a stored identification of the same draw, so that you can check your own
+    run. The two agree to three digits on all fifteen records.</p>
+    <div class="table-wrap"><table class="mi">
+      <thead><tr><th>record</th><th>what it is</th><th>relative error</th></tr></thead>
+      <tbody>
+        <tr><td>bw_a020_01</td><td>random motion, 0.57 of the trained level</td><td>0.0104583</td></tr>
+        <tr><td>bw_a020_02</td><td>the same level</td><td>0.0149171</td></tr>
+        <tr><td>bw_a050_01</td><td>random motion, 1.43 times the trained level</td><td>0.0128776</td></tr>
+        <tr><td>bw_a050_02</td><td>the same level</td><td>0.0133191</td></tr>
+        <tr><td>bw_te01</td><td>random motion, trained level</td><td>0.00899468</td></tr>
+        <tr><td>bw_te02</td><td>the same level</td><td>0.00983718</td></tr>
+        <tr><td>fomA_sb_w0.90</td><td>burst</td><td>0.0123791</td></tr>
+        <tr><td>gm14_2T1</td><td>ground motion GM14, short window</td><td>0.00848544</td></tr>
+        <tr><td>gm14_6T1</td><td>ground motion GM14, long window</td><td>0.011892</td></tr>
+        <tr><td>pulse_pulse1</td><td>pulse</td><td>0.00373427</td></tr>
+        <tr><td>pulse_pulse3</td><td>pulse</td><td>0.00459523</td></tr>
+        <tr><td>shock_pulse2_x4.00</td><td>shock</td><td>0.00406534</td></tr>
+        <tr><td>gm10_6T1_x1.0</td><td>ground motion GM10</td><td>0.0606687</td></tr>
+        <tr><td>gm15_6T1</td><td>GM15 at its own size (trained at 1.5 and 3 times)</td><td>0.00573395</td></tr>
+        <tr><td>gm16_6T1</td><td>GM16 at its own size (trained at 1.5 and 3 times)</td><td>0.024991</td></tr>
+      </tbody>
+    </table></div>
+    <p>With one master and 22 parameters, the error of the tip drift is at most 1.5 % on thirteen of the fifteen records. The error is 2.5 % on GM16 and
+    6.1 % on GM10.</p>
+
+    <p>The model’s prediction of each test record:</p>
+    <div class="fig">
+      <iframe class="live" src="assets/tower_identification/explore.html" title="The identified tower on its test records: ground acceleration, tip drift and relative error" loading="lazy"></iframe>
+      <div class="fig-cap"><span class="lab">FIG · 03</span>
+        The identified model on each test record, none of them used in the identification. The controls select a stored run;
+        the error over the whole record is shown above the curves. Values are at full size.</div>
+    </div>
+
+    <h2 id="predict">One test record</h2>
+    <p>The first figure shows the long window of GM14. To predict it, the model needs the ground motion only:</p>
+<pre class="code julia">record = only(r for r in tests if r.name == "gm14_6T1");
+h = record.t[2] - record.t[1]
+y = simulate(fit.model, record.path)</pre>
+    <p><code class="nolink">record.path</code> has the time step in its first row and the impulses of the ground acceleration in its
+    second. The script also writes the histories to a CSV file and, if Python with numpy and matplotlib is there, draws the figure.</p>
+
+    <h2 id="learned" data-toc="What the master learns">What the master learns</h2>
+
+    <div class="fig">
+      <iframe class="tall" src="assets/hammer_beam/masters_frequency_and_damping.html" title="Change of frequency and damping ratio of the first master against the amplitude, for the tower and for the beam" loading="lazy"></iframe>
+      <div class="fig-cap"><span class="lab">FIG · 04</span>
+        Frequency and damping of the identified first master against the amplitude. Dashed lines and open points: the tower;
+        solid lines: the hammer beam. Purple: the identified master, median of ten draws for the tower and of thirty for the beam. Blue: computed from the equations,
+        without records. Points: free decays of the full model. The amplitude is divided by the largest one in the training
+        records (dotted line), 17 m of tip drift at full size. The tab “tower” shows the ten draws individually. Hover to read
+        values; click a legend entry to hide its curve.</div>
+    </div>
+
+    <p>The tower's master keeps its frequency, and its damping rises with the amplitude. The free decays of the full model and the
+    computation from the equations show the same.</p>
+
+    <h2 id="others" data-toc="One draw and ten">One draw and ten, and linear models</h2>
+    <p>This page runs one draw. The next figure comes from a larger study, which this page does not run. It repeats the
+    identification over ten draws, tests it on more motions, and compares it with other models identified from the same tower. The
+    linear model of all records is identified on every training record, the linear model of the low records on those of low amplitude
+    only.</p>
+
+    <div class="fig">
+      <iframe class="tall" src="assets/tower_identification/error_by_masters.html" title="Relative error of the tip drift for each kind of test record, for identified models with one and two masters, for linear models and for two other methods" loading="lazy"></iframe>
+      <div class="fig-cap"><span class="lab">FIG · 05</span>
+        Relative error of the tip drift for each kind of test record: the marker is the median, the bar the range over ten
+        draws. Left: ground motions not used in the identification. Open diamonds: the model of this page, with one master.
+        Filled circles: two masters. Open circles: one master, identified from random motions only. ARX and fastSSM are two
+        other identification methods; fastSSM was applied to the free decays only, with three noise seeds. “Thirty others” are
+        thirty further ground motions. Hover over a marker to read its median and range; click a legend entry to hide its
+        markers.</div>
+    </div>
+
+    <ul>
+      <li>On random motion off the trained level, the error of the identified model is several times smaller than that of the linear model of the low records. The linear model has one fixed damping; the damping of the master changes with the amplitude, as that of the tower does.</li>
+      <li>On both windows of GM14 the two models have about the same error.</li>
+      <li>On motions with the shape of GM10, the model with one master has a larger error than the linear model of the low records. With a second master the two errors are about equal.</li>
+    </ul>
+    <div class="adm warn">
+      <div class="adm-head">The range</div>
+      <div class="adm-body"><p>The damping of the master is identified only up to the largest amplitude in the training records. The strong
+      motions matter for this: from random records alone, the identification keeps a master in only about half the draws.</p></div>
+    </div>
+
+    <h2 id="cost">The cost</h2>
+    <p>In the run timed for this page the refinement took 19.0 s and the whole script 82 s, with compilation and without plots.</p>
+
+    <h2 id="change">To change</h2>
+    <ul>
+      <li><strong>Another base motion.</strong> <code class="nolink">simulate(fit.model, path)</code> takes any: the time step in the
+      first row of <code class="nolink">path</code>, the impulses of the acceleration in the second.</li>
+      <li><strong>Two masters.</strong> <code class="nolink">fit_task(context, 5, 2, 1, 60)</code> identifies a model with two masters.
+      The result is in <code class="nolink">fit_p5_m2_d1_cap60.jls</code>.</li>
+      <li><strong>No master.</strong> <code class="nolink">fit_task(context, 5, 0, 1, 60)</code> gives the linear model of all
+      records.</li>
+      <li><strong>Another draw.</strong> The fourth argument of <code class="nolink">fit_task</code> sets another split of the random
+      motions and another noise.</li>
+    </ul>
+
+    <h2 id="recap">Recap</h2>
+    <ul>
+      <li>One master with a cubic term, four convolutions and 22 parameters model the tip drift from the ground acceleration alone.</li>
+      <li>The model is integrated from rest, with the ground acceleration as its only input. Its error is at most 1.5 % on thirteen of fifteen test records, and 6.1 % on the
+      worst.</li>
+      <li>The damping of the master rises with the amplitude; a linear model cannot reproduce this.</li>
+      <li>It is valid only for the amplitudes that its training records contain.</li>
+    </ul>
+
+    <h2 id="next">Next</h2>
+    <ul>
+      <li><a class="inline" href="hammer_beam.html">Hammer beam</a>: four masters, three loads and three sensors.</li>
+      <li><a class="inline" href="tower.html">Television tower</a>: the same tower reduced from its equations.</li>
+      <li><a class="inline" href="chain_moments.html">Mean and variance of a chain</a>: a structure under a random load.</li>
+    </ul>
+
+    <p class="reference">Further reading: the master's thesis this package was written for identifies this tower over ten draws, and under a recorded earthquake. See <a class="inline" href="../publications.html">Publications</a>.</p>
+
+    <!-- previous and next: filled from the list in tutorial-nav.js -->
+    <div id="page-nav" class="page-nav"></div>
+
+  </main>
+
+  <aside class="docs-toc">
+    <h5>On this page</h5>
+    <ul id="toc-list"></ul>
+    <h5 style="margin-top:32px;">Links</h5>
+    <ul>
+      <li><a href="https://github.com/Paulomen2712/MORFETransients.jl/tree/main/examples/tower" target="_blank" rel="noopener">Example folder ↗</a></li>
+      <li><a href="../documentation.html">Documentation</a></li>
+    </ul>
+  </aside>
+
+</div>
+<footer id="site-footer" class="foot" data-base="../"></footer>
+<script src="../assets/footer.js"></script>
+</div>
+
+<script src="../assets/highlight.js"></script>
+<script src="assets/tutorial.js"></script>
+</body>
+</html>

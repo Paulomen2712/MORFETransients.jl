@@ -1,0 +1,61 @@
+name: CI
+on:
+  push:
+    branches: [main]
+    tags: ['*']
+  pull_request:
+  workflow_dispatch:
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  test:
+    name: Julia ${{ matrix.version }} on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ['1.11', '1.12']
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: julia-actions/setup-julia@v2
+        with:
+          version: ${{ matrix.version }}
+      - uses: julia-actions/cache@v2
+      - name: Instantiate the test environment
+        # the Manifests were made with Julia 1.12; on 1.11 they are resolved again first
+        run: julia --project=test -e "using Pkg; VERSION < v\"1.12\" && Pkg.resolve(); Pkg.instantiate()"
+      - name: The package's default suite
+        run: julia --project=test test/runtests.jl
+      - name: The plain-words package's suite
+        run: julia --project=test lib/MORFETransientsWords/test/runtests.jl
+  groups:
+    # the groups the default suites leave out: Chapter 7's identification (fit), the results of the thesis (results), the
+    # full-model reference (slow), the arch's comparisons (FEM_GATES, under the examples' environment) and the library's slow mode
+    name: Every test group (Julia 1.12 on ubuntu-latest)
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: julia-actions/setup-julia@v2
+        with:
+          version: '1.12'
+      - uses: julia-actions/cache@v2
+      - name: Instantiate the test and examples environments
+        run: |
+          julia --project=test -e "using Pkg; Pkg.instantiate()"
+          julia --project=examples -e "using Pkg; Pkg.instantiate()"
+      - name: fit (Chapter 7's identification)
+        run: julia --project=test test/runtests.jl fit
+      - name: results
+        run: julia --project=test test/runtests.jl results
+      - name: slow (the full-model reference)
+        run: julia --project=test test/FullOrderReference/runtests.jl
+      - name: FEM (the arch's comparisons)
+        run: julia --project=examples test/runtests.jl
+        env:
+          FEM_GATES: '1'
+      - name: The plain-words package's slow mode
+        run: julia --project=test lib/MORFETransientsWords/test/runtests.jl slow

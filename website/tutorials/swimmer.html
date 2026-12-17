@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Swimmer · MORFETransients.jl</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@300;400;500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" />
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]})"></script>
+<link rel="stylesheet" href="../assets/site.css" />
+<link rel="stylesheet" href="../assets/docs.css" />
+</head>
+<body class="docs-page">
+
+<div class="site">
+
+<nav id="site-nav" class="nav" data-base="../" data-active="tutorials/index.html"></nav>
+<script src="../assets/nav.js"></script>
+
+<div class="docs-shell">
+
+  <aside id="tutorial-nav" class="docs-side tutorial-side" data-active="swimmer.html"></aside>
+  <script src="assets/tutorial-nav.js"></script>
+
+  <main class="docs-main">
+
+    <div class="crumbs">
+      <a href="../index.html">MORFETransients.jl</a>
+      <span class="sep">/</span>
+      <a href="index.html">Tutorials</a>
+      <span class="sep">/</span>
+      <span>Swimmer</span>
+    </div>
+
+    <div style="display:flex; gap:10px; margin-bottom:14px; flex-wrap:wrap;">
+      <span class="tag"><span class="tag-dot" style="background:var(--jl-blue)"></span> IDENTIFICATION</span>
+      <span class="tag" style="color:var(--ink-3);">ABOUT 50 S · READS 2.4 MB OF DATA</span>
+    </div>
+
+    <h1 id="overview">Swimmer</h1>
+    <p class="lede">
+      Two torques bend the joints of a small swimmer, and its final position depends on which torque acts first. This page identifies
+      its displacement from records of the torques and of two sensors.
+    </p>
+
+    <div class="fig">
+      <iframe src="assets/swimmer/mechanism.html" title="The three links of the swimmer bending under two torques, with the torques, the joint angles and the net displacement over time" loading="lazy"></iframe>
+      <div class="fig-cap"><span class="lab">FIG · 01</span>
+        The swimmer on one test record. The two torques (green arcs) bend the joints, and the middle link oscillates and
+        drifts. The net displacement is magnified 200 times, the angles 2 times. The identified model predicts the net
+        displacement only, so its swimmer is drawn with the full model's angles. Press play, or drag over the curves to move
+        in time; the buttons select the model.</div>
+    </div>
+
+    <div class="fig">
+      <iframe class="tall" src="assets/swimmer/response.html" title="The two torques, the net displacement of the swimmer on a test record, measured and predicted by the identified model, and the running relative error" loading="lazy"></iframe>
+      <div class="fig-cap"><span class="lab">FIG · 02</span>
+        The two torques, the net displacement on a test record not used in the identification, and the relative error over a
+        moving window of one stroke period. The identified model receives the two torques only. “Zoom” enlarges the lighter
+        band. The torques are divided by the stiffness of the joints and therefore read as angles. The error curve is against
+        the measurement with its noise; the errors printed further down are against the noise-free displacement, medians over
+        each kind of record. Hover to read values; click a legend entry to hide its curve.</div>
+    </div>
+
+    <div class="adm tip">
+      <div class="adm-head">Run this page</div>
+      <div class="adm-body">
+        <p>Level: identification. Run time: about 50 seconds. The page reads 2.4 MB of stored data.
+        Julia downloads the data of all the examples once, at the first run that needs them. Set the examples up once (see
+        <a class="inline" href="installation.html">Installation</a>), then run the script:</p>
+<pre class="code shell" style="margin-top:10px;">julia examples/setup.jl
+julia --project=examples examples/swimmer/walkthrough.jl</pre>
+      </div>
+    </div>
+
+    <p>As on the <a class="inline" href="hammer_beam.html">hammer beam</a> page, the model is found from recorded loads and sensors
+    alone; that page explains what identification means. Two things differ here. The swimmer does not oscillate, so there is no
+    master. And its displacement needs convolutions of two loads, one inside the other.</p>
+
+    <h2 id="covers">What this tutorial covers</h2>
+    <ul>
+      <li>Reading decay rates from one sensor with <a class="doc-link" href="../documentation.html#Identification-identify_linear_part"><code>identify_linear_part</code></a>.</li>
+      <li>Identifying a model without masters, in one least-squares solve, with <a class="doc-link" href="../documentation.html#Identification-identify"><code>identify</code></a>.</li>
+      <li>Why the order of two loads matters, and which terms depend on it.</li>
+      <li>Testing the model on kinds of load it was not trained on.</li>
+    </ul>
+
+    <h2 id="structure">The structure and its loads</h2>
+    <p>Three links move in a fluid without inertia (Stokes flow, as in Purcell, “Life at low Reynolds number”, 1977). Two torques
+    $u_1$, $u_2$ bend the two elastic joints by the angles $\theta_1$, $\theta_2$.</p>
+
+    <div class="fig">
+      <picture>
+        <source media="(max-width: 600px)" srcset="assets/swimmer/setup_narrow.svg" />
+        <img src="assets/swimmer/setup.svg" style="display:block; width:100%; height:auto;" alt="Sketch of the swimmer: three links, two elastic joints, two torques and two sensors" />
+      </picture>
+      <div class="fig-cap"><span class="lab">FIG · 03</span>
+        The swimmer. Green: the two torques $u_1$, $u_2$. White squares: the two measured quantities, the net displacement $x$
+        and the angle $\theta_1$ of the first joint.</div>
+    </div>
+
+    <p>To leading order in the angles, the equations are</p>
+    <div class="math-block">$$ G\,\dot\theta + k\,\theta = (u_1, u_2), \qquad \dot x = \theta^\mathsf{T} H\, \dot\theta $$</div>
+    <p>with $G$ the resistance of the fluid and of the joints' dampers, $k$ the stiffness of the joints and $H$ the coupling of
+    their motion to the net displacement $x$. The identification does not use them. They explain two properties of the response:</p>
+    <ul>
+      <li>The joints relax at two real rates, without oscillating.</li>
+      <li>The displacement is, to second order, the signed area that the two angles enclose. It therefore depends on the order of the torques, and a model linear in the torques cannot give it.</li>
+    </ul>
+
+    <h2 id="records">The records</h2>
+    <p>Each record holds the two torques, as impulses between two readings, and the two sensors, with noise of 1 % of their rms. Time
+    is in stroke periods $T$, with 40 readings per period. Each training record lasts $10\,T$. The records were computed
+    from the full model of the swimmer, so the displacement without noise is known too.</p>
+<pre class="code julia">include(joinpath(@__DIR__, "..", "common", "Walkthrough.jl"))
+need_thesis_data(@__FILE__)
+include(joinpath(@__DIR__, "identify_two_sensors.jl"))
+
+training, validation, tests = thesis_draw(1)
+println(
+    length(training), " training records, ",
+    length(validation), " validation records, ",
+    length(tests), " test records of the kinds ",
+    join(unique(r.cls for r in tests), ", "))</pre>
+    <p class="prints">It prints</p>
+<pre class="code output">16 training records, 4 validation records, 73 test records of the kinds noise, loops, pulse pairs, transients, area law</pre>
+    <p><code class="nolink">need_thesis_data</code> finds the stored data, or downloads them. The training records give the
+    coefficients. The validation records decide whether the model is kept. The test records are used once, at the end; they differ
+    from the training records in level, in the kind of load, or in both.</p>
+
+    <div class="fig">
+      <iframe class="tall" src="assets/swimmer/records.html" title="One training record of the swimmer, and one stroke period of all sixteen" loading="lazy"></iframe>
+      <div class="fig-cap"><span class="lab">FIG · 04</span>
+        One training record: the time integrals of the two torques, and the displacement without noise (white) and with it
+        (red, the noise magnified ten times). The second tab shows one stroke period of all sixteen training records, the
+        lighter band of the first. Hover to read values and the number of the record; click a legend entry to hide its curve.</div>
+    </div>
+
+    <h2 id="model" data-toc="The form of the model">The form of the model</h2>
+    <p>If both torques change sign, $x$ does not change: $x(-u_1, -u_2) = x(u_1, u_2)$. So $x$ has no linear part, and no rate can be
+    read from it. The angle $\theta_1$ is linear in the torques, and gives the rates. It decays without oscillating, so there is no
+    mode pair, no master and no reduced dynamics. The model of $x$ is a sum of three kinds of terms, each with one unknown
+    coefficient:</p>
+    <div class="table-wrap"><table class="mi">
+      <thead><tr><th>terms</th><th>kind</th><th>form</th></tr></thead>
+      <tbody>
+        <tr><td>6</td><td>convolution of one torque</td><td>$Z_i(t) = \int_0^t e^{\rho\,(t-s)}\, u_i(s)\,ds$</td></tr>
+        <tr><td>36</td><td>one convolution inside another</td><td>$\int_0^t e^{\rho\,(t-s)}\, Z_i(s)\, u_j(s)\,ds$</td></tr>
+        <tr><td>21</td><td>product of two convolutions</td><td>$Z_i(t)\, Z_j(t)$</td></tr>
+      </tbody>
+    </table></div>
+    <p>Each rate $\rho$, inside and outside, is zero or one of the two rates read from the angle. With two torques and three rates this makes 63 terms.</p>
+    <p>The nested convolutions with $\rho = 0$ outside do not decay. They give the final displacement, which depends on the order of the torques. The
+    products of decaying convolutions vanish once the joints have relaxed.</p>
+
+    <h2 id="identification">The identification</h2>
+    <p>The function <code class="nolink">two_sensor_fit</code>, in <a class="inline" href="https://github.com/Paulomen2712/MORFETransients.jl/blob/main/examples/swimmer/identify_two_sensors.jl" target="_blank" rel="noopener"><code class="nolink">identify_two_sensors.jl</code></a>, makes two calls to the
+    package. <code class="nolink">F</code> is the module <code class="nolink">MORFETransients.Identification</code>;
+    <code class="nolink">tr</code> and <code class="nolink">va</code> are the training and the validation records.</p>
+    <p>First, the two rates, from the angle alone: no mode pair, two real rates.</p>
+<pre class="code julia">reading(r, c) = (; t = r.t, Y = r.Y[c:c, :], path = r.path)
+linear = F.identify_linear_part([reading(r, 2) for r in tr];
+    pairs = 0, real_words = 2)</pre>
+    <p>Then, the 63 coefficients, from $x$ and these rates:</p>
+<pre class="code julia">x = [reading(r, 1) for r in tr]
+xv = [reading(r, 1) for r in va]
+spec = F.TruncationSpec(; word_degree = 2, master_degree = 0, ladder = [2],
+    rates = ComplexF64.(real.(linear.ρ)), search = :degree)
+fit = F.identify(x; low = x, high = x, validation = xv,
+    pairs = 0, real_words = 0,
+    sampling = :midpoint, spec, candidates = :spec, keep_rule = :raw,
+    returned = :last, log)</pre>
+    <ul>
+      <li><code class="nolink">word_degree = 2</code>: at most two torques are multiplied in one term.</li>
+      <li><code class="nolink">master_degree = 0</code>: no term contains a master, as there is none.</li>
+      <li><code class="nolink">rates</code>: the rates offered to the convolutions; zero is added to them.</li>
+      <li><code class="nolink">validation</code>: the records that accept or reject the 63 terms, all at once.</li>
+    </ul>
+    <p>The terms are linear in their coefficients, so one least-squares solve gives all of them. The walkthrough calls the
+    function:</p>
+<pre class="code julia">seconds = @elapsed fit = two_sensor_fit(training, validation)
+println("identified in ", round(seconds; digits = 0), " s: ", fit.terms,
+    " terms", fit.kept ? "" : " (rejected on the validation records)")
+println("the rates of the joints in the equations, for comparison only: ",
+    TRUE_RATES)</pre>
+    <p class="prints">It prints</p>
+<pre class="code output">identified in 41.0 s: 63 terms
+the rates of the joints in the equations, for comparison only: (-1.0, -2.3545)</pre>
+    <p>The time changes from computer to computer. The rates read from the noisy angle are in
+    <code class="nolink">fit.rates</code>:</p>
+    <div class="table-wrap"><table class="mi">
+      <thead><tr><th>rate</th><th>read from the angle</th><th>in the equations</th></tr></thead>
+      <tbody>
+        <tr><td>first</td><td>$-0.997/T$</td><td>$-1/T$</td></tr>
+        <tr><td>second</td><td>$-2.352/T$</td><td>$-2.3545/T$</td></tr>
+      </tbody>
+    </table></div>
+    <p>They are within 0.3 % and 0.1 % of the true ones. The training loss is $1.06\times10^{-4}$, about the square of the 1 %
+    noise. The validation loss falls from 1 to $1.6\times10^{-4}$, so the 63 terms are kept.</p>
+
+    <h2 id="test">Prediction of the test records</h2>
+    <p>The identified model is integrated from rest under the torques of each test record; the recorded $x$ is used only to measure the error. The error is relative
+    to the displacement without noise. The script prints the median over each kind of record:</p>
+<pre class="code julia">for kind in unique(r.cls for r in tests)
+    println(rpad(kind, 14),
+        "median relative error ",
+        round(median(error_on_x(fit.model, r)
+                     for r in tests if r.cls == kind); sigdigits = 2))
+end</pre>
+    <p class="prints">It prints</p>
+<pre class="code output">noise         median relative error 0.017
+loops         median relative error 0.0064
+pulse pairs   median relative error 0.023
+transients    median relative error 0.033
+area law      median relative error 0.0098</pre>
+    <p>The largest median is 3.3 %. With thirty other draws of the training records and of the noise, the median stays below 0.09 for
+    every kind, and the rates are read within 1.0 % and 0.4 % of the true ones. This page runs one draw only.</p>
+    <p>The script also writes one test record to a CSV file and, if Python with numpy and matplotlib is there, draws the second
+    figure.</p>
+
+    <h2 id="order" data-toc="The order of the two torques">The order of the two torques</h2>
+    <div class="fig">
+      <iframe class="tall" src="assets/swimmer/order_of_torques.html" title="Torques and displacement for two torque pulses in both orders and for a loop in both senses: full model, identified model, and a model of products only" loading="lazy"></iframe>
+      <div class="fig-cap"><span class="lab">FIG · 05</span>
+        Two torque pulses applied in both orders and, in the second tab, a closed loop of the torques traversed in both
+        directions. The number beside each curve is its final value: in the full model its sign changes with the order.
+        “Products only” is a model with products of two convolutions and no nested ones, identified from the same records.
+        Hover to read values; click a legend entry to hide its curve.</div>
+    </div>
+    <p>The identified model follows all four records, with errors of 0.0017 to 0.037. After the two pulses the full model ends at 47 µm
+    in one order and at −47 µm in the other. The model with products only ends at 243 and 262 µm: it does not distinguish the order of the pulses, and its error on the four records is 0.65 to 4.3. A nested convolution depends on the order of the two loads; a product of two convolutions does not.</p>
+
+    <h2 id="cost">The cost</h2>
+    <p>In the run quoted here the identification took 41.0 s and the whole script 54 s. The identified model then runs on any record of
+    torques without a full model.</p>
+
+    <h2 id="change">To change</h2>
+    <ul>
+      <li><strong>Other torques.</strong> <code class="nolink">F.simulate(fit.model, path)</code> takes a matrix with the time step in
+      its first row and the impulses of the two torques in rows 2 and 3.</li>
+      <li><strong>Your own records.</strong> Build the same named tuples (<code class="nolink">t</code>,
+      <code class="nolink">Y</code>, <code class="nolink">path</code>), with the displacement in row 1 of <code class="nolink">Y</code> and the angle in
+      row 2, and call <code class="nolink">two_sensor_fit</code>.</li>
+      <li><strong>Larger strokes.</strong> This model is of second order in the torques. At larger strokes it needs terms with more
+      than two of them.</li>
+    </ul>
+
+    <h2 id="recap">Recap</h2>
+    <ul>
+      <li>The rates come from the sensor that answers linearly, the angle. The displacement has no linear part, so its model uses the rates of the angle.</li>
+      <li>With two real rates there is no mode pair and no master: the model is a sum of 63 terms in the torques.</li>
+      <li>One least-squares solve gives the 63 coefficients, and the validation records decide whether they are kept.</li>
+      <li>Nested convolutions depend on the order of two loads. Products of convolutions do not.</li>
+    </ul>
+
+    <h2 id="next">Next</h2>
+    <ul>
+      <li><a class="inline" href="tower_identification.html">Tower identified</a>: a structure under ground motion, from one
+      sensor.</li>
+      <li><a class="inline" href="hammer_beam.html">Hammer beam</a>: identification with masters, three hammers and three
+      sensors.</li>
+    </ul>
+
+    <p class="reference">Further reading: the master's thesis this package was written for uses this swimmer to explain each step of the identification. See <a class="inline" href="../publications.html">Publications</a>.</p>
+
+    <!-- previous and next: filled from the list in tutorial-nav.js -->
+    <div id="page-nav" class="page-nav"></div>
+
+  </main>
+
+  <aside class="docs-toc">
+    <h5>On this page</h5>
+    <ul id="toc-list"></ul>
+    <h5 style="margin-top:32px;">Links</h5>
+    <ul>
+      <li><a href="https://github.com/Paulomen2712/MORFETransients.jl/tree/main/examples/swimmer" target="_blank" rel="noopener">Example folder ↗</a></li>
+      <li><a href="../documentation.html">Documentation</a></li>
+    </ul>
+  </aside>
+
+</div>
+<footer id="site-footer" class="foot" data-base="../"></footer>
+<script src="../assets/footer.js"></script>
+</div>
+
+<script src="../assets/highlight.js"></script>
+<script src="assets/tutorial.js"></script>
+</body>
+</html>

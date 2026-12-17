@@ -1,0 +1,37 @@
+# thesis.mplstyle -- the one plot style of the thesis (FIG, 28 Nov, FEEDBACK_PT Part S); loaded by figures/thesis_style.py.
+# Width = \textwidth = 455.24 pt = 16.0 cm (figure size set by the script); text 10 pt as the body, ticks and legend 9 pt.
+font.family: sans-serif
+font.sans-serif: TeX Gyre Heros, Nimbus Sans, Nimbus Sans L, Helvetica, Arial, DejaVu Sans
+mathtext.fontset: cm
+font.size: 10
+axes.labelsize: 10
+axes.titlesize: 10
+xtick.labelsize: 9
+ytick.labelsize: 9
+legend.fontsize: 9
+legend.frameon: False
+legend.handlelength: 2.2
+lines.linewidth: 1.2
+lines.markersize: 5
+axes.linewidth: 0.7
+axes.spines.top: False
+axes.spines.right: False
+axes.edgecolor: 444444
+axes.labelcolor: 000000
+xtick.color: 444444
+ytick.color: 444444
+xtick.labelcolor: 000000
+ytick.labelcolor: 000000
+xtick.direction: out
+ytick.direction: out
+xtick.major.size: 3
+ytick.major.size: 3
+axes.grid: False
+grid.color: DDDDDD
+grid.linewidth: 0.5
+axes.prop_cycle: cycler('color', ['000000', 'D62728', '1F77B4', '2CA02C', 'FF7F0E', '9467BD'])
+axes.formatter.use_mathtext: True
+figure.dpi: 150
+savefig.dpi: 300
+savefig.transparent: True
+pdf.fonttype: 42

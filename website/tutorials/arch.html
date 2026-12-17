@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Shallow arch · MORFETransients.jl</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@300;400;500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" />
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]})"></script>
+<link rel="stylesheet" href="../assets/site.css" />
+<link rel="stylesheet" href="../assets/docs.css" />
+</head>
+<body class="docs-page">
+
+<div class="site">
+
+<nav id="site-nav" class="nav" data-base="../" data-active="tutorials/index.html"></nav>
+<script src="../assets/nav.js"></script>
+
+<div class="docs-shell">
+
+  <aside id="tutorial-nav" class="docs-side tutorial-side" data-active="arch.html"></aside>
+  <script src="assets/tutorial-nav.js"></script>
+
+  <main class="docs-main">
+
+    <div class="crumbs">
+      <a href="../index.html">MORFETransients.jl</a>
+      <span class="sep">/</span>
+      <a href="index.html">Tutorials</a>
+      <span class="sep">/</span>
+      <span>Shallow arch</span>
+    </div>
+
+    <div style="display:flex; gap:10px; margin-bottom:14px; flex-wrap:wrap;">
+      <span class="tag"><span class="tag-dot" style="background:#d4a056"></span> MESH EXAMPLE</span>
+      <span class="tag" style="color:var(--ink-3);">ABOUT 2.5 MIN · READS 31 MB OF DATA</span>
+    </div>
+
+    <h1 id="overview">A shallow arch under a short pulse</h1>
+    <p class="lede">
+      A finite element model of a clamped arch, assembled with MORFEFerrite.jl and reduced inside the script, and loaded by a short force pulse at its
+      crown. Three master pairs and six kept slaves replace 4&nbsp;977 unknowns.
+    </p>
+
+    <div class="fig">
+      <iframe class="mesh" src="assets/arch/mesh.html" title="The mesh of the shallow arch: rotate it, select a mode and animate it" loading="lazy"></iframe>
+      <div class="fig-cap"><span class="lab">FIG · 01</span>
+        The mesh of the arch and the modes of the reduced model: the three masters and the six kept slaves. Drag to rotate.
+        Scroll with ctrl held, or pinch, to zoom. Select a mode to see its shape; “animate” sets it in motion, its amplitude
+        enlarged. Arrow: the load at the crown. White dot: the sensor.</div>
+    </div>
+
+    <div class="fig">
+      <iframe class="tall" src="assets/arch/arch_response.html" title="Crown force, crown displacement and running relative error of the arch after a short pulse: full model, load projected and reduced model" loading="lazy"></iframe>
+      <div class="fig-cap"><span class="lab">FIG · 02</span>
+        Response of the crown to the pulse. Top: the force. Middle: the displacement of the crown. Bottom: each model's
+        relative error over a moving window of one master period. “Load projected” is the same reduced model with the load
+        acting on the masters only. The three displacement curves coincide at this scale; over the whole record the errors are
+        0.2&nbsp;% and 1.6&nbsp;%. “Zoom” enlarges the grey band. Hover to read values; click a legend entry to hide its
+        curve.</div>
+    </div>
+
+    <div class="adm tip">
+      <div class="adm-head">Run this page</div>
+      <div class="adm-body">
+        <p>A mesh example, about 2.5 minutes. It reads 31 MB of stored data, the arch's matrices and one run of the full model.
+        Julia downloads the data of all the examples once, at the first run that needs them. Set up the examples once (see
+        <a class="inline" href="installation.html">Installation</a>), then run the walkthrough from the package's folder:</p>
+<pre class="code shell" style="margin-top:10px;">julia examples/setup.jl
+julia --project=examples examples/arch/walkthrough.jl</pre>
+        <p style="margin-top:10px;">The code below comes from
+        <a class="inline" href="https://github.com/Paulomen2712/MORFETransients.jl/tree/main/examples/arch" target="_blank" rel="noopener">examples/arch</a>,
+        without its progress messages and its checks against the stored matrices, and with long lines broken to fit.</p>
+      </div>
+    </div>
+
+    <h2 id="covers">What this tutorial covers</h2>
+    <ul>
+      <li>How a mesh model made with MORFEFerrite.jl becomes a <a class="doc-link" href="../documentation.html#StochasticParametrisationMethod-SparseModelOperators"><code>SparseModelOperators</code></a>.</li>
+      <li>How to choose masters and kept slaves, and what the damping has to do with it.</li>
+      <li>How to build the reduced model with <a class="doc-link" href="../documentation.html#StochasticParametrisationMethod-parametrise"><code>parametrise</code></a> and run it along a pulse with <a class="doc-link" href="../documentation.html#OnlineIntegration-integrate_product"><code>integrate_product</code></a>.</li>
+      <li>How to measure the error of the reduced model, and the computing time of each model.</li>
+    </ul>
+
+    <h2 id="structure">The structure and its load</h2>
+    <p>The arch is 1&nbsp;000 mm long and 10 mm thick, with a rise of 30 mm. It is clamped at both ends. Its free displacements
+    $\mathbf x$ obey</p>
+    <div class="math-block">$$ \mathbf M \ddot{\mathbf x} + \mathbf C \dot{\mathbf x} + \mathbf K \mathbf x
+      + \mathbf f_2(\mathbf x, \mathbf x) + \mathbf f_3(\mathbf x, \mathbf x, \mathbf x) = \mathbf b\, p(t) $$</div>
+    <p>The quadratic and cubic forces $\mathbf f_2$ and $\mathbf f_3$ are those of a Saint Venant-Kirchhoff material.
+    $\mathbf b$ is a unit force at the crown and $p(t)$ its history, a half sine a tenth of a master period long. The units are mm,
+    N and ms.</p>
+    <div class="fig">
+      <picture>
+        <source media="(max-width: 620px)" srcset="assets/arch/arch_setup_narrow.svg" />
+        <img src="assets/arch/arch_setup.svg" alt="Side view of the clamped shallow arch with its span, rise and thickness, the force at the crown, the point where the displacement is read, and an antisymmetric pair of loads at the quarter points" />
+      </picture>
+      <div class="fig-cap"><span class="lab">FIG · 03</span>
+        The arch in side view with its mesh, heights enlarged: the load at the crown (green), the point where the displacement
+        is measured (white), and an antisymmetric load used further below (light green).</div>
+    </div>
+    <div class="table-wrap"><table class="mi">
+      <thead><tr><th>quantity</th><th>value</th></tr></thead>
+      <tbody>
+        <tr><td>size</td><td>span 1&nbsp;000 mm, thickness $h$ = 10 mm, width 24 mm, rise $3h$</td></tr>
+        <tr><td>material</td><td>$E$ = 160 GPa, $\nu$ = 0.22, $\rho$ = 2&nbsp;320 kg/m³</td></tr>
+        <tr><td>mesh</td><td>120 hexahedra of 27 nodes, 4&nbsp;977 unknowns</td></tr>
+        <tr><td>frequencies</td><td>mode 1, antisymmetric, 202 Hz; mode 3, the first symmetric and a master, 283 Hz</td></tr>
+        <tr><td>damping</td><td>Rayleigh, ratio 0.010 on mode 3, mode 4 decaying three times faster</td></tr>
+        <tr><td>masters</td><td>modes 3, 4 and 8</td></tr>
+        <tr><td>kept slaves</td><td>modes 12, 15, 21, 25, 29 and 30</td></tr>
+        <tr><td>reduced model</td><td>6 master coordinates and 420 convolutions</td></tr>
+      </tbody>
+    </table></div>
+    <p>Pushed at its crown, the arch softens: the frequency of its first symmetric pair falls by about 4 % at an amplitude of
+    $0.6\,h$.</p>
+
+    <h2 id="model">The model, from the mesh to the package</h2>
+    <p>The steps below are the function <code class="nolink">arch_model</code> in <a class="inline" href="https://github.com/Paulomen2712/MORFETransients.jl/blob/main/examples/arch/model.jl" target="_blank" rel="noopener">model.jl</a>. If you use MORFE.jl with
+    MORFEFerrite.jl, the first two are familiar. The third is the link to this package.</p>
+
+    <div class="step">
+      <div class="num">01</div>
+      <div class="body">
+        <h3 id="model-mesh">The mesh</h3>
+        <p>The grid is a Ferrite <code class="nolink">Grid</code> of 40 by 3 by 1 quadratic hexahedra, written in the script: a
+        flat block of nodes is laid along a sine-shaped midline. The end faces get the name
+        <code class="nolink">"clamp"</code>.</p>
+<pre class="code julia">grid, clamped, _ = arch_grid()   # clamped: end-face nodes
+fs = Set{FacetIndex}()
+for (ci, cell) in enumerate(getcells(grid)),
+    (f, vs) in enumerate(Ferrite.facets(cell))
+
+    all(in(clamped), vs) &amp;&amp; push!(fs, FacetIndex(ci, f))
+end
+addfacetset!(grid, "clamp", fs)</pre>
+        <div class="adm warn">
+          <div class="adm-head">Clamp facets, not nodes</div>
+          <div class="adm-body"><p>On quadratic elements a condition on a set of nodes fixes only the unknowns at the vertices.
+          A set of facets fixes the whole face.</p></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="num">02</div>
+      <div class="body">
+        <h3 id="model-assembly">The assembly</h3>
+        <p><code class="nolink">mechanical_model</code> of MORFEFerrite.jl assembles the mass, damping and stiffness matrices on the
+        free unknowns. It also takes the path of a mesh file in place of the grid.</p>
+<pre class="code julia">model = mechanical_model(grid;
+    material = SVKMaterial(; E = 160.0e3, ν = 0.22, ρ = 2.32e-3),
+    damping = RayleighDamping(; α = α, β = 0.0), dirichlet = "clamp")</pre>
+        <p><code class="nolink">α</code> is a stored number. This first damping is proportional to the mass; the build below
+        replaces it.</p>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="num">03</div>
+      <div class="body">
+        <h3 id="model-operators" data-toc="The operators of the package">The operators of the package</h3>
+        <p><a class="doc-link" href="../documentation.html#StochasticParametrisationMethod-SparseModelOperators"><code>SparseModelOperators</code></a> collects what the build needs: the matrices, the two nonlinear forces as functions of
+        several vectors, the place of the load and the sensors. One vector for the load and one for the sensor, each as long as the
+        free unknowns, are enough here.</p>
+<pre class="code julia">b = S["b"][perm]                 # unit force at the crown
+sensor = zeros(n)
+sensor[crown] = 1.0              # read the crown's displacement
+f2, f3 = gradient_forces(model)  # the element forces
+ops = SparseModelOperators(model.M, model.C, model.K;
+    force2 = f2, force3 = f3, load = b, sensors = sensor)</pre>
+        <ul>
+          <li><code class="nolink">gradient_forces</code> evaluates $\mathbf f_2(\mathbf u, \mathbf v)$ and
+          $\mathbf f_3(\mathbf u, \mathbf v, \mathbf w)$ on the mesh, with the sign of the left side of the equation. It is in
+          <a class="inline" href="https://github.com/Paulomen2712/MORFETransients.jl/blob/main/examples/common/MeshOperators.jl" target="_blank" rel="noopener">MeshOperators.jl</a>, which the mesh examples share. Copy it for a structure of your own.</li>
+          <li><code class="nolink">S</code> holds the stored arrays, and <code class="nolink">perm</code> brings them to the
+          numbering of the mesh.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="num">04</div>
+      <div class="body">
+        <h3 id="model-modes">The modes</h3>
+        <p>The lowest 30 modes, sorted by frequency and normalised by the mass, are the candidates for masters and kept
+        slaves.</p>
+<pre class="code julia">λ, V = eigs(model.K, model.M; nev = 30, sigma = 0.0, which = :LM)
+o = sortperm(real.(λ))
+ω = sqrt.(real.(λ[o]))
+Φ = real.(V[:, o])
+for j in 1:30
+    Φ[:, j] ./= sqrt(dot(Φ[:, j], model.M * Φ[:, j]))
+end</pre>
+      </div>
+    </div>
+
+    <p>The walkthrough calls all this in one line. <code class="nolink">A</code> is a named tuple with the size
+    <code class="nolink">n</code>, the operators, the modes <code class="nolink">Phi</code> and the frequencies
+    <code class="nolink">omega</code>. <code class="nolink">T1</code> is the period of mode 3, the master period.</p>
+<pre class="code julia">include(joinpath(@__DIR__, "..", "common", "Walkthrough.jl"))
+need_thesis_data(@__FILE__)    # downloads the data at the first run
+include(joinpath(@__DIR__, "reduced_model.jl"))
+BLAS.set_num_threads(1)
+A = arch_model()
+println(A.n, " unknowns; mode 3, the first symmetric one, at ",
+    round(1000 / T1; digits = 1), " Hz")</pre>
+    <p class="prints">It prints</p>
+<pre class="code output">4977 unknowns; mode 3, the first symmetric one, at 283.3 Hz</pre>
+
+    <h2 id="load">The load</h2>
+    <p>The pulse is a half sine of a tenth of a master period that begins half a master period after the start of the run. Its size is given by the peak that the
+    crown would reach in a linear model, in thicknesses: $0.8\,h$ here. <code class="nolink">impact(t, level)</code> in <a class="inline" href="https://github.com/Paulomen2712/MORFETransients.jl/blob/main/examples/arch/loads.jl" target="_blank" rel="noopener">loads.jl</a> is
+    its history.</p>
+<pre class="code julia">level = 0.8;
+h = T1 / 400;
+n = 4000                            # 400 steps per master period, ten periods
+X = [impact((j - 1) * h / 2, level) for j in 1:(2n + 1)]</pre>
+    <p><code class="nolink">X</code> holds the load at the ends and at the middle of every step. Every load history takes this
+    form.</p>
+
+    <h2 id="masters">The masters, the kept slaves and the damping</h2>
+    <p>The masters are modes 3, 4 and 8, the pairs with the largest share in the response of the crown. The kept slaves are modes 12, 15, 21, 25,
+    29 and 30, the others of the lowest thirty that the load drives. A kept slave answers the load through convolutions, integrals
+    of the load history against a decaying oscillation.</p>
+    <p>The damping decides whether this choice works. A slave's convolution is multiplied by a monomial
+    $\mathbf z^\gamma$ of the masters, so its memory of the past load fades only if the slave decays faster than that monomial:</p>
+    <div class="math-block">$$ \operatorname{Re}\lambda_j &lt; \operatorname{Re}\lambda_\gamma = \sum_{i} \gamma_i \operatorname{Re}\lambda_i $$</div>
+    <p>At joint order $o_{\mathrm w}$ the monomials beside a load have degree $o_{\mathrm w}-1$ at most. The condition holds for every
+    kept slave when the slowest of them decays more than $o_{\mathrm w}-1$ times as fast as the fastest master. Here the ratio is 3.5,
+    above $o_{\mathrm w}-1 = 2$. It comes from the Rayleigh damping,
+    $\mathbf C = \alpha \mathbf M + \beta \mathbf K$ with $\alpha = -7.27\ \mathrm{s^{-1}}$ and
+    $\beta = 1.35\times10^{-5}\ \mathrm{s}$. The negative $\alpha$ still damps every mode: the smallest damping ratio is 0.0057, on mode 1.
+    With damping proportional to the mass every mode decays at the same rate, and the condition fails.</p>
+
+    <h2 id="build">The build</h2>
+    <p><code class="nolink">build</code> in <a class="inline" href="https://github.com/Paulomen2712/MORFETransients.jl/blob/main/examples/arch/reduced_model.jl" target="_blank" rel="noopener">reduced_model.jl</a> sets the damping, makes the mode pairs with <a class="doc-link" href="../documentation.html#StochasticParametrisationMethod-spectral_pair"><code>spectral_pair</code></a> and
+    calls <a class="doc-link" href="../documentation.html#StochasticParametrisationMethod-parametrise"><code>parametrise</code></a>. Inside it:</p>
+<pre class="code julia">ω3, ω4 = A.omega[3], A.omega[4]
+bR = 2α / (ω4^2 - ω3^2)        # mode 4 decays three times as fast
+aR = α - bR * ω3^2
+ops = SparseModelOperators(Mm, aR .* Mm .+ bR .* Km, Km;
+    force2 = A.f2, force3 = A.f3,
+    load = A.b, sensors = vec(SPM.model_sensors(A.ops)))
+kept = [j for j in KERNEL_FE if !(j in masters)]
+master = [spectral_pair(ops, A.Phi[:, j]) for j in masters]
+kernel = [spectral_pair(ops, A.Phi[:, j]) for j in kept]
+parametrise(ops, master, kernel;
+    max_load_letters = 2, master_order = 3, joint_order = joint)</pre>
+    <p><code class="nolink">Mm</code> and <code class="nolink">Km</code> are the mass and stiffness matrices, and
+    <code class="nolink">KERNEL_FE</code> lists the modes that the load drives. Three keywords set the size of the expansion:</p>
+    <ul>
+      <li><code class="nolink">master_order = 3</code>: the terms in the masters alone have degree at most three.</li>
+      <li><code class="nolink">joint_order = 3</code>: in a term with loads, the degree in the masters plus the number of loads is at
+      most three.</li>
+      <li><code class="nolink">max_load_letters = 2</code>: at most two loads are multiplied in one term.</li>
+    </ul>
+    <p>The walkthrough makes the build, and beside it the same build without its convolutions, the load projected.</p>
+<pre class="code julia">pc, seconds = build(A; masters = [3, 4, 8], joint = 3)
+println("built in ", round(seconds; digits = 0),
+    " s: 6 master coordinates and ", length(pc.rates),
+    " convolutions, for ", A.n, " unknowns")
+projected = load_projected(pc)</pre>
+    <p class="prints">It prints</p>
+<pre class="code output">built in … s: 6 master coordinates and 420 convolutions, for 4977 unknowns</pre>
+    <p>The build takes about 83 s and 1.76 GB of memory at its peak. It needs no run of the full model.</p>
+    <div class="adm note">
+      <div class="adm-head">Two warnings to expect</div>
+      <div class="adm-body"><p>The package checks the choice of modes before it solves anything. Here it warns that kept slave 2
+      has 2.97 times the frequency of master 3, an internal resonance. The numbers are places in the two lists: the second kept
+      slave is mode 15, the third master mode 8. It also warns that thirteen rates lie near an eigenvalue of a kept
+      slave, the closest at 1.2 % of it. The warnings say where the build is least accurate. The comparison below shows that the
+      result holds.</p></div>
+    </div>
+
+    <h2 id="run">One run, against the full model</h2>
+    <p><a class="doc-link" href="../documentation.html#OnlineIntegration-integrate_product"><code>integrate_product</code></a> integrates the masters and the convolutions from rest. The full model's run at the same step is
+    stored: the implicit midpoint rule over ten periods. The script <a class="inline" href="https://github.com/Paulomen2712/MORFETransients.jl/blob/main/examples/arch/full_model.jl" target="_blank" rel="noopener">full_model.jl</a> makes such runs.
+    <code class="nolink">window_error</code> is the norm of the difference over the norm of the full model's response, from the pulse
+    on.</p>
+<pre class="code julia">words = integrate_product(pc, h, X).obs[1, :]
+without_words = integrate_product(projected, h, X).obs[1, :]
+full = stored_rayleigh_full(level)
+println("largest crown displacement: full model ",
+    round(maximum(abs, full); digits = 3),
+    " mm, words ", round(maximum(abs, words); digits = 3), " mm")
+println("relative error with the load projected: ",
+    round(window_error(without_words, full); sigdigits = 3))</pre>
+    <p class="prints">It prints</p>
+<pre class="code output">largest crown displacement: full model 9.973 mm, words 9.985 mm
+relative error with the load projected: 0.0158</pre>
+    <p>The relative error of the reduced model is 0.0020, or 0.2 %, against the full model at the same step. The error of the load projected is 1.6 %. Against a full model run with a step four times finer, the error of the same reduced model is
+    $1.4\times10^{-3}$.</p>
+    <p>The walkthrough also writes the histories to <code class="nolink">examples/arch/out/walkthrough/arch.csv</code>. If Python
+    with numpy and matplotlib is installed, it draws the load, the response (the run of the second figure) and each model's
+    error in time.</p>
+
+    <p>The same build serves other amplitudes of the pulse. The full model was run at three of the eight.</p>
+    <div class="fig">
+      <iframe class="live" src="assets/arch/explore.html" title="The arch under the pulse at eight amplitudes: force, displacement of the crown and relative error" loading="lazy"></iframe>
+      <div class="fig-cap"><span class="lab">FIG · 04</span>
+        The crown under the pulse at eight amplitudes, all computed with the one build of this page. The controls select a
+        stored run; the error over the whole record is shown above the curves. The amplitude is the displacement that the
+        crown would reach in a linear model, in thicknesses $h$; the full model was run at 0.2, 0.4 and 0.8.</div>
+    </div>
+
+    <h2 id="pairs">One master pair or three</h2>
+    <div class="fig">
+      <iframe class="tall" src="assets/arch/arch_pulse_pairs.html" title="Crown force, crown displacement and running relative error under the same pulse: full model, reduced model with one and with three master pairs, and static condensation on four pairs" loading="lazy"></iframe>
+      <div class="fig-cap"><span class="lab">FIG · 05</span>
+        The same pulse, with the reduced model built on one and on three master pairs. “Static condensation” is another type
+        of reduced model, here on four mode pairs. Bottom: each model's relative error over a moving window of one master
+        period, $T_{\mathrm m}$ = 3.53 ms. The error is lowest with three master pairs; with one (dashed) the response departs
+        from the full model within the first periods. “Zoom” enlarges the grey band. Hover to read values; click a legend
+        entry to hide its curve.</div>
+    </div>
+    <p>With one master pair the error of the reduced model becomes large within the first periods. With three pairs the condition on the
+    decay holds and the reduced model follows the crown. Static condensation on four pairs stays far above it in the error.</p>
+    <p>After a pulse the frequency of the first symmetric pair falls with the amplitude. The reduced model softens as the full model
+    does, within the scatter of the full model's frequency. Static condensation on the same mode softens too much.</p>
+
+    <h2 id="long">When the slaves do not decay faster</h2>
+    <div class="fig">
+      <iframe class="tall" src="assets/arch/arch_held_force.html" title="Held force, crown displacement and error over a long record with damping proportional to the mass: at joint order 3 the reduced model grows away from the full model, at joint order 2 it stays bounded" loading="lazy"></iframe>
+      <div class="fig-cap"><span class="lab">FIG · 06</span>
+        A constant force held at the crown over 239 master periods, with mass-proportional damping. Bottom: each model's
+        largest error in every quarter of a master period, divided by the largest displacement of the full model. At joint
+        order 3 (solid purple) the error exceeds 1&nbsp;% at the dotted line, 8.7 $T_\mu$, and keeps growing; at joint order 2
+        (dotted purple) it stays small to the end. The model with one master pair diverges first; its displacement is drawn up
+        to ten times the largest one of the full model. The full model's time-step error comes from a run with half the step,
+        available for the first 40 periods. Hover to read values; click a legend entry to hide its curve.</div>
+    </div>
+    <p>With damping proportional to the mass the condition fails for any masters, and some convolutions grow with the time scale
+    $T_\mu$, 15.9 master periods here. At joint order three the reduced model reproduces the full model for 8.7 $T_\mu$, then diverges from it.
+    At joint order two it stays bounded. With the Rayleigh damping of this page the same reduced model settles on the static
+    position.</p>
+
+    <h2 id="other-loads">Other loads on the arch</h2>
+    <p><strong>An antisymmetric load.</strong> Opposite impacts at the quarter points drive an antisymmetric pair that is only a kept
+    slave. Terms with three loads lower the error about fivefold at the smaller impact, and hold for about two periods at the larger.
+    With that pair as a second master the error is 0.037 at the smaller impact, two to four times below static condensation on the
+    same two pairs.</p>
+    <p><strong>A white-noise force.</strong> The crown force becomes white noise of intensity
+    $\sigma = 2.98\ \mathrm{N\,s^{1/2}}$, which gives a linear crown rms of $0.1\,h$.</p>
+    <div class="fig">
+      <iframe class="tall" src="assets/arch/arch_white_noise.html" title="The arch under a white-noise crown force in four tabs: one path of the load with the crown displacement and the errors, a zoom, the errors on twenty paths, and the power spectral density" loading="lazy"></iframe>
+      <div class="fig-cap"><span class="lab">FIG · 07</span>
+        The arch under a white-noise force, in four tabs. “Path 9” and “zoom”: one realisation of the load, drawn as its time
+        integral (the impulse), with the crown displacement and the deviation of each model from the full model. “Twenty
+        paths”: each model's relative error on each path. “Spectrum”: the power spectral density of the crown displacement,
+        averaged over the paths, and its relative error; between 5 and 10 kHz the load projected loses most of the power.
+        Static condensation is another type of reduced model, here on eight mode pairs. Hover to read values; click a legend
+        entry to hide its curve.</div>
+    </div>
+    <p>The full model's time-step error, about $5\times10^{-3}$, lies above the errors of the closest reduced models, so each reduced model is
+    compared with the full model at the same step. The reduced model with its kept slaves is the closest, about three times below
+    static condensation on eight pairs. Most of this comes from the linear response of the slaves. In the power spectral density it
+    stays within 6 % of the full model up to 10 kHz, while the load projected loses most of the power from 5 to 10 kHz.</p>
+
+    <h2 id="cost">The cost</h2>
+    <p>The time of a run, per master period, on the pulse of $0.4\,h$:</p>
+    <div class="table-wrap"><table class="mi">
+      <thead><tr><th>model</th><th>time per master period</th></tr></thead>
+      <tbody>
+        <tr><td>full model</td><td>27.6 s</td></tr>
+        <tr><td>reduced model, joint order 3</td><td>0.0505 s</td></tr>
+        <tr><td>static condensation, 8 pairs</td><td>0.0013 s</td></tr>
+      </tbody>
+    </table></div>
+    <p>The reduced model with its kept slaves has the longest computing time among the reduced models. It runs two to three orders of magnitude
+    faster than the full model. The build comes once, before all runs.</p>
+
+    <h2 id="change">To change</h2>
+    <ul>
+      <li><strong>Another history of the crown force.</strong> Fill <code class="nolink">X</code> with another $p(t)$ at every half
+      step and call <a class="doc-link" href="../documentation.html#OnlineIntegration-integrate_product"><code>integrate_product</code></a> again. The build stays the same.</li>
+      <li><strong>A force at another place.</strong> It changes $\mathbf b$ and needs a new build.</li>
+      <li><strong>Other masters.</strong> <code class="nolink">build(A; masters = [3], joint = 3)</code> keeps mode 3 alone as
+      master. The kept slaves are then the other modes of <code class="nolink">KERNEL_FE</code>.</li>
+    </ul>
+
+    <h2 id="recap">Recap</h2>
+    <ul>
+      <li>A mesh model assembled with MORFEFerrite.jl enters the package through <a class="doc-link" href="../documentation.html#StochasticParametrisationMethod-SparseModelOperators"><code>SparseModelOperators</code></a>, and one call of
+      <a class="doc-link" href="../documentation.html#StochasticParametrisationMethod-parametrise"><code>parametrise</code></a> reduces it in about a minute and a half.</li>
+      <li>The kept slaves must decay faster than the monomials of the masters that multiply them. Rayleigh damping with three master
+      pairs meets this. Damping proportional to the mass does not.</li>
+      <li>The error of the reduced model is 0.2 %, that of the load projected 1.6 %.</li>
+      <li>One build serves every history of the crown force.</li>
+    </ul>
+
+    <h2 id="next">Next</h2>
+    <ul>
+      <li><a class="inline" href="tower.html">Television tower</a>: two ground motions at once, one of which enters through the kept slaves only.</li>
+      <li><a class="inline" href="blade.html">Turbine blade</a>: pressure pulses of decreasing length on a larger mesh.</li>
+    </ul>
+
+    <p class="reference">Further reading: the master's thesis this package was written for treats this arch in more detail. See <a class="inline" href="../publications.html">Publications</a>.</p>
+
+    <div id="page-nav" class="page-nav"></div>
+
+  </main>
+
+  <aside class="docs-toc">
+    <h5>On this page</h5>
+    <ul id="toc-list"></ul>
+    <h5 style="margin-top:32px;">Links</h5>
+    <ul>
+      <li><a href="https://github.com/Paulomen2712/MORFETransients.jl/tree/main/examples/arch" target="_blank" rel="noopener">Example folder ↗</a></li>
+      <li><a href="../documentation.html">Documentation</a></li>
+    </ul>
+  </aside>
+
+</div>
+<footer id="site-footer" class="foot" data-base="../"></footer>
+<script src="../assets/footer.js"></script>
+</div>
+
+<script src="../assets/highlight.js"></script>
+<script src="assets/tutorial.js"></script>
+</body>
+</html>

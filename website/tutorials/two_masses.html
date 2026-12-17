@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Two masses · MORFETransients.jl</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@300;400;500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" />
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]})"></script>
+<link rel="stylesheet" href="../assets/site.css" />
+<link rel="stylesheet" href="../assets/docs.css" />
+</head>
+<body class="docs-page">
+
+<div class="site">
+
+<nav id="site-nav" class="nav" data-base="../" data-active="tutorials/index.html"></nav>
+<script src="../assets/nav.js"></script>
+
+<div class="docs-shell">
+
+  <aside id="tutorial-nav" class="docs-side tutorial-side" data-active="two_masses.html"></aside>
+  <script src="assets/tutorial-nav.js"></script>
+
+  <main class="docs-main">
+
+    <div class="crumbs">
+      <a href="../index.html">MORFETransients.jl</a>
+      <span class="sep">/</span>
+      <a href="index.html">Tutorials</a>
+      <span class="sep">/</span>
+      <span>Two masses</span>
+    </div>
+
+    <div style="display:flex; gap:10px; margin-bottom:14px; flex-wrap:wrap;">
+      <span class="tag"><span class="tag-dot" style="background:var(--jl-green)"></span> FIRST STEPS</span>
+      <span class="tag" style="color:var(--ink-3);">ABOUT 20 S · NO DATA</span>
+    </div>
+
+    <h1 id="overview">Two masses: the method on the smallest structure</h1>
+    <p class="lede">
+      A model written by hand, two loads, one master pair and one kept slave: the whole method on two degrees of freedom,
+      from the matrices to the error against the full model.
+    </p>
+
+    <div class="fig">
+      <iframe src="assets/two_masses/mechanism.html" title="Two masses between two walls, moving under a force and a change of the first ground spring, with the loads and both displacements over time" loading="lazy"></iframe>
+      <div class="fig-cap"><span class="lab">FIG · 01</span>
+        The structure in motion under its two loads. The green arrow is the force on mass 1; the ground spring of mass 1
+        thickens as the second load stiffens it. All quantities are dimensionless, and the scale bar gives the scale of the
+        displacements. Press play, or drag over the curves to move in time; the buttons select the model.</div>
+    </div>
+
+    <div class="fig">
+      <iframe class="tall" src="assets/two_masses/history.html" title="Two masses: the two loads, the displacements of both masses in the full model, the reduced model and the load projected, and the relative errors in time" loading="lazy"></iframe>
+      <div class="fig-cap"><span class="lab">FIG · 02</span>
+        The two loads, and the displacements they cause. The reduced model, with its kept slave, coincides with the full
+        model. “Load projected” is the same model with the load acting on the master only; it does not contain the second,
+        faster motion. Bottom: each model's relative error over a moving window, on a logarithmic axis. The line below the
+        plot gives the error over the whole record, for each mass and for both together. “Zoom” enlarges the grey window.
+        Hover to read values; click a legend entry to hide its curve.</div>
+    </div>
+
+    <div class="adm tip">
+      <div class="adm-head">Run this page</div>
+      <div class="adm-body">
+        <p>First steps, about 20 seconds, needs no data. Set up the examples once (see
+        <a class="inline" href="installation.html">Installation</a>), then run the walkthrough from the package's folder:</p>
+<pre class="code shell" style="margin-top:10px;">julia examples/setup.jl
+julia --project=examples examples/two_masses/walkthrough.jl</pre>
+        <p style="margin-top:10px;">Every line of code below comes from
+        <a class="inline" href="https://github.com/Paulomen2712/MORFETransients.jl/tree/main/examples/two_masses" target="_blank" rel="noopener">examples/two_masses</a>,
+        with a few long lines broken to fit.</p>
+      </div>
+    </div>
+
+    <h2 id="covers">What this tutorial covers</h2>
+    <ul>
+      <li>How to give the package a structure: matrices, a nonlinear force, loads and sensors, in <a class="doc-link" href="../documentation.html#StochasticParametrisationMethod-SparseModelOperators"><code>SparseModelOperators</code></a>.</li>
+      <li>How to describe a force, and a load that multiplies the state, with <a class="doc-link" href="../documentation.html#StochasticParametrisationMethod-Load"><code>Load</code></a>.</li>
+      <li>How to choose the master and the kept slave, and build the reduced model with <a class="doc-link" href="../documentation.html#StochasticParametrisationMethod-parametrise"><code>parametrise</code></a>.</li>
+      <li>How to run it along a load history with <a class="doc-link" href="../documentation.html#OnlineIntegration-integrate_product"><code>integrate_product</code></a>, and how to measure its error against the full model.</li>
+    </ul>
+
+    <h2 id="structure">The structure and its loads</h2>
+    <p>Two unit masses are each tied to the ground by a spring $k_g$ and a damper $c_g$, and to each other by a spring $k_c$ and a
+    damper $c_c$. A cubic spring $\kappa$ acts on the first mass. Two loads act on the structure: a force $f(t)$ on mass 1, and a
+    change in time $s(t)$ of the ground spring of mass 1.</p>
+    <div class="math-block">$$ \begin{aligned}
+\ddot x_1 + c_g \dot x_1 + c_c(\dot x_1 - \dot x_2) + k_g x_1 + k_c(x_1 - x_2) + \kappa x_1^3 &amp;= f(t) - k_g x_1\, s(t)\\
+\ddot x_2 + c_g \dot x_2 + c_c(\dot x_2 - \dot x_1) + k_g x_2 + k_c(x_2 - x_1) &amp;= 0
+\end{aligned} $$</div>
+    <p>The second load multiplies the state: it enters through the displacement $x_1$.</p>
+    <div class="table-wrap"><table class="mi">
+      <thead><tr><th>symbol</th><th>meaning</th><th>value</th></tr></thead>
+      <tbody>
+        <tr><td>$m$</td><td>masses</td><td>1</td></tr>
+        <tr><td>$k_g$</td><td>ground springs</td><td>1</td></tr>
+        <tr><td>$k_c$</td><td>coupling spring</td><td>1</td></tr>
+        <tr><td>$c_g$</td><td>ground dampers</td><td>0.02</td></tr>
+        <tr><td>$c_c$</td><td>coupling damper</td><td>0.04</td></tr>
+        <tr><td>$\kappa$</td><td>cubic spring on mass 1</td><td>1</td></tr>
+        <tr><td>$\lambda_1$</td><td>master pair, the masses in phase</td><td>$-0.01 + 0.9999\,i$</td></tr>
+        <tr><td>$\lambda_2$</td><td>slave pair, the masses out of phase</td><td>$-0.05 + 1.7313\,i$</td></tr>
+        <tr><td>$T_1$</td><td>period of the master, $2\pi/\mathrm{Im}\,\lambda_1$</td><td>6.283</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2 id="model">The model, step by step</h2>
+    <p>The package reads every structure, from these two masses to a finite-element mesh, in one form:</p>
+    <div class="math-block">$$ \mathbf M \ddot{\mathbf x} + \mathbf C \dot{\mathbf x} + \mathbf K \mathbf x
+      + \mathbf f_2(\mathbf x, \mathbf x) + \mathbf f_3(\mathbf x, \mathbf x, \mathbf x)
+      = \sum_l \mathbf G_l(\mathbf x, \dot{\mathbf x})\, \dot B_l(t) $$</div>
+    <p>On the left is the structure, on the right the loads. Each load is a place where it acts, $\mathbf G_l$, times a history,
+    $\dot B_l(t)$. Here $\dot B_1 = f$ and $\dot B_2 = s$. The model holds the places only; the histories come later, when the
+    reduced model runs. The code of this section is the file
+    <a class="inline" href="https://github.com/Paulomen2712/MORFETransients.jl/blob/main/examples/two_masses/model.jl" target="_blank" rel="noopener">model.jl</a>.</p>
+
+    <div class="step">
+      <div class="num">01</div>
+      <div class="body">
+        <h3 id="model-matrices">The matrices</h3>
+        <p>Mass, damping and stiffness, read off the two equations.</p>
+<pre class="code julia">using MORFETransients, LinearAlgebra, SparseArrays, Printf
+
+const kg, kc, cg, cc, κ = 1.0, 1.0, 0.02, 0.04, 1.0
+M = Matrix(1.0I, 2, 2);
+C = [cg+cc -cc; -cc cg+cc];
+K = [kg+kc -kc; -kc kg+kc]</pre>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="num">02</div>
+      <div class="body">
+        <h3 id="model-force" data-toc="The nonlinear force">The nonlinear force</h3>
+        <p>The nonlinear force is given as functions of several vectors, one function per degree, as with the
+        <code class="nolink">MultilinearMap</code> of MORFE.jl. The quadratic part takes two vectors, the cubic part three, and
+        each is linear in every one of them. With the same vector in all three places,
+        $\mathbf f_3(\mathbf x, \mathbf x, \mathbf x) = (\kappa x_1^3, 0)$: the cubic spring. There is no quadratic term here, so
+        <code class="nolink">f2</code> returns zeros.</p>
+<pre class="code julia">f2(u, v) = zeros(ComplexF64, 2)
+f3(u, v, w) = (y = zeros(ComplexF64, 2);
+    y[1] = κ * u[1] * v[1] * w[1]; y)</pre>
+        <p>The arguments are complex, because the package calls the functions with complex modes. The sign is that of the left side
+        of the equation: a restoring force. A force with several terms must give the same value for any order of its
+        arguments.</p>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="num">03</div>
+      <div class="body">
+        <h3 id="model-loads" data-toc="The places of the loads">The places of the loads</h3>
+        <p>Each load is a <a class="doc-link" href="../documentation.html#StochasticParametrisationMethod-Load"><code>Load</code></a>, with the sign of the right side of the equation.</p>
+<pre class="code julia">G1 = sparse([-kg 0.0; 0.0 0.0])
+letters = [Load([1.0, 0.0]), Load([0.0, 0.0]; G1 = G1)]</pre>
+        <ul>
+          <li><a class="doc-link" href="../documentation.html#StochasticParametrisationMethod-Load"><code>Load([1.0, 0.0])</code></a> is the force on mass 1: a constant vector.</li>
+          <li><a class="doc-link" href="../documentation.html#StochasticParametrisationMethod-Load"><code>Load([0.0, 0.0]; G1 = G1)</code></a> is the change of the ground spring. Its constant part is zero. Its part
+          linear in the displacement is the matrix $-k_g\, \mathbf e_1 \mathbf e_1^{\mathsf T}$, with
+          $\mathbf e_1 = (1, 0)^{\mathsf T}$. The keyword <code class="nolink">G1</code> names this linear part, whatever the
+          load's number.</li>
+        </ul>
+        <p>The order in the list numbers the loads: load 1 is the force, load 2 the change of the spring. The code calls a load
+        with its number a <em>letter</em>, hence the name of the list.</p>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="num">04</div>
+      <div class="body">
+        <h3 id="model-operators" data-toc="The structure as one object">The structure as one object</h3>
+        <p><a class="doc-link" href="../documentation.html#StochasticParametrisationMethod-SparseModelOperators"><code>SparseModelOperators</code></a> collects the matrices, the force, the loads and the sensors. A sensor is a column of
+        weights on the displacements. With the identity matrix both displacements are read.</p>
+<pre class="code julia">ops = SparseModelOperators(sparse(M), sparse(C), sparse(K);
+    force2 = f2, force3 = f3,
+    load = letters, sensors = Matrix(1.0I, 2, 2))</pre>
+        <p>To write your own structure, change these four steps. A finite-element mesh uses the same call, with its assembled
+        matrices and element forces.</p>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="num">05</div>
+      <div class="body">
+        <h3 id="model-modes" data-toc="The modes">The modes</h3>
+        <p>The modes of the undamped structure come from Julia's <code class="nolink">eigen</code>, lowest frequency first. The
+        loop fixes their sign. <a class="doc-link" href="../documentation.html#StochasticParametrisationMethod-spectral_pair"><code>spectral_pair</code></a> then returns the mode with its damped eigenvalue $\lambda$.</p>
+<pre class="code julia">Φ = eigen(Symmetric(K), Symmetric(M)).vectors
+for j in 1:2
+    Φ[:, j] .*= sign(Φ[1, j])
+end
+master = spectral_pair(ops, Φ[:, 1]);
+slave = spectral_pair(ops, Φ[:, 2])</pre>
+        <p>This short form needs a damping that keeps the modes of the undamped structure, as here. Otherwise give the eigenvalue
+        and the complex mode: <a class="doc-link" href="../documentation.html#StochasticParametrisationMethod-spectral_pair"><code>spectral_pair(ops, λ, φ)</code></a>.</p>
+      </div>
+    </div>
+
+    <p>The walkthrough reads this file, and a second one with helpers that all walkthroughs share:</p>
+<pre class="code julia">include(joinpath(@__DIR__, "..", "common", "Walkthrough.jl"))
+include(joinpath(@__DIR__, "model.jl"))
+println("M = ", M, "   C = ", C, "   K = ", K)</pre>
+    <p class="prints">It prints</p>
+<pre class="code output">M = [1.0 0.0; 0.0 1.0]   C = [0.06 -0.04; -0.04 0.06]   K = [2.0 -1.0; -1.0 2.0]</pre>
+
+    <h2 id="histories">The load histories</h2>
+    <p>Each load follows a smooth pulse, both inside three periods of the first mode:</p>
+    <div class="math-block">$$ \begin{aligned}
+\dot B_1(t) &amp;= \varepsilon A_1 \sin^2(\pi t/2)\,\bigl(1 + \cos 3.1t\bigr), &amp;&amp; 0 \le t &lt; 2,\\
+\dot B_2(t) &amp;= \varepsilon A_2 \sin^2\bigl(\pi (t - 0.5)/4\bigr)\,\bigl(0.6 + \cos 2.3t\bigr), &amp;&amp; 0.5 &lt; t &lt; 4.5,
+\end{aligned} $$</div>
+    <p>with $A_1 = 0.2$, $A_2 = 0.4$, and zero outside. The factor $\varepsilon$ scales both. In
+    <a class="inline" href="https://github.com/Paulomen2712/MORFETransients.jl/blob/main/examples/two_masses/loads.jl" target="_blank" rel="noopener">loads.jl</a>:</p>
+<pre class="code julia">const A1, A2 = 0.2, 0.4
+pulse1(t) = t &lt; 2.0 ? sin(π * t / 2)^2 * (1 + cos(3.1t)) : 0.0
+pulse2(t) = 0.5 &lt; t &lt; 4.5 ? sin(π * (t - 0.5) / 4)^2 * (0.6 + cos(2.3t)) : 0.0
+T = 3 * 2π / abs(imag(master.λ));
+h = 0.01;
+N = round(Int, T / h)
+function rates(ε)
+    hcat([ε * A1 * pulse1((j - 1) * h / 2) for j in 1:(2N + 1)],
+        [ε * A2 * pulse2((j - 1) * h / 2) for j in 1:(2N + 1)])
+end</pre>
+    <p><code class="nolink">rates(1.0)</code> samples both pulses at the ends and at the middle of every step. It returns a matrix
+    with $2N + 1$ rows and one column per load. Every load history takes this form in the package, a measured record too.</p>
+<pre class="code julia">include(joinpath(@__DIR__, "loads.jl"))
+X = rates(1.0)
+println(size(X, 1), " samples of ", size(X, 2), " loads, step ", h,
+    ", ", N, " steps")</pre>
+    <p class="prints">It prints</p>
+<pre class="code output">3771 samples of 2 loads, step 0.01, 1885 steps</pre>
+
+    <h2 id="masters" data-toc="The master and the kept slave">The master and the kept slave</h2>
+    <p>The structure has two mode pairs: the masses move in phase or out of phase, with the modes $(1, \pm 1)/\sqrt 2$. A
+    <em>master</em> is a mode pair whose equation the reduced model integrates. A <em>slave</em> is a mode pair that it does not
+    integrate: the parametrisation gives it as a function of the masters and of the loads. Here the in-phase pair is the master and
+    the out-of-phase pair the slave.</p>
+    <p>The force on mass 1 drives both pairs. Its component on the slave is the slave's modal load</p>
+    <div class="math-block">$$ g_{2,1} = \boldsymbol\psi_2^{\mathsf H} \mathbf e_1, \qquad
+      \boldsymbol\psi_2^{\mathsf H} = \frac{\boldsymbol\varphi_2^{\mathsf T}}{2i\,\mathrm{Im}\,\lambda_2}, $$</div>
+    <p>with the mode $\boldsymbol\varphi_2$ and its left mode $\boldsymbol\psi_2$. A model in which the load acts on the master only does not contain this component. The master's own is $g_{1,1} = -0.3536\,i$, so the slave's is not small beside it.</p>
+<pre class="code julia">println("master λ₁ = ", round(master.λ; digits = 4),
+    ",  slave λ₂ = ", round(slave.λ; digits = 4))
+g21 = slave.φ[1] / (2im * imag(slave.λ))
+println("slave's modal load g₂,₁ = ", round(g21; digits = 4))</pre>
+    <p class="prints">It prints</p>
+<pre class="code output">master λ₁ = -0.01 + 0.9999im,  slave λ₂ = -0.05 + 1.7313im
+slave's modal load g₂,₁ = 0.0 - 0.2042im</pre>
+
+    <h2 id="build">The build</h2>
+    <p><a class="doc-link" href="../documentation.html#StochasticParametrisationMethod-parametrise"><code>parametrise</code></a> computes the reduced model. It solves the cohomological equations, one linear system on the
+    structure's own matrices per coefficient. It needs no run of the full model. The slave pair goes in the list of kept slaves.</p>
+<pre class="code julia">pc = parametrise(ops, master, [slave];
+    master_order = 5, joint_order = 3, max_load_letters = 2)
+println(length(pc.rates), " convolutions, at rates ",
+    round.(pc.rates; digits = 3))</pre>
+    <p>Three orders set the size of the model:</p>
+    <ul>
+      <li><code class="nolink">master_order = 5</code>: the terms in the master alone have degree at most five.</li>
+      <li><code class="nolink">joint_order = 3</code>: in a term with a load, the degree in the master plus the number of loads is
+      at most three.</li>
+      <li><code class="nolink">max_load_letters = 2</code>: a term holds at most two loads.</li>
+    </ul>
+    <p class="prints">It prints (one line, broken here, and the list of rates cut)</p>
+<pre class="code output">18 convolutions, at rates ComplexF64[
+    -0.05 + 1.731im, -0.05 - 1.731im, -0.04 + 0.731im, …]</pre>
+
+    <h3 id="convolutions">What a convolution is</h3>
+    <p>A kept slave answers the load through <em>convolutions</em>: integrals of the load history against the slave's own decaying
+    oscillation. The reduced model computes each one with a first-order filter, an ordinary differential equation integrated beside
+    the master. The smallest such model shows it: the force alone, with master order 3 and joint order 1. It has one complex reduced
+    coordinate $z$ and one complex convolution $\mathcal Z$:</p>
+    <div class="math-block">$$ \begin{aligned}
+\mathbf x &amp;= \boldsymbol\varphi_1 z + \bar{\boldsymbol\varphi}_1 \bar z + \sum_{|\gamma| = 3} \mathbf W_\gamma\, \mathbf z^\gamma
+     + \boldsymbol\varphi_2\, g_{2,1}\, \mathcal Z + \bar{\boldsymbol\varphi}_2\, \bar g_{2,1}\, \bar{\mathcal Z},\\
+\dot z &amp;= \lambda_1 z + \sum_{|\gamma| = 3} R_{1,\gamma}\, \mathbf z^\gamma + g_{1,1}\, \dot B_1,\\
+\dot{\mathcal Z} &amp;= \lambda_2 \mathcal Z + \dot B_1, \qquad \mathcal Z(0) = 0 .
+\end{aligned} $$</div>
+    <p>The first line is the parametrisation, the second the reduced dynamics. Without $\dot B_1$ and $\mathcal Z$ they are those of
+    the direct parametrisation in MORFE.jl. The convolution $\mathcal Z$ is the slave's own response to the load.</p>
+    <p>The build above has more terms, so it has more convolutions. Their rates are $\lambda_2$ or $\bar\lambda_2$ less zero, one or
+    two master eigenvalues: $-0.04 + 0.731\,i$ is $\lambda_2 - \lambda_1$. The field <code class="nolink">rates</code> of the
+    <a class="doc-link" href="../documentation.html#StochasticParametrisationMethod-ProductParametrisation"><code>ProductParametrisation</code></a> that <a class="doc-link" href="../documentation.html#StochasticParametrisationMethod-parametrise"><code>parametrise</code></a> returns holds them.</p>
+
+    <h3 id="projected" data-toc="The comparison model">The comparison model</h3>
+    <p>The same build without its convolutions is the <em>load projected</em>: the load acts on the master only.
+    <code class="nolink">load_projected</code> is a helper of the examples, not of the package.</p>
+<pre class="code julia">projected = load_projected(pc)</pre>
+
+    <h2 id="run">One run</h2>
+    <p><a class="doc-link" href="../documentation.html#OnlineIntegration-integrate_product"><code>integrate_product</code></a> integrates the master and the convolutions from rest, and evaluates the sensors at every step.
+    It returns a named tuple: <code class="nolink">obs</code> holds the sensors, one row per sensor and one column per step end, and
+    <code class="nolink">Z</code> the master coordinates. The code names the result of the reduced model with its kept slave
+    <code class="nolink">words</code>.</p>
+<pre class="code julia">words = integrate_product(pc, h, X).obs
+without_words = integrate_product(projected, h, X).obs</pre>
+
+    <h2 id="full">Against the full model</h2>
+    <p><code class="nolink">fom(1.0, 16)</code>, from
+    <a class="inline" href="https://github.com/Paulomen2712/MORFETransients.jl/blob/main/examples/two_masses/full_model.jl" target="_blank" rel="noopener">full_model.jl</a>,
+    integrates the two equations with the Runge-Kutta rule at a sixteenth of the step. The error is the norm of the difference over
+    the record, both displacements together, over the norm of the full model's response.</p>
+<pre class="code julia">include(joinpath(@__DIR__, "full_model.jl"))
+full = fom(1.0, 16)
+error_words = relative_l2(words, full);
+error_projected = relative_l2(without_words, full)
+println("relative error: words ", round(error_words; sigdigits = 4),
+    ", load projected ", round(error_projected; sigdigits = 4))</pre>
+    <p class="prints">It prints</p>
+<pre class="code output">relative error: words 0.002098, load projected 0.3614</pre>
+    <p>The reduced model with its convolutions has an error of 0.21 %. The load projected has an error of 36 %, because it does not contain the slave's response to the force. The walkthrough also writes the histories to
+    <code class="nolink">examples/two_masses/out/walkthrough/two_masses.csv</code>. If Python with numpy and matplotlib is
+    installed, it draws the loads, the responses (the run of the second figure) and each model's error in time.</p>
+
+    <h2 id="live">Change the loads</h2>
+    <p>The build does not depend on the load histories. Set the pulse, the change of the ground stiffness or an impact, and compare the two
+    reduced models with the full model.</p>
+    <div class="fig">
+      <iframe class="live" src="assets/two_masses/live.html" title="Two masses computed in the browser: sliders for the pulse amplitude, its duration and onset, the stiffness change and an impact; the loads, both displacements and the relative errors of the reduced model and of the load projected" loading="lazy"></iframe>
+      <div class="fig-cap"><span class="lab">FIG · 03</span>
+        The two masses, computed in your browser. The sliders set the loads; all three models are then integrated again with
+        the rules of the package, and their relative errors appear above the curves. The pulse is the force on mass 1. The
+        stiffness change is a pulse of fixed duration on its ground spring. An impact is an instantaneous jump of the velocity
+        of mass 1: press “apply an impact”, then click its time on the figure. The reduced model itself never changes: it was
+        built once, before any load was known.</div>
+    </div>
+    <p>Under short pulses and impacts the reduced model is accurate. A pulse that is both strong and long produces displacements much larger than those for which this build is accurate.</p>
+
+    <h2 id="terms">Which terms matter</h2>
+    <p>The same record and the same orders, with the kinds of term added to the load projected one after another:</p>
+    <div class="fig">
+      <iframe class="tall" src="assets/two_masses/kinds_of_term.html" title="Relative error of the displacements as four kinds of term are added to the load projected: 0.36, 0.094, 0.013, 0.0097, 0.0021" loading="lazy"></iframe>
+      <div class="fig-cap"><span class="lab">FIG · 04</span>
+        Relative error of the displacements as terms are added, from left to right, on a logarithmic axis. Hover over a point
+        to read the degree of its terms in the master and their number of loads.</div>
+    </div>
+    <div class="table-wrap"><table class="mi">
+      <thead><tr><th>error</th><th>terms in the model</th></tr></thead>
+      <tbody>
+        <tr><td>0.36</td><td>the load projected</td></tr>
+        <tr><td>0.094</td><td>and the slave's linear response to the load</td></tr>
+        <tr><td>0.013</td><td>and the master times one convolution</td></tr>
+        <tr><td>0.0097</td><td>and the terms with several loads</td></tr>
+        <tr><td>0.0021</td><td>and the master times a term with several loads</td></tr>
+      </tbody>
+    </table></div>
+    <p>The four kinds together lower the error by two orders of magnitude. The first and the last value are the two errors that the
+    walkthrough prints.</p>
+
+    <h2 id="order">The effect of the joint order</h2>
+    <div class="fig">
+      <iframe class="tall" src="assets/two_masses/error_by_order.html" title="Invariance residual and displacement error against the scale of both loads, for joint orders 1, 2 and 3, on logarithmic axes" loading="lazy"></iframe>
+      <div class="fig-cap"><span class="lab">FIG · 05</span>
+        Both loads scaled by $\varepsilon$ from 1/32 to 1, at joint orders 1, 2 and 3. First panel: the invariance residual,
+        which needs no run of the full model. Second panel: the largest error of the displacements, divided by the peak of the
+        full model. The dashed line is the full model's time-step error, its difference from a run with half the step. Hover
+        to read values; click a legend entry to hide its curve.</div>
+    </div>
+    <p>Both fall as $\varepsilon$ to the power of the joint order: the slopes are 1.00, 2.00, 3.00 for the residual and 0.98, 1.99,
+    2.98 for the error. Each joint order still lowers the error at the largest load, where joint order 3 reaches
+    $1.2 \times 10^{-3}$ of the peak. This is a peak measure, not the norm over the record used above.</p>
+
+    <h2 id="change">To change</h2>
+    <p><strong>Another load history.</strong> Any matrix with a row for every half step and a column for each load will do. The
+    build stays the same. For the force alone, twice as strong:</p>
+<pre class="code julia">X2 = hcat(2 .* X[:, 1], zero(X[:, 2]))
+integrate_product(pc, h, X2).obs</pre>
+    <ul>
+      <li><strong>Another place for a load.</strong> The build depends on the place where a load acts, the vector of
+      <a class="doc-link" href="../documentation.html#StochasticParametrisationMethod-Load"><code>Load</code></a>. A load at another place needs a new <a class="doc-link" href="../documentation.html#StochasticParametrisationMethod-Load"><code>Load</code></a> and a new build.</li>
+      <li><strong>Larger loads.</strong> The parametrisation is a series about the rest position, so its error grows with the
+      response. <code class="nolink">rates(1.5)</code> against <code class="nolink">fom(1.5, 16)</code> shows by how much.</li>
+      <li><strong>Other orders.</strong> Raise <code class="nolink">joint_order</code> and
+      <code class="nolink">max_load_letters</code> together for loads that multiply the state.
+      <code class="nolink">master_order</code> sets the accuracy of the master's free vibration, its backbone.</li>
+    </ul>
+
+    <h2 id="recap">Recap</h2>
+    <ul>
+      <li>A structure written by hand is its matrices, its nonlinear force, its <a class="doc-link" href="../documentation.html#StochasticParametrisationMethod-Load"><code>Load</code></a>s and its sensors, in
+      <a class="doc-link" href="../documentation.html#StochasticParametrisationMethod-SparseModelOperators"><code>SparseModelOperators</code></a>.</li>
+      <li>A load that multiplies the state is a <a class="doc-link" href="../documentation.html#StochasticParametrisationMethod-Load"><code>Load</code></a> with a matrix part.</li>
+      <li>The master pair is integrated. The kept slave enters through convolutions, filters driven by the load history.</li>
+      <li>One build serves every history of the same loads, given as half-step samples.</li>
+      <li>Here the convolutions take the error from 36 % to 0.21 %.</li>
+    </ul>
+
+    <h2 id="next">Next</h2>
+    <ul>
+      <li><a class="inline" href="car.html">Car on a rough road</a>: the same steps on a quarter car over 50 random roads.</li>
+      <li><a class="inline" href="../features.html">The method</a>: the derivation behind the build, in short.</li>
+    </ul>
+
+    <p class="reference">Further reading: the master's thesis this package was written for derives the method on these two masses. See <a class="inline" href="../publications.html">Publications</a>.</p>
+
+    <div id="page-nav" class="page-nav"></div>
+
+  </main>
+
+  <aside class="docs-toc">
+    <h5>On this page</h5>
+    <ul id="toc-list"></ul>
+    <h5 style="margin-top:32px;">Links</h5>
+    <ul>
+      <li><a href="https://github.com/Paulomen2712/MORFETransients.jl/tree/main/examples/two_masses" target="_blank" rel="noopener">Example folder ↗</a></li>
+      <li><a href="../documentation.html">Documentation</a></li>
+    </ul>
+  </aside>
+
+</div>
+<footer id="site-footer" class="foot" data-base="../"></footer>
+<script src="../assets/footer.js"></script>
+</div>
+
+<script src="../assets/highlight.js"></script>
+<script src="assets/tutorial.js"></script>
+</body>
+</html>

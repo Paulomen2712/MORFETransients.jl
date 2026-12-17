@@ -1,0 +1,476 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Turbine blade · MORFETransients.jl</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@300;400;500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" />
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]})"></script>
+<link rel="stylesheet" href="../assets/site.css" />
+<link rel="stylesheet" href="../assets/docs.css" />
+</head>
+<body class="docs-page">
+
+<div class="site">
+
+<nav id="site-nav" class="nav" data-base="../" data-active="tutorials/index.html"></nav>
+<script src="../assets/nav.js"></script>
+
+<div class="docs-shell">
+
+  <aside id="tutorial-nav" class="docs-side tutorial-side" data-active="blade.html"></aside>
+  <script src="assets/tutorial-nav.js"></script>
+
+  <main class="docs-main">
+
+    <div class="crumbs">
+      <a href="../index.html">MORFETransients.jl</a>
+      <span class="sep">/</span>
+      <a href="index.html">Tutorials</a>
+      <span class="sep">/</span>
+      <span>Turbine blade</span>
+    </div>
+
+    <div style="display:flex; gap:10px; margin-bottom:14px; flex-wrap:wrap;">
+      <span class="tag"><span class="tag-dot" style="background:#d4a056"></span> MESH EXAMPLE</span>
+      <span class="tag" style="color:var(--ink-3);">ABOUT 70 S · READS 32 MB OF DATA</span>
+    </div>
+
+    <h1 id="overview">A turbine blade under a pressure pulse</h1>
+    <p class="lede">
+      A 3D solid mesh of a thin twisted blade, with a pressure on one face. One reduced model with three master pairs and six kept
+      slaves replaces 8&nbsp;910 unknowns, and is compared with the full model at the tip.
+    </p>
+
+    <div class="fig">
+      <iframe class="mesh" src="assets/blade/mesh.html" title="The mesh of the turbine blade: rotate it, select a mode and animate it" loading="lazy"></iframe>
+      <div class="fig-cap"><span class="lab">FIG · 01</span>
+        The mesh of the blade and the modes of the reduced model: the three masters and the kept slaves. Drag to rotate.
+        Scroll with ctrl held, or pinch, to zoom. Select a mode to see its shape; “animate” sets it in motion, its amplitude
+        enlarged. Arrow: the direction of the pressure. White dot: the sensor, at a corner of the tip.</div>
+    </div>
+
+    <div class="fig">
+      <picture>
+        <source media="(max-width: 600px)" srcset="assets/blade/blade_mesh_narrow.svg" />
+        <img src="assets/blade/blade_mesh.svg" alt="The mesh of the blade, its clamped root, the pressure on one face, and the sensors: tip displacement, root shear and root moment" />
+      </picture>
+      <div class="fig-cap"><span class="lab">FIG · 02</span>
+        The blade with its clamped root and the pressure face. The output on this page is the displacement of the tip; the
+        root shear and the root moment, also drawn, are used under “Other loads”.</div>
+    </div>
+
+    <div class="adm tip">
+      <div class="adm-head">Run this page</div>
+      <div class="adm-body">
+        <p>Mesh example, about 70 seconds, reads 32 MB of stored data. Julia downloads the data of all the examples once, at the first run that needs them. Set up the examples
+        once (see <a class="inline" href="installation.html">Installation</a>), then run the walkthrough from the package's
+        folder:</p>
+<pre class="code shell" style="margin-top:10px;">julia examples/setup.jl
+julia --project=examples examples/blade/walkthrough.jl</pre>
+        <p style="margin-top:10px;">The run loads a stored reduced model. To build it again, which takes some minutes, add
+        <code class="nolink">build=yes</code> at the end of the second command. The code is in
+        <a class="inline" href="https://github.com/Paulomen2712/MORFETransients.jl/tree/main/examples/blade" target="_blank" rel="noopener">examples/blade</a>.
+        A few long lines are broken here to fit.</p>
+      </div>
+    </div>
+
+    <h2 id="covers">What this tutorial covers</h2>
+    <ul>
+      <li>How a finite-element mesh becomes the operators that the package reads, <a class="doc-link" href="../documentation.html#StochasticParametrisationMethod-SparseModelOperators"><code>SparseModelOperators</code></a>.</li>
+      <li>How to give a pressure on a face as a load.</li>
+      <li>Why this blade takes three master pairs, and which slaves it keeps.</li>
+      <li>How to measure the error of the reduced model, and how it compares with simpler reductions.</li>
+    </ul>
+
+    <h2 id="structure">The structure and its load</h2>
+    <p>A thin, twisted titanium blade, 1.006 m long, is clamped at its root and loaded by a pressure on one face. It does not
+    rotate: it is a test structure, not the model of a particular machine. The pressure bends it flapwise and also drives slaves of
+    higher frequency. Its 8&nbsp;910 free displacements $\mathbf x$ obey</p>
+    <div class="math-block">$$ \mathbf M \ddot{\mathbf x} + \alpha \mathbf M \dot{\mathbf x} + \mathbf K \mathbf x
+      + \mathbf f_2(\mathbf x, \mathbf x) + \mathbf f_3(\mathbf x, \mathbf x, \mathbf x) = \mathbf g\, p(t) $$</div>
+    <p>Here $p(t)$ is the pressure in Pa and $\mathbf g$ holds the nodal forces of a unit pressure on the undeformed face (a dead
+    load). The quadratic and cubic internal forces of the mesh are $\mathbf f_2$ and $\mathbf f_3$. The damping is proportional to
+    the mass, so every mode decays at the same rate $\alpha/2$. The units are m, N and s.</p>
+    <div class="table-wrap"><table class="mi">
+      <thead><tr><th>quantity</th><th>value</th></tr></thead>
+      <tbody>
+        <tr><td>material</td><td>titanium alloy, $E$ = 104 GPa, $\nu$ = 0.3, $\rho$ = 4&nbsp;400 kg/m³</td></tr>
+        <tr><td>geometry</td><td>span 1.006 m, tip chord 0.278 m, mass 13.25 kg</td></tr>
+        <tr><td>first mode</td><td>11.6 Hz, flapwise bending</td></tr>
+        <tr><td>mesh</td><td>472 quadratic prisms, 8&nbsp;910 unknowns</td></tr>
+        <tr><td>damping</td><td>$\mathbf C = \alpha \mathbf M$, $\alpha = 0.0726\ \mathrm{s}^{-1}$, damping ratio $5.0\times10^{-4}$ on mode 1</td></tr>
+        <tr><td>step</td><td>midpoint rule at $T_1/400$, with $T_1$ the period of mode 1</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2 id="model">The model, step by step</h2>
+    <p>The package needs the same things as for the <a class="inline" href="two_masses.html">two masses</a>: matrices, a nonlinear
+    force, a load and a sensor. Here they come from a mesh, through Ferrite.jl and MORFEFerrite.jl. The four steps below are the lines
+    that matter, taken from the files that the walkthrough reads.</p>
+
+    <div class="step">
+      <div class="num">01</div>
+      <div class="body">
+        <h3 id="model-mesh" data-toc="Mesh and matrices">The mesh, the clamp and the matrices</h3>
+        <p>The mesh comes from a COMSOL file. The nodes of the root are fixed, and the stiffness and the mass are assembled and cut
+        to the free displacements. From
+        <a class="inline" href="https://github.com/Paulomen2712/MORFETransients.jl/blob/main/examples/blade/setup/blade/setup/blade.jl" target="_blank" rel="noopener">blade.jl</a>:</p>
+<pre class="code julia">grid, constrained = load_comsol_grid(String(mesh_file),
+    DIRICHLET_BND_IDS)
+
+ip = Lagrange{RefPrism, 2}()^3
+geo_ip = Lagrange{RefPrism, 2}()
+cv = CellValues(QuadratureRule{RefPrism}(4), ip, geo_ip)
+
+dh = DofHandler(grid)
+add!(dh, :u, ip)
+close!(dh)
+ch = ConstraintHandler(dh)
+add!(ch, Dirichlet(:u, constrained, (x, t) -&gt; zeros(3), [1, 2, 3]))
+close!(ch)
+update!(ch, 0.0)
+
+free = sort(setdiff(1:ndofs(dh), ch.prescribed_dofs))
+
+K_full = allocate_matrix(dh)
+M_full = allocate_matrix(dh)
+svk_assemble_KM!(K_full, M_full, dh, cv,
+    material.λ, material.μ, material.ρ)
+K = K_full[free, free]
+M = M_full[free, free]</pre>
+        <p>The assembly <code class="nolink">svk_assemble_KM!</code> is MORFEFerrite.jl's, for a Saint Venant-Kirchhoff
+        material.</p>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="num">02</div>
+      <div class="body">
+        <h3 id="model-load" data-toc="The pressure as a load">The pressure as a load</h3>
+        <p>A load needs the place where it acts: one vector of nodal forces. For the pressure this is the integral of the shape
+        functions times the normal, over the loaded face, for 1 Pa. Two helpers of the example pick the facets that look in the
+        flapwise direction and integrate over them. From
+        <a class="inline" href="https://github.com/Paulomen2712/MORFETransients.jl/blob/main/examples/blade/lib/blade_common.jl" target="_blank" rel="noopener">blade_common.jl</a>:</p>
+<pre class="code julia">facets = facets_by_normal(case.dh, ip, geo, bf, -dflap;
+    min_cos = 0.5)
+pp = pressure_pattern(case.dh, ip, geo, facets;
+    free_to_local = case.free_to_local)</pre>
+        <p>The vector $\mathbf g$ is <code class="nolink">pp.g</code>. The walkthrough reads the same vector from the
+        stored data and checks the two against each other. The history $p(t)$ in Pa comes later, when the reduced model
+        runs.</p>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="num">03</div>
+      <div class="body">
+        <h3 id="model-operators" data-toc="Forces and operators">The forces and the operators</h3>
+        <p>The internal forces are functions of two and of three vectors, as for the two masses.
+        <code class="nolink">GradientForces</code>, a helper of the examples, evaluates them on the mesh.
+        <a class="doc-link" href="../documentation.html#StochasticParametrisationMethod-SparseModelOperators"><code>SparseModelOperators</code></a> then collects everything. The sensor is a vector with a one at the tip's displacement.
+        From
+        <a class="inline" href="https://github.com/Paulomen2712/MORFETransients.jl/blob/main/examples/blade/lib/blade_case.jl" target="_blank" rel="noopener">blade_case.jl</a>:</p>
+<pre class="code julia">Fg = GradientForces(case.dh, case.cv, case.free_to_local, n,
+    case.material.λ, case.material.μ)
+f2(u, v) = MeshOperators.gradient_force2(Fg, u, v)
+f3(u, v, w) = MeshOperators.gradient_force3(Fg, u, v, w)
+
+C = BLADE_ALPHA .* B.M
+sensor = zeros(n)
+sensor[tip] = 1.0
+ops = SparseModelOperators(B.M, C, B.K;
+    force2 = f2, force3 = f3,
+    load = g, sensors = sensor, threadsafe = true)</pre>
+        <p>With one load, <code class="nolink">load</code> takes its vector directly. The keyword
+        <code class="nolink">threadsafe</code> says that the forces may run on several threads at once.</p>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="num">04</div>
+      <div class="body">
+        <h3 id="model-modes" data-toc="The modes">The modes</h3>
+        <p>On a mesh only the lowest modes are computed. The iterative solver <code class="nolink">eigs</code> of Arpack.jl returns
+        them. They are sorted by frequency and scaled to unit modal mass:</p>
+<pre class="code julia">λ, V = eigs(B.K, B.M; nev, sigma = 0.0, which = :LM,
+    v0 = collect(range(1.0, 2.0; length = n)))
+o = sortperm(real.(λ))
+ω = sqrt.(real.(λ[o]))
+Φ = real.(V[:, o])
+for j in 1:nev
+    Φ[:, j] ./= sqrt(dot(Φ[:, j], B.M * Φ[:, j]))
+end</pre>
+      </div>
+    </div>
+
+    <div class="adm note">
+      <div class="adm-head">A mesh of your own</div>
+      <div class="adm-body"><p>If you have an <code class="nolink">AssembledMechanicalModel</code> of MORFEFerrite.jl, the helper
+      <code class="nolink">ferrite_model_operators(model; load, sensors)</code> in
+      <a class="inline" href="https://github.com/Paulomen2712/MORFETransients.jl/blob/main/examples/common/MeshOperators.jl" target="_blank" rel="noopener">MeshOperators.jl</a>
+      makes the operators in one call.</p></div>
+    </div>
+
+    <p>The walkthrough does all this in one function, <code class="nolink">blade_chart_case</code>. It also checks the assembled
+    matrices, the load and the forces against stored ones, and prints those checks with a clock time. It returns the size
+    <code class="nolink">n</code>, the operators <code class="nolink">ops</code>, the modes <code class="nolink">Φ</code> and the
+    frequencies <code class="nolink">ω</code>.</p>
+<pre class="code julia">include(joinpath(@__DIR__, "..", "common", "Walkthrough.jl"))
+need_thesis_data(@__FILE__)     # the stored data, downloaded at the first run
+include(joinpath(@__DIR__, "joint_orders.jl"))   # the model and the records
+BLAS.set_num_threads(1)
+blade = blade_chart_case(; nev = 28);
+T1 = BLADE_T1
+println(blade.n, " unknowns; first flapwise frequency ",
+    round(1 / T1; digits = 1), " Hz")</pre>
+    <p class="prints">It prints, after the checks</p>
+<pre class="code output">8910 unknowns; first flapwise frequency 11.6 Hz</pre>
+
+    <h2 id="load">The load history</h2>
+    <p>The load is one smooth pulse that rises and falls over one period of the first mode:</p>
+    <div class="math-block">$$ p(t) = \tfrac{1}{2} P_0 \bigl(1 - \cos (2\pi t/T_1)\bigr), \qquad 0 \le t \le T_1, $$</div>
+    <p>and zero after. The peak $P_0$ is chosen so that the linear tip displacement is 4 % of the span.
+    <code class="nolink">readrec</code>, a helper of the example, returns the samples of the pulse at every half step
+    (<code class="nolink">X</code>), the step (<code class="nolink">h</code>) and the full model's stored tip displacement
+    (<code class="nolink">y</code>).</p>
+<pre class="code julia">pulse = readrec("pulse_P0_7447p8_npt400", T1)
+println("peak pressure ", pulse.P0, " Pa, ", pulse.n ÷ 400,
+    " master periods at ", pulse.npt, " steps per period")</pre>
+    <p class="prints">It prints</p>
+<pre class="code output">peak pressure 7447.8 Pa, 16 master periods at 400 steps per period</pre>
+
+    <h2 id="masters" data-toc="The masters and the kept slaves">The masters and the kept slaves</h2>
+    <p>The masters are the modes 1, 3 and 2, ordered by their response at the tip. Six slaves are kept, the modes 5, 6, 7, 8, 23 and
+    26: those with the largest shares of the tip's response to the load, and those that couple to the masters. The reduced model
+    keeps the convolutions of these six. The other slaves get none.</p>
+<pre class="code julia">masters = [1, 3, 2];
+kept = [j for j in BLADE_KERNEL if !(j in masters)]
+println(
+    "masters ", masters, ", kept slaves ", kept,
+    "; their frequencies over the first: ",
+    round.(blade.ω[kept] ./ blade.ω[1]; digits = 1))</pre>
+    <p class="prints">It prints (one line, broken here)</p>
+<pre class="code output">masters [1, 3, 2], kept slaves [5, 6, 7, 8, 23, 26];
+    their frequencies over the first: [16.5, 23.3, 27.4, 35.1, 119.8, 127.5]</pre>
+    <p>Why three pairs? With one pair the error grows after the pulse. Three pairs contain most of the response to the pressure, and the convolutions add the response of the slaves. A fourth pair does not help: it raises the error ninefold.</p>
+
+    <h2 id="build">The build</h2>
+    <p>With <code class="nolink">build=yes</code> the walkthrough makes a <a class="doc-link" href="../documentation.html#StochasticParametrisationMethod-spectral_pair"><code>spectral_pair</code></a> for each mode and calls
+    <a class="doc-link" href="../documentation.html#StochasticParametrisationMethod-parametrise"><code>parametrise</code></a>. Otherwise it loads the stored model, which was made with the same call.</p>
+<pre class="code julia">if "build=yes" in ARGS
+    pair(j) = spectral_pair(blade.ops, blade.Φ[:, j])
+    pc = parametrise(blade.ops, pair.(masters), pair.(kept);
+        master_order = 3, joint_order = 3, max_load_letters = 2)
+else
+    using Serialization
+    pc = deserialize(joinpath(ENV["MORFE_DATA"], "pm_2026-11-22",
+        "runs", "mc_master_curves", "blade_m1-3-2_60a2b4e.jls"))
+end
+println("6 master coordinates and ", length(pc.rates),
+    " convolutions, for ", blade.n, " unknowns")
+projected = load_projected(pc)      # the same build without its convolutions</pre>
+    <ul>
+      <li><code class="nolink">master_order = 3</code>: the terms in the masters alone have degree at most three.</li>
+      <li><code class="nolink">joint_order = 3</code>: in a term with a load, the degree in the masters plus the number of loads is
+      at most three.</li>
+      <li><code class="nolink">max_load_letters = 2</code>: a term holds the load at most twice.</li>
+    </ul>
+    <p class="prints">It prints</p>
+<pre class="code output">6 master coordinates and 420 convolutions, for 8910 unknowns</pre>
+    <p>The three master pairs give six coordinates. <code class="nolink">load_projected</code> makes the comparison model, the
+    <em>load projected</em>: the same masters, with the load acting on them only. A new build may differ from the stored one in its
+    last digits.</p>
+
+    <h2 id="run">One run, against the full model</h2>
+    <p>The full model's run is stored: the implicit midpoint rule over the same record, at the same step. The file
+    <a class="inline" href="https://github.com/Paulomen2712/MORFETransients.jl/blob/main/examples/blade/full_model.jl" target="_blank" rel="noopener">full_model.jl</a>
+    makes such runs. The error is the rms error of the tip over the whole record, relative to the full model. The code names the
+    result of the reduced model with its kept slaves <code class="nolink">words</code>.</p>
+<pre class="code julia">words = integrate_product(pc, pulse.h, pulse.X).obs[1, :]
+without_words = integrate_product(projected, pulse.h, pulse.X).obs[1, :]
+println("largest tip displacement: full model ",
+    round(1000 * maximum(abs, pulse.y); digits = 2), " mm, words ",
+    round(1000 * maximum(abs, words); digits = 2), " mm")
+println("relative error with the load projected: ",
+    round(relative_l2(without_words, pulse.y); sigdigits = 3))</pre>
+    <p class="prints">It prints</p>
+<pre class="code output">largest tip displacement: full model 41.36 mm, words 41.29 mm
+relative error with the load projected: 0.0103</pre>
+    <p>The walkthrough also prints the error of the reduced model with its kept slaves: 0.0016825, or 0.17 %. The load projected, the
+    same masters without the convolutions, is six times higher at 0.0103.</p>
+    <div class="fig">
+      <iframe class="tall" src="assets/blade/blade_response.html" title="The pressure pulse, the displacement of the tip over 16 periods and the running relative error: full model, load projected and reduced model" loading="lazy"></iframe>
+      <div class="fig-cap"><span class="lab">FIG · 03</span>
+        The pressure, the tip displacement and each model's relative error. The reduced model includes its kept slaves. The
+        three displacement curves coincide at this scale; the error panel separates them. “Zoom” enlarges the first three
+        periods (grey band). Hover to read values; click a legend entry to hide its curve. The walkthrough writes these
+        histories to a CSV file and, if Python with numpy and matplotlib is installed, draws a static version of this plot.</div>
+    </div>
+
+    <h2 id="masters-error" data-toc="Other models on this pulse">Other models on this pulse</h2>
+    <p>A common reduction serves as a comparison. <em>Static condensation</em> projects the equations on some mode pairs and lets the other
+    modes follow them statically.</p>
+    <div class="fig">
+      <iframe class="tall" src="assets/blade/blade_pulse_history.html" title="The tip under the one-period pulse: whole record, zoom on a late peak, and the running relative error of each model" loading="lazy"></iframe>
+      <div class="fig-cap"><span class="lab">FIG · 04</span>
+        The same run with more models: the reduced model with its kept slaves on one and on three master pairs, the load
+        projected, and static condensation. “Late peak” shows how they separate near the end of the record. Bottom: each
+        model's relative error over a moving window of one period of the first mode. Hover to read values; click a legend
+        entry to hide its curve.</div>
+    </div>
+    <div class="table-wrap"><table class="mi">
+      <thead><tr><th>error of the tip</th><th>model</th></tr></thead>
+      <tbody>
+        <tr><td>$1.7\times10^{-3}$</td><td>with kept slaves, three master pairs (this page)</td></tr>
+        <tr><td>$5.3\times10^{-3}$</td><td>with kept slaves, one master pair</td></tr>
+        <tr><td>$1.6\times10^{-2}$</td><td>with kept slaves, four master pairs</td></tr>
+        <tr><td>$2.8\times10^{-2}$</td><td>static condensation, four pairs</td></tr>
+        <tr><td>0.1</td><td>static condensation, eight pairs</td></tr>
+      </tbody>
+    </table></div>
+    <p>Which terms make the gain? The terms with the load once and no master leave the tip at the load projected's error. The terms
+    with the masters and the load once lower it sixfold. A second load in a term adds nothing here. The error of the root shear falls
+    threefold, through the terms with the load once and no master.</p>
+
+    <h2 id="other-loads">Other loads, the same build</h2>
+    <p>One build serves every history of the pressure. The next four figures use it on other records. Their reference is the full
+    model with its time-step error estimated, shaded in grey or dotted.</p>
+
+    <h3 id="pulses">Shorter pulses and random pressure</h3>
+    <div class="fig">
+      <iframe class="tall" src="assets/blade/blade_error_per_record.html" title="Error of the tip for each model on eight records: five pulses and three random histories" loading="lazy"></iframe>
+      <div class="fig-cap"><span class="lab">FIG · 05</span>
+        Relative error of the tip displacement on eight records. The load projected and the reduced model use three master
+        pairs. “One load per term” and “two loads per term” are the reduced model with its kept slaves and at most that many
+        loads in a term. The grey steps are the full model's time-step error: a marker close to them cannot be distinguished
+        from the reference, and its tooltip says so. The reference here is the full model extrapolated to a vanishing step, so
+        the error on the one-period pulse is slightly larger than in the table above. On the shortest pulse only the start of
+        the record is compared. Click a legend entry to hide its markers.</div>
+    </div>
+    <p>The reduced model with its kept slaves lies below static condensation on all eight records. It lies below the load projected by
+    more than the reference's time-step error on five, and level with it on three. On the shortest pulse every model has an error of several per
+    cent, and the model with kept slaves has the smallest one over the part of the record compared here, its start. Doubling the kept slaves does not change that.</p>
+    <p>The pulses have these lengths and peaks. The random histories are sums of 300 cosines up to three times the first frequency,
+    with a linear rms displacement of the tip of 1 % of the span.</p>
+    <div class="table-wrap"><table class="mi">
+      <thead><tr><th>length of the pulse</th><th>peak pressure</th></tr></thead>
+      <tbody>
+        <tr><td>one period</td><td>7&nbsp;448 Pa and 3&nbsp;724 Pa</td></tr>
+        <tr><td>a quarter</td><td>14&nbsp;913 Pa and 7&nbsp;457 Pa</td></tr>
+        <tr><td>a sixteenth</td><td>59&nbsp;582 Pa</td></tr>
+      </tbody>
+    </table></div>
+
+    <p>The same build, under six pressure histories at several scale factors:</p>
+    <div class="fig">
+      <iframe class="live" src="assets/blade/explore.html" title="The blade under six pressure histories at several scale factors: pressure, tip displacement and relative error" loading="lazy"></iframe>
+      <div class="fig-cap"><span class="lab">FIG · 06</span>
+        The tip under pulses of three lengths and three random pressures, all computed with the one build of this page. On the
+        pulse of a sixteenth of a period the errors are those over the whole record, where the load projected has the smaller
+        one; the figure of the eight records compares the start of that record only. The controls select a stored run; the
+        error over the whole record is shown above the curves. Without a stored run of the full model only the reduced models
+        are drawn.</div>
+    </div>
+
+    <h3 id="turbulence">Turbulence-shaped pressure</h3>
+    <div class="fig">
+      <iframe class="tall" src="assets/blade/blade_reference_runs.html" title="Errors of the tip and of the root moment against the peak tip displacement, and the peak root shear of each model against the full model's" loading="lazy"></iframe>
+      <div class="fig-cap"><span class="lab">FIG · 07</span>
+        Eight runs under a pressure with the spectrum of turbulence, scaled to a linear rms tip displacement of 2 and 4&nbsp;%
+        of the span; each run is one column of markers. The reduced model includes its kept slaves. The grey steps are the
+        full model's time-step error. In the right panel, a marker on the diagonal reproduces the peak root shear of the full
+        model. Hover to read values; click a legend entry to hide its markers.</div>
+    </div>
+    <p>At small levels every model follows the tip to the reference's time-step error. The models differ in the
+    root shear: there the model with kept slaves is below every other on all sixteen reference runs. In the root moment, at these small
+    levels, static condensation on eight pairs is more accurate. At 2 and 4 % (the figure) the model with
+    kept slaves is below static condensation on eight pairs in every readout. Its median tip error is four times below the load projected's at 2 %, and one
+    and a half times at 4 %. The linearised full model has errors of up to about 0.4.</p>
+
+    <h3 id="wind">A measured wind</h3>
+    <div class="fig">
+      <iframe class="tall" src="assets/blade/blade_measured_wind.html" title="Pressure of a measured wind, the tip's displacement, each model's difference from the full model, and the running relative error" loading="lazy"></iframe>
+      <div class="fig-cap"><span class="lab">FIG · 08</span>
+        The dynamic pressure of a wind measured on a meteorological mast, scaled to a linear rms tip displacement of 2&nbsp;%
+        of the span. Below it: the tip displacement, each model's difference from the full model, and the relative error over
+        a moving window of one period of the first mode, with the full model's time-step error dotted. “Largest displacement”
+        enlarges the grey band. Hover to read values; click a legend entry to hide its curve.</div>
+    </div>
+    <p>Here the convolutions do not lower the error at the tip: the model with kept slaves and the load projected have the same error, a few
+    times the reference's time-step error. Static condensation on eight pairs lies an order of magnitude above them.</p>
+
+    <h2 id="cost">The cost</h2>
+    <div class="fig">
+      <iframe class="tall" src="assets/blade/error_against_online_cost_by_family.html" title="Error against computing time per period for each kind of model, on the blade, the tower and the arch" loading="lazy"></iframe>
+      <div class="fig-cap"><span class="lab">FIG · 09</span>
+        Relative error of the tip displacement under the one-period pulse, against the computing time per period of the first
+        mode. The vertical line marks the computing time of the full model. The number beside a marker is the number of mode
+        pairs (static condensation), the number of master pairs (load projected) or the joint order (reduced model, with at
+        most one or two loads per term). The other two tabs show the television tower and the shallow arch. Hover over a
+        marker to read its values; click a legend entry to hide its markers.</div>
+    </div>
+    <p>On the blade, the reduced model with kept slaves has the longest computing time among the reduced models. On the meshes it is still two to three orders of magnitude
+    faster than the full model at the reference's step.</p>
+
+    <h2 id="change">To change</h2>
+    <ul>
+      <li><strong>Another pressure history.</strong> Put its values at every half step in place of
+      <code class="nolink">pulse.X</code>, with the same build.
+      <a class="inline" href="https://github.com/Paulomen2712/MORFETransients.jl/blob/main/examples/blade/loads.jl" target="_blank" rel="noopener">loads.jl</a>
+      has pulses of other widths, and random histories as sums of sines.</li>
+      <li><strong>Long records.</strong> Every mode decays at the same rate here, so some convolutions do not decay and grow slowly.
+      The model is for records short against 318 periods of the first mode.</li>
+      <li><strong>Other masters.</strong> Change <code class="nolink">masters</code> and run with
+      <code class="nolink">build=yes</code>. The kept slaves are then the others in the list
+      <code class="nolink">BLADE_KERNEL</code>.</li>
+    </ul>
+
+    <h2 id="recap">Recap</h2>
+    <ul>
+      <li>A mesh gives the package the same things as a structure written by hand: matrices, forces, a load vector and a sensor.</li>
+      <li>The blade has 8&nbsp;910 unknowns. Its reduced model has 6 master coordinates and 420 convolutions.</li>
+      <li>The masters are the three modes with the largest response at the tip. Six kept slaves give the response of the higher modes that the pressure drives.</li>
+      <li>On the one-period pulse the error is $1.7\times10^{-3}$, six times below the load projected. A fourth master pair raises it.</li>
+      <li>Under small random pressure the kept slaves gain most in the root shear, where the slaves' response counts.</li>
+      <li>With this damping some convolutions grow slowly, so the model is for short records.</li>
+    </ul>
+
+    <h2 id="next">Next</h2>
+    <ul>
+      <li><a class="inline" href="swimmer.html">Swimmer</a>: a reduced model found from records, without a structural model.</li>
+      <li><a class="inline" href="arch.html">Shallow arch</a>: the same build under shorter pulses and white noise, where the damping
+      decides whether the convolutions decay.</li>
+      <li><a class="inline" href="tower.html">Television tower</a>: a mesh driven at its base by an earthquake.</li>
+    </ul>
+
+    <p class="reference">Further reading: the thesis behind this package treats this blade in more detail. See <a class="inline" href="../publications.html">Publications</a>.</p>
+
+    <div id="page-nav" class="page-nav"></div>
+
+  </main>
+
+  <aside class="docs-toc">
+    <h5>On this page</h5>
+    <ul id="toc-list"></ul>
+    <h5 style="margin-top:32px;">Links</h5>
+    <ul>
+      <li><a href="https://github.com/Paulomen2712/MORFETransients.jl/tree/main/examples/blade" target="_blank" rel="noopener">Example folder ↗</a></li>
+      <li><a href="../documentation.html">Documentation</a></li>
+    </ul>
+  </aside>
+
+</div>
+<footer id="site-footer" class="foot" data-base="../"></footer>
+<script src="../assets/footer.js"></script>
+</div>
+
+<script src="../assets/highlight.js"></script>
+<script src="assets/tutorial.js"></script>
+</body>
+</html>

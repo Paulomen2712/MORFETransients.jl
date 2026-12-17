@@ -1,0 +1,64 @@
+# relative error of the crown over 30 master periods against the full model at the same step, per path; own: the full model's own step error, path 1; drawn: the path of the histories
+# own = 0.004918504
+# drawn = 9
+model,path,error
+load projected,1,0.0196052
+reduced model,1,0.00118797
+"static condensation, eight pairs",1,0.00176946
+load projected,2,0.0180372
+reduced model,2,0.00115679
+"static condensation, eight pairs",2,0.00215539
+load projected,3,0.017959
+reduced model,3,0.00131933
+"static condensation, eight pairs",3,0.00378998
+load projected,4,0.0112143
+reduced model,4,0.00101517
+"static condensation, eight pairs",4,0.00559867
+load projected,5,0.0197736
+reduced model,5,0.00140537
+"static condensation, eight pairs",5,0.00568823
+load projected,6,0.0103523
+reduced model,6,0.00122719
+"static condensation, eight pairs",6,0.0065968
+load projected,7,0.0189252
+reduced model,7,0.00136947
+"static condensation, eight pairs",7,0.00397837
+load projected,8,0.0217791
+reduced model,8,0.00144819
+"static condensation, eight pairs",8,0.00510581
+load projected,9,0.0121451
+reduced model,9,0.00125114
+"static condensation, eight pairs",9,0.00415745
+load projected,10,0.0252524
+reduced model,10,0.00158235
+"static condensation, eight pairs",10,0.00271533
+load projected,11,0.0136456
+reduced model,11,0.00126778
+"static condensation, eight pairs",11,0.00296059
+load projected,12,0.0185648
+reduced model,12,0.00118595
+"static condensation, eight pairs",12,0.00246372
+load projected,13,0.00885691
+reduced model,13,0.00125074
+"static condensation, eight pairs",13,0.0101414
+load projected,14,0.0150399
+reduced model,14,0.00127165
+"static condensation, eight pairs",14,0.00470235
+load projected,15,0.013093
+reduced model,15,0.00110604
+"static condensation, eight pairs",15,0.0053294
+load projected,16,0.0152255
+reduced model,16,0.0011356
+"static condensation, eight pairs",16,0.00386027
+load projected,17,0.0110043
+reduced model,17,0.00104198
+"static condensation, eight pairs",17,0.00632081
+load projected,18,0.00941028
+reduced model,18,0.00129878
+"static condensation, eight pairs",18,0.00878803
+load projected,19,0.017141
+reduced model,19,0.00120923
+"static condensation, eight pairs",19,0.003556
+load projected,20,0.0133458
+reduced model,20,0.00129249
+"static condensation, eight pairs",20,0.00340113

@@ -1,0 +1,114 @@
+# errors against the peak tip displacement (mm); peak root shear, model against full model (kN)
+panel,model,x,y
+tip,full model's own error,30.0433,0.000363544
+tip,full model's own error,43.0386,0.000430803
+tip,full model's own error,38.0142,0.000347661
+tip,full model's own error,54.0791,0.000316492
+tip,full model's own error,64.0764,0.000539214
+tip,full model's own error,93.0903,0.000682332
+tip,full model's own error,80.6031,0.000474778
+tip,full model's own error,104.939,0.000370023
+tip,reduced model,30.0433,0.00151118
+tip,reduced model,43.0386,0.00335122
+tip,reduced model,38.0142,0.00467923
+tip,reduced model,54.0791,0.00343007
+tip,reduced model,64.0764,0.0132968
+tip,reduced model,93.0903,0.0519849
+tip,reduced model,80.6031,0.0102196
+tip,reduced model,104.939,0.0360387
+tip,load projected,30.0433,0.0113435
+tip,load projected,43.0386,0.0170848
+tip,load projected,38.0142,0.0188389
+tip,load projected,54.0791,0.00468472
+tip,load projected,64.0764,0.0356701
+tip,load projected,93.0903,0.0714566
+tip,load projected,80.6031,0.0418931
+tip,load projected,104.939,0.0276651
+tip,"static condensation, four pairs",30.0433,0.00500375
+tip,"static condensation, four pairs",43.0386,0.0152548
+tip,"static condensation, four pairs",38.0142,0.0304316
+tip,"static condensation, four pairs",54.0791,0.0310244
+tip,"static condensation, four pairs",64.0764,0.0128431
+tip,"static condensation, four pairs",93.0903,0.0627242
+tip,"static condensation, four pairs",80.6031,0.101703
+tip,"static condensation, four pairs",104.939,0.104827
+tip,"static condensation, eight pairs",30.0433,0.0416006
+tip,"static condensation, eight pairs",43.0386,0.122871
+tip,"static condensation, eight pairs",38.0142,0.0409376
+tip,"static condensation, eight pairs",54.0791,0.0427124
+tip,"static condensation, eight pairs",64.0764,0.308799
+tip,"static condensation, eight pairs",93.0903,0.882025
+tip,"static condensation, eight pairs",80.6031,0.228749
+tip,"static condensation, eight pairs",104.939,0.40375
+root moment,full model's own error,30.0433,0.000491635
+root moment,full model's own error,43.0386,0.000659607
+root moment,full model's own error,38.0142,0.000269179
+root moment,full model's own error,54.0791,0.000399169
+root moment,full model's own error,64.0764,0.000720767
+root moment,full model's own error,93.0903,0.00123564
+root moment,full model's own error,80.6031,0.000710241
+root moment,full model's own error,104.939,0.000646202
+root moment,reduced model,30.0433,0.00326871
+root moment,reduced model,43.0386,0.00549337
+root moment,reduced model,38.0142,0.00829092
+root moment,reduced model,54.0791,0.00442334
+root moment,reduced model,64.0764,0.0147419
+root moment,reduced model,93.0903,0.055032
+root moment,reduced model,80.6031,0.0180666
+root moment,reduced model,104.939,0.0406626
+root moment,load projected,30.0433,0.0161621
+root moment,load projected,43.0386,0.0182444
+root moment,load projected,38.0142,0.024476
+root moment,load projected,54.0791,0.00834802
+root moment,load projected,64.0764,0.0363248
+root moment,load projected,93.0903,0.0738083
+root moment,load projected,80.6031,0.0428392
+root moment,load projected,104.939,0.0343183
+root moment,"static condensation, four pairs",30.0433,0.0152937
+root moment,"static condensation, four pairs",43.0386,0.0191528
+root moment,"static condensation, four pairs",38.0142,0.0350151
+root moment,"static condensation, four pairs",54.0791,0.0317184
+root moment,"static condensation, four pairs",64.0764,0.0204646
+root moment,"static condensation, four pairs",93.0903,0.0904929
+root moment,"static condensation, four pairs",80.6031,0.0991033
+root moment,"static condensation, four pairs",104.939,0.106875
+root moment,"static condensation, eight pairs",30.0433,0.0413393
+root moment,"static condensation, eight pairs",43.0386,0.122225
+root moment,"static condensation, eight pairs",38.0142,0.0393777
+root moment,"static condensation, eight pairs",54.0791,0.0421644
+root moment,"static condensation, eight pairs",64.0764,0.307047
+root moment,"static condensation, eight pairs",93.0903,0.88165
+root moment,"static condensation, eight pairs",80.6031,0.218438
+root moment,"static condensation, eight pairs",104.939,0.392765
+peak root shear (kN),reduced model,1.68484,1.63121
+peak root shear (kN),reduced model,2.37384,2.27318
+peak root shear (kN),reduced model,1.68008,1.63553
+peak root shear (kN),reduced model,2.57718,2.55069
+peak root shear (kN),reduced model,3.90623,3.78673
+peak root shear (kN),reduced model,4.4959,4.1137
+peak root shear (kN),reduced model,3.43613,3.23932
+peak root shear (kN),reduced model,4.4928,4.13765
+peak root shear (kN),load projected,1.68484,1.51183
+peak root shear (kN),load projected,2.37384,2.08802
+peak root shear (kN),load projected,1.68008,1.51877
+peak root shear (kN),load projected,2.57718,2.53179
+peak root shear (kN),load projected,3.90623,3.58303
+peak root shear (kN),load projected,4.4959,4.12313
+peak root shear (kN),load projected,3.43613,2.98919
+peak root shear (kN),load projected,4.4928,4.26482
+peak root shear (kN),"static condensation, four pairs",1.68484,1.50225
+peak root shear (kN),"static condensation, four pairs",2.37384,2.11929
+peak root shear (kN),"static condensation, four pairs",1.68008,1.4909
+peak root shear (kN),"static condensation, four pairs",2.57718,2.51604
+peak root shear (kN),"static condensation, four pairs",3.90623,3.52137
+peak root shear (kN),"static condensation, four pairs",4.4959,3.94673
+peak root shear (kN),"static condensation, four pairs",3.43613,2.82369
+peak root shear (kN),"static condensation, four pairs",4.4928,3.77192
+peak root shear (kN),"static condensation, eight pairs",1.68484,1.67311
+peak root shear (kN),"static condensation, eight pairs",2.37384,2.76331
+peak root shear (kN),"static condensation, eight pairs",1.68008,1.78205
+peak root shear (kN),"static condensation, eight pairs",2.57718,3.26453
+peak root shear (kN),"static condensation, eight pairs",3.90623,4.35926
+peak root shear (kN),"static condensation, eight pairs",4.4959,10.2156
+peak root shear (kN),"static condensation, eight pairs",3.43613,3.94813
+peak root shear (kN),"static condensation, eight pairs",4.4928,12.1206
