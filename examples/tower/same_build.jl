@@ -163,10 +163,10 @@ function rescore(; out = joinpath(@__DIR__, "out", "same_build"), series = joinp
     mkpath(out)
     open(joinpath(out, "tower_records_rescored_0212e.csv"), "w") do f
         print(f,
-            "# D1 (DATA, eve 2026-12-02): tower, five records of a figure of an earlier draft (tower_records_marks, not in the thesis), tip drift, relative L2 over the whole record; e_400 against the stored T_m/400 full model ",
-            "(gate: = the figure's value within 5 %), e_finer against the PC's finer full model (pc_results_2026-12-02/R1/fom) sampled at the T_m/400 times; ",
+            "# tower, five records of a figure of an earlier draft (tower_records_marks, not in the thesis), tip drift, relative L2 over the whole record; e_400 against the stored T_m/400 full model ",
+            "(gate: = the figure's value within 5 %), e_finer against the stored finer full model (pc_results_2026-12-02/R1/fom) sampled at the T_m/400 times; ",
             "own_finer = the finer run's own step error (r1_levels.csv); resolved = e_finer >= 3 own_finer. Words and load projected: histories ",
-            "night_2026-11-25/runs/series/ball_<record>.csv, masters {1 3}; condensation: pc_results_2026-12-02/Q1/q1_rescored.csv (same_build.jl, rescore: port of d1_rescore.py)\n")
+            "night_2026-11-25/runs/series/ball_<record>.csv, masters {1 3}; condensation: pc_results_2026-12-02/Q1/q1_rescored.csv (same_build.jl, rescore)\n")
         print(f,
             "record,label,model,e_400,e_400_figure,gate_ok,e_finer,finer_level,own_finer,resolved,own_400,full400_vs_finer\r\n")
         for r in out_rows

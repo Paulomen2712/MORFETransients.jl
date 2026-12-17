@@ -103,7 +103,7 @@ function damping_matrix(A, damping)
     ω3, ω4 = A.omega[3], A.omega[4]
     bR = 2α / (ω4^2 - ω3^2)
     aR = α - bR * ω3^2
-    say(@sprintf("Rayleigh C = %.6g M + %.6g K (F3's rule); full digits aR %.17g bR %.17g",
+    say(@sprintf("Rayleigh C = %.6g M + %.6g K (mode 4 decays three times as fast as mode 3); full digits aR %.17g bR %.17g",
         aR, bR, aR, bR))
     return aR .* A.model.M .+ bR .* A.model.K
 end

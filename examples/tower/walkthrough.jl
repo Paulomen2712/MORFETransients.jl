@@ -77,7 +77,7 @@ projected = load_projected(pc)                                              # th
 # minutes (`full_model.jl` makes such runs).
 
 seconds = @elapsed y = integrate_product(pc, h, X).obs
-println("words: ", round(seconds; digits = 2), " s, with compilation")
+println("reduced model: ", round(seconds; digits = 2), " s, with compilation")
 yp = integrate_product(projected, h, X).obs
 head, F = table(joinpath(quake, "fom", "s1_HV_npt400", "obs.csv"))
 full = Dict(1 => F[findfirst(==("tip_drift_mm"), head), :], 3 =>
@@ -87,8 +87,8 @@ for (i, name) in ((1, "tip drift"), (3, "base shear"))
         round(relative_l2(yp[i, :], full[i]); sigdigits = 3))
 end
 source = "Figure 6.6 of the thesis plots"
-gate("relative error of the words, tip drift", relative_l2(y[1, :], full[1]), 0.0013; source)
-gate("relative error of the words, base shear", relative_l2(y[3, :], full[3]), 0.048; source)
+gate("relative error of the reduced model, tip drift", relative_l2(y[1, :], full[1]), 0.0013; source)
+gate("relative error of the reduced model, base shear", relative_l2(y[3, :], full[3]), 0.048; source)
 
 file = joinpath(@__DIR__, "out", "walkthrough", "tower.csv")
 write_record(file; title = "Hector Mine 1999, both motions", time = (0:n) .* h,

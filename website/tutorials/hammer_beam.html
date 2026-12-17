@@ -304,9 +304,12 @@ y = simulate(fit.model, record.path)</pre>
     of the median between 0.4 and 0.72 of the largest trained amplitude, and by 1.1 and 1.4 points at the two larger amplitudes. The
     median damping ratio stays between 0.0099 and 0.0102 up to the dotted line, within the range of the decays, 0.0085 to 0.0107.</p>
     <div class="adm warn">
-      <div class="adm-head">A limit</div>
+      <div class="adm-head">Two limits</div>
       <div class="adm-body">
         <p>The model is valid only for the amplitudes that its training records contain.</p>
+        <p style="margin-top:10px;">The script of this page puts no bound on the damping. Without one, the identified damping of the
+        first master can become negative inside the trained range: it did so in three of ten earlier draws. The study of thirty
+        draws uses the bound, which prevents this.</p>
       </div>
     </div>
 

@@ -75,7 +75,7 @@ println(@sprintf("start on the master pair: x1(0) = %.3g", x0[1]))
 closed = word_moments(A, zeros(N), G, x0, σ, tend, steps; H, T, readouts = tip)
 shift = closed.mean_shift[1, :]
 variance = closed.variance[1, :]
-println(@sprintf("tip at 5 T1, from the words: mean shift %.4g, variance %.4g (one letter %.4g, two and three letters %.4g)",
+println(@sprintf("tip at 5 T1, closed form: mean shift %.4g, variance %.4g (one letter %.4g, two and three letters %.4g)",
     shift[end], variance[end], closed.variance_one_letter[1, end],
     closed.variance_two_letters[1, end] + closed.variance_three_letters[1, end]))
 
@@ -132,7 +132,7 @@ println(@sprintf("tip at 5 T1, sampled: mean shift %.4g ± %.2g, variance %.4g �
     variance_sampled[end], 2se_var[end]))
 println(@sprintf("times from 0.5 T1 on with the closed form inside two standard errors: mean %.0f %%, variance %.0f %%",
     100inside_mean, 100inside_var))
-println(@sprintf("largest variance: words %.4g, sampled %.4g", maximum(variance), maximum(variance_sampled)))
+println(@sprintf("largest variance: closed form %.4g, sampled %.4g", maximum(variance), maximum(variance_sampled)))
 
 # Against 10 000 sampled paths of the full chain, the thesis finds the mean inside two standard errors at every time and the
 # variance at 94 % of the times. Here the sample is of the reduced model and smaller, so its band is wider.

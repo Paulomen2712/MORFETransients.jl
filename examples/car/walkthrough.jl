@@ -72,7 +72,7 @@ X = road_load(r, rdot)
 full = car(r, rdot, steps)
 words = integrate_product(pc, h, X).obs
 without_words = integrate_product(projected, h, X).obs
-println("road 1, relative error of the wheel's displacement: words ",
+println("road 1, relative error of the wheel's displacement: reduced model ",
     round(relative_l2(words[2, :], full[2, :]); sigdigits = 3),
     ", load projected ", round(relative_l2(without_words[2, :], full[2, :]); sigdigits = 3))
 
@@ -90,7 +90,7 @@ draw(file)
 #
 # Only a model that keeps the slave's own response to the road can keep the wheel mode's band. The gate is the power of the wheel's
 # displacement between 6.5 and 10.5 Hz, averaged over the roads, as a ratio to the full model's. The thesis prints no such ratio: it
-# says that across the band the words stay within a few per cent of the full model's PSD (Section 6.2.2, Figure 6.2). The gate
+# says that across the band the reduced model stays within a few per cent of the full model's PSD (Section 6.2.2, Figure 6.2). The gate
 # compares with the release's own run of this walkthrough over 50 roads.
 
 function band_power(y)
@@ -105,17 +105,17 @@ for k in 2:number_of_roads
                     band_power(car(rk, rdotk, steps)) band_power(integrate_product(pc, h, Xk).obs) band_power(integrate_product(projected, h, Xk).obs)]
 end
 total = sum(power; dims = 1)
-println("over ", number_of_roads, " roads, power in the band over the full car's: words ",
+println("over ", number_of_roads, " roads, power in the band over the full car's: reduced model ",
     round(total[2] / total[1]; digits = 4),
     ", load projected ", round(total[3] / total[1]; sigdigits = 3))
 number_of_roads == 50 ?
-gate("power of the words in the wheel mode's band", total[2] / total[1], 1.004; digits = 4,
+gate("power of the reduced model in the wheel mode's band", total[2] / total[1], 1.004; digits = 4,
     source = "the release's run of this walkthrough has") :
 println("the gate needs the 50 roads of the thesis")
 
 # ## Another load
 #
 # Another road: change `level`, or give `road` other phases. Another excitation: any r and ṙ at the ends and the middle of every step
-# go through `road_load` into `integrate_product`, with no new build. The thesis (Section 6.2.3): the words follow the full car up to
-# road level 5; at level 8 their power in the wheel's band is a fifth too large, and at level 10 an order of magnitude too large,
+# go through `road_load` into `integrate_product`, with no new build. The thesis (Section 6.2.3): the reduced model follows the full car up to
+# road level 5; at level 8 its power in the wheel's band is a fifth too large, and at level 10 an order of magnitude too large,
 # because the series has left its range. This walkthrough with `level = 8.0` prints 1.21 for that power, with `level = 10.0` 12.0.

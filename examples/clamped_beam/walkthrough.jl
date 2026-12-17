@@ -58,9 +58,9 @@ full = reshape([parse(Float64, split(l, ',')[2]) for l in readlines(joinpath(@__
 run_projected = integrate_product(load_projected(reduced), hammer, (0.0, DURATION); dt = STEP)
 error_words = relative_l2(run_words.obs, full)
 error_projected = relative_l2(run_projected.obs, full)
-println("relative error over five periods: words ", round(error_words; sigdigits = 3), ", load projected ", round(error_projected; sigdigits = 3))
+println("relative error over five periods: reduced model ", round(error_words; sigdigits = 3), ", load projected ", round(error_projected; sigdigits = 3))
 first_period = 1:round(Int, PERIOD / STEP)
-println("in the first period: words ", round(relative_l2(run_words.obs[:, first_period], full[:, first_period]); sigdigits = 3),
+println("in the first period: reduced model ", round(relative_l2(run_words.obs[:, first_period], full[:, first_period]); sigdigits = 3),
     ", load projected ", round(relative_l2(run_projected.obs[:, first_period], full[:, first_period]); sigdigits = 3))
 
 # The reduced model follows the impact and the period after it closely, where the model with the load projected misses the faster modes. Its

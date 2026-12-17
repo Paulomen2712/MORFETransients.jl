@@ -3,8 +3,9 @@ Three PDFs (and PNGs to look at) beside the CSV, in the plot style of the thesis
   <record>_load       the loads against time
   <record>_response   each readout of every model against time: the whole record, and beside it the zoom
   <record>_error      each model's largest error in every window of one period, over the rms of the reference
-The reference is the full model, or the measured sensor in the identification examples. Colours: reference black, words red, the
-load projected blue, the fitted model red."""
+The reference is the full model, or the measured sensor in the identification examples. Colours: reference black, the reduced model
+red, the load projected blue, the identified model red. The legends show the CSV's model names "words" and "fitted model" as
+"reduced model" and "identified model" (SHOWN); the CSV keeps its names, which the site's generators read."""
 import os, sys
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -23,6 +24,7 @@ for i, n in enumerate(names):
         m, r = n.split(": ", 1); models.setdefault(r, {})[m] = data[:, i]
 LOOK = {"full model": dict(color=BLACK, lw=1.5), "measured": dict(color=BLACK, lw=1.5), "words": dict(color=RED, lw=1.0),
         "fitted model": dict(color=RED, lw=1.0), "load projected": dict(color=BLUE, lw=1.0)}
+SHOWN = {"words": "reduced model", "fitted model": "identified model"}     # legend text only
 REF = "measured" if "measured" in next(iter(models.values())) else "full model"
 ORDER = [REF, "load projected", "words", "fitted model"]
 period = float(info["period"]); T = info["time_label"]; units = info["response_label"].split(" | ")
@@ -53,7 +55,7 @@ for i, (r, M) in enumerate(models.items()):
     for j, (x0, x1) in enumerate([(t[0], t[-1]), (z0, z1)]):
         k = (t >= x0) & (t <= x1)
         for m in ORDER:
-            if m in M: ax[i, j].plot(t[k], factor * M[m][k], label=m, **LOOK[m])
+            if m in M: ax[i, j].plot(t[k], factor * M[m][k], label=SHOWN.get(m, m), **LOOK[m])
         ax[i, j].set_xlim(x0, x1); ax[i, j].tick_params(labelbottom=i == n - 1)
     top = max(factor * np.abs(M[REF]).max() * 1.15, 1e-300); ax[i, 0].set_ylim(-top, top)
     ax[i, 0].axvspan(z0, z1, color=BAND, zorder=0, lw=0); ax[i, 0].set_ylabel(label); ax[i, 0].set_title(r, loc="left")
@@ -71,7 +73,7 @@ for a, (r, M) in zip(ax, models.items()):
         if m not in M: continue
         e = np.abs(M[m] - M[REF]) / rms; y = [np.nanmax(e[(t >= s) & (t < s + period)]) for s in edges]
         seen += [v for v in y if v > 0]
-        a.stairs(y, np.append(edges, min(edges[-1] + period, t[-1])), baseline=None, label=m, color=LOOK[m]["color"], lw=1.2)
+        a.stairs(y, np.append(edges, min(edges[-1] + period, t[-1])), baseline=None, label=SHOWN.get(m, m), color=LOOK[m]["color"], lw=1.2)
     a.set_yscale("log"); a.yaxis.set_minor_formatter(plt.NullFormatter())
     if seen: a.set_ylim(10.0 ** np.floor(np.log10(min(seen))), 10.0 ** np.ceil(np.log10(max(seen)) + 1e-9))      # whole decades
     a.set_title(r, loc="left"); a.set_ylabel("largest error\nin a period / rms"); a.set_xlim(t[0], t[-1])

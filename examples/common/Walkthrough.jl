@@ -21,7 +21,8 @@ function gate(name, value, stored; digits = 2, source = "the thesis prints")
 end
 
 # loads and responses: Vectors of "name" => history; a response's name is "model: readout" with the model one of full model,
-# measured, words, load projected, fitted model. `period` (in the time's unit) is the window of the error plot, `every` the stride.
+# measured, words (the reduced model), load projected, fitted model (the identified model). The plots' legends say "reduced model" and
+# "identified model"; the CSV keeps "words" and "fitted model", which the site's generators (website/tools) read. `period` (in the time's unit) is the window of the error plot, `every` the stride.
 function write_record(file; title, time, time_label = "time (s)", load_label,
         response_label, loads, responses, period, zoom = nothing, every = 1)
     mkpath(dirname(file))

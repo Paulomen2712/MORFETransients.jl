@@ -9,9 +9,9 @@
 # Horizontal base motion bends the tower, and at large amplitude its damping rises while its frequency barely changes. The model is
 # identified from the recorded ground acceleration and the tip drift, without the equations of the structure:
 #
-#     ż = λ z + (cubic resonant term) + G a(t),      y = Φ z + words of the load
+#     ż = λ z + (cubic resonant term) + G a(t),      y = Φ z + convolutions of the load
 #
-# z is the master pair. Every other mode pair is a word of one letter, with one fixed frequency and damping.
+# z is the master pair. Every other mode pair is a convolution of the load, with one fixed frequency and damping.
 #
 # ## Which setting runs here
 #

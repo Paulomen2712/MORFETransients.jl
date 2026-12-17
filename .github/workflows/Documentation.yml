@@ -1,5 +1,6 @@
-# Builds the documentation website with Documenter (docs/make.jl) and deploys it to GitHub Pages, as MORFE.jl's
-# Documentation.yml does for its own website. In the repository's settings, Pages must take its source from GitHub Actions.
+# Publishes the website (the folder website/) on GitHub Pages, as MORFE.jl's Documentation.yml publishes its own website. In the
+# repository's settings, Pages must take its source from GitHub Actions. documentation.html is made again from the docstrings of the
+# pushed sources; if that step fails, the copy in the repository is published.
 name: Documentation
 
 on:
@@ -30,19 +31,18 @@ jobs:
 
       - uses: julia-actions/cache@v2
 
-      # The documentation's environment names the package and the plain-words library by path, and MORFE.jl at its tag.
-      - name: Install documentation dependencies
-        run: julia --project=docs -e 'using Pkg; Pkg.instantiate()'
-
-      - name: Build the documentation
-        run: julia --project=docs docs/make.jl
-        env:
-          CI: 'true'
+      # The test environment names the package and the plain-words library by path, and MORFE.jl at its version.
+      - name: Generate documentation.html and link the tutorials to it
+        continue-on-error: true
+        run: |
+          julia --project=test -e 'using Pkg; Pkg.instantiate()'
+          julia --project=test website/generate_morfetransients_documentation.jl
+          julia website/link_tutorials.jl
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: docs/build/
+          path: website/
 
   deploy:
     needs: build

@@ -108,11 +108,11 @@ function main(;
             st = relative_l2(b.tip, R.tip)
             ss = relative_l2(b.shear, R.shear)
             ok = abs(et - st) <= 1e-6 * st && abs(es - ss) <= 1e-6 * ss
-            msg = @sprintf("gate: PC rebuild of joint 3 at size 1 vs T1/400: tip %.8e shear %.8e; stored build %.8e %.8e; difference between the two builds' outputs tip %.2e shear %.2e; %s",
+            msg = @sprintf("gate: rebuild of joint 3 at size 1 vs T1/400: tip %.8e shear %.8e; stored build %.8e %.8e; difference between the two builds' outputs tip %.2e shear %.2e; %s",
                 et, es, st, ss, relative_l2(a.tip, b.tip),
                 relative_l2(a.shear, b.shear), ok ? "PASS (1e-6)" : "FAIL (1e-6)")
         else
-            msg = "gate: the PC rebuild of joint 3 is not there"
+            msg = "gate: the rebuild of joint 3 is not there"
         end
         println(io, msg)
         tsay(msg)

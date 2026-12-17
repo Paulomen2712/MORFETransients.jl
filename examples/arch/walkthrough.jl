@@ -57,9 +57,9 @@ words = integrate_product(pc, h, X).obs[1, :]
 without_words = integrate_product(projected, h, X).obs[1, :]
 full = stored_rayleigh_full(level)
 println("largest crown displacement: full model ", round(maximum(abs, full); digits = 3),
-    " mm, words ", round(maximum(abs, words); digits = 3), " mm")
+    " mm, reduced model ", round(maximum(abs, words); digits = 3), " mm")
 println("relative error with the load projected: ", round(window_error(without_words, full); sigdigits = 3))
-gate("relative error of the words with three master pairs", window_error(words, full), 2.0e-3;
+gate("relative error of the reduced model with three master pairs", window_error(words, full), 2.0e-3;
     source = "against the full model at the same step, the stored result has")
 
 file = joinpath(@__DIR__, "out", "walkthrough", "arch.csv")

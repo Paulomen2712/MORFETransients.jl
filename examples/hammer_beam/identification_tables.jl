@@ -1,7 +1,7 @@
 # identification_tables.jl (hammer_beam): the tables of the declared-structure fits of identify.jl (classes, backbone, fit log, pairs by share,
-# per-draw medians, the verdict of Chapter 8's rule, the table per record) from a folder of fit files; Figures
-# hammer_beam_error_by_masters (Figure 8.3, fig:E-idf-declared) and hammer_beam_backbone (not printed; its values are the beam row of
-# Figure 8.4, fig:E-idf-backbone4) (classes.csv, backbone.csv) read them. No fit here. Shared code: examples/common/IdentificationTables.jl.
+# per-draw medians, the verdict of a rule over the draws, the table per record) from a folder of fit files of the earlier setting;
+# the figure scripts hammer_beam_error_by_masters and hammer_beam_backbone read them (classes.csv, backbone.csv). The thesis's Figures
+# 8.3 and 8.4 come from the thirty-draw setting of Chapter 8, not from these tables. No fit here. Shared code: examples/common/IdentificationTables.jl.
 #
 #   main(; fits = joinpath(@__DIR__, "out", "fits_tr"), out = joinpath(@__DIR__, "out", "tables"))
 #   hits: the tap records of R3 (fixtures/pc_results_2026-12-01/A/hits_r3) scored and counted, as in the stored tables

@@ -14,7 +14,7 @@
 #     writes errors.csv (per record), medians.csv (per kind of test record), rates.csv, fits.csv, model_draw<d>.jls
 #   Tests: the stored tests (73 records) and the fresh tests, by kind, the error on x against the clean reading.
 #
-# The joint angles of the stored records are in fixtures/docs/workorders_2026-12-10/drafts/swimmer_sensor/angles.jls (the swimmer's
+# The joint angles of the stored records are in the data bundle's angles.jls (ANGLES below; the swimmer's
 # own equations on each record's torques).
 # From Git Bash: julia --project="$EX" identify_two_sensors.jl set=random draws=1:30
 isdefined(@__MODULE__, :thesis_data) ||

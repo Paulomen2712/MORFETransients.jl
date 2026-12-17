@@ -74,12 +74,12 @@ include(joinpath(@__DIR__, "full_model.jl"))
 full = fom(1.0, 16)
 error_words = relative_l2(words, full);
 error_projected = relative_l2(without_words, full)
-println("relative error: words ", round(error_words; sigdigits = 4),
+println("relative error: reduced model ", round(error_words; sigdigits = 4),
     ", load projected ", round(error_projected; sigdigits = 4))
 # the thesis prints neither number: both are points of the figure in Example 4.11 (thesis/figures/ch04/src/
 # two_masses_orders_and_kinds.csv: 2.098011e-03 and 3.614036e-01)
 source = "the figure of the thesis's Example 4.11 plots"
-gate("relative error of the words", error_words, 0.0021; source)
+gate("relative error of the reduced model", error_words, 0.0021; source)
 gate("relative error with the load projected", error_projected, 0.36; source)
 
 # The histories go to a CSV, and the CSV to three plots: the loads, the responses, and each model's error in time.

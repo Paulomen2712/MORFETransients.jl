@@ -32,12 +32,12 @@ println(
 #
 # None. Turning both torques round leaves x as it is: x has no linear part, so no rate can be read from it. The joint's angle is
 # linear in the torques and decays without oscillating: two real rates, no mode pair, no master. The model of x is its readout alone,
-# a sum of words.
+# a sum of terms in the torques.
 #
 # ## The fit
 #
-# `two_sensor_fit` first reads the two rates from the angle (`identify_linear_part`). Then it offers x every word up to two letters at the
-# rates zero and these two, and every product of two words of one letter, and solves one least-squares problem (`identify`). The
+# `two_sensor_fit` first reads the two rates from the angle (`identify_linear_part`). Then it offers x every convolution of one torque
+# and every nested convolution of two torques at the rates zero and these two, and every product of two convolutions of one torque, and solves one least-squares problem (`identify`). The
 # validation records accept or reject the whole set.
 
 seconds = @elapsed fit = two_sensor_fit(training, validation)
@@ -50,7 +50,7 @@ gate("second rate, read from the joint's angle, per T", fit.rates[2], -2.352; di
 
 # ## Against the measured sensor
 #
-# The fitted model runs freely on the impulses of a test record: it never sees x. The error is against the reading without noise.
+# The identified model runs freely on the impulses of a test record: it never sees x. The error is against the reading without noise.
 
 for kind in unique(r.cls for r in tests)
     println(rpad(kind, 14),
@@ -74,4 +74,4 @@ draw(file)
 #
 # `F.simulate(fit.model, path)` takes any record of impulses: a matrix whose first row is the time step and whose rows 2 and 3 are
 # the impulses of the two torques in each step. To fit other records, build the same named tuples (t, Y, path) and call
-# `two_sensor_fit`. A model of words up to two letters is of second order in the torques: at larger strokes it needs longer words.
+# `two_sensor_fit`. A model with at most two torques in a term is of second order in the torques: at larger strokes it needs terms with more of them.

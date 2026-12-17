@@ -13,7 +13,7 @@ decomposition of any kind.
 * `base_partition(K_full, M_full, prescribed, shaking; α, β)` — the partition, u₂, the three patterns on the free DOFs
   (Rayleigh C = αM + βK ⇒ g_C = α g_M + β g_K) and their norms.
 * `base_adjacent_dofs(dh, base_dofs)` / `purity(g, adjacent, free)` — the free DOFs of the cells that touch a base DOF, and the
-  share of a pattern outside them (gate G2: zero).
+  share of a pattern outside them (zero when the partition is right).
 * `MovingBaseFOM` / `moving_base_run(mb, x0, v0, φ, h, nsteps; …)` — the 4.3.1 full order with the base nodes actually moving
   (x₂ = u₂ φ(t)), by implicit midpoint on (q₁, q̇₁) with a fixed point on the SVK force evaluated on the whole DOF vector
   (base included). The linear base coupling is the stiffness one only (`lumped = true`: M₁₂ = 0, and C₁₂ = 0), the same as the

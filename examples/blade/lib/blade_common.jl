@@ -104,7 +104,7 @@ function blade_frozen(; neig::Integer = 10)
                for (nm, fr) in (("accel_25", 0.25), ("accel_50", 0.50),
         ("accel_75", 0.75), ("tip_displacement", 1.0))]
 
-    # edgewise accelerometers (declared addition D6, 05:43, before any FOM result; checker RT-L4-2, order §M2): the same three
+    # edgewise accelerometers (declared before any full-model result): the same three
     # nodes, the Cartesian component nearest the edgewise axis s × d (the flap ones use the component nearest d)
     e_edge = cross([c == span_axis ? 1.0 : 0.0 for c in 1:3], dflap)
     e_edge ./= norm(e_edge)

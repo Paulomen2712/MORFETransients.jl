@@ -65,7 +65,7 @@ function main(; record = GM14, input = "jls:gm14_6T1", scale = 1.0,
             st.settings == settings || throw(ArgumentError(
                 "$ck was written with $(st.settings), this run has $settings: give another tag or out folder"))
         else
-            say_t("the state $ck does not record its step, tolerance and record (written before 14 Dec 2026): resumed as it is")
+            say_t("the state $ck does not record its step, tolerance and record (written by an earlier version): resumed as it is")
         end
         st.k <= nst || throw(ArgumentError("$ck is at step $(st.k), beyond this run's $nst steps"))
         x .= st.x

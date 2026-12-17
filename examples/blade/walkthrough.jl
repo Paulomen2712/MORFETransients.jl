@@ -67,11 +67,11 @@ projected = load_projected(pc)                                              # th
 words = integrate_product(pc, pulse.h, pulse.X).obs[1, :]
 without_words = integrate_product(projected, pulse.h, pulse.X).obs[1, :]
 println("largest tip displacement: full model ",
-    round(1000 * maximum(abs, pulse.y); digits = 2), " mm, words ",
+    round(1000 * maximum(abs, pulse.y); digits = 2), " mm, reduced model ",
     round(1000 * maximum(abs, words); digits = 2), " mm")
 println("relative error with the load projected: ", round(relative_l2(without_words, pulse.y); sigdigits = 3))
 # the thesis prints it: \sEBladePFullWThree (thesis/numbers/numbers_story_E.tex), Section 6.4.2 "Choice of masters"
-gate("relative error of the words with three master pairs", relative_l2(words, pulse.y), 1.7e-3)
+gate("relative error of the reduced model with three master pairs", relative_l2(words, pulse.y), 1.7e-3)
 
 file = joinpath(@__DIR__, "out", "walkthrough", "blade.csv")
 write_record(file; title = "one-period pressure pulse", time = (0:pulse.n) .* pulse.h,
