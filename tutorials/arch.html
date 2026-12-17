@@ -74,7 +74,7 @@
 <pre class="code shell" style="margin-top:10px;">julia examples/setup.jl
 julia --project=examples examples/arch/walkthrough.jl</pre>
         <p style="margin-top:10px;">The code below comes from
-        <a class="inline" href="https://github.com/Paulomen2712/MORFETransients.jl/tree/main/examples/arch" target="_blank" rel="noopener">examples/arch</a>,
+        <a class="inline" href="https://github.com/Paulomen2712/MORFETransients.jl/tree/transients-release/examples/arch" target="_blank" rel="noopener">examples/arch</a>,
         without its progress messages and its checks against the stored matrices, and with long lines broken to fit.</p>
       </div>
     </div>
@@ -121,7 +121,7 @@ julia --project=examples examples/arch/walkthrough.jl</pre>
     $0.6\,h$.</p>
 
     <h2 id="model">The model, from the mesh to the package</h2>
-    <p>The steps below are the function <code class="nolink">arch_model</code> in <a class="inline" href="https://github.com/Paulomen2712/MORFETransients.jl/blob/main/examples/arch/model.jl" target="_blank" rel="noopener">model.jl</a>. If you use MORFE.jl with
+    <p>The steps below are the function <code class="nolink">arch_model</code> in <a class="inline" href="https://github.com/Paulomen2712/MORFETransients.jl/blob/transients-release/examples/arch/model.jl" target="_blank" rel="noopener">model.jl</a>. If you use MORFE.jl with
     MORFEFerrite.jl, the first two are familiar. The third is the link to this package.</p>
 
     <div class="step">
@@ -177,7 +177,7 @@ ops = SparseModelOperators(model.M, model.C, model.K;
         <ul>
           <li><code class="nolink">gradient_forces</code> evaluates $\mathbf f_2(\mathbf u, \mathbf v)$ and
           $\mathbf f_3(\mathbf u, \mathbf v, \mathbf w)$ on the mesh, with the sign of the left side of the equation. It is in
-          <a class="inline" href="https://github.com/Paulomen2712/MORFETransients.jl/blob/main/examples/common/MeshOperators.jl" target="_blank" rel="noopener">MeshOperators.jl</a>, which the mesh examples share. Copy it for a structure of your own.</li>
+          <a class="inline" href="https://github.com/Paulomen2712/MORFETransients.jl/blob/transients-release/examples/common/MeshOperators.jl" target="_blank" rel="noopener">MeshOperators.jl</a>, which the mesh examples share. Copy it for a structure of your own.</li>
           <li><code class="nolink">S</code> holds the stored arrays, and <code class="nolink">perm</code> brings them to the
           numbering of the mesh.</li>
         </ul>
@@ -215,7 +215,7 @@ println(A.n, " unknowns; mode 3, the first symmetric one, at ",
 
     <h2 id="load">The load</h2>
     <p>The pulse is a half sine of a tenth of a master period that begins half a master period after the start of the run. Its size is given by the peak that the
-    crown would reach in a linear model, in thicknesses: $0.8\,h$ here. <code class="nolink">impact(t, level)</code> in <a class="inline" href="https://github.com/Paulomen2712/MORFETransients.jl/blob/main/examples/arch/loads.jl" target="_blank" rel="noopener">loads.jl</a> is
+    crown would reach in a linear model, in thicknesses: $0.8\,h$ here. <code class="nolink">impact(t, level)</code> in <a class="inline" href="https://github.com/Paulomen2712/MORFETransients.jl/blob/transients-release/examples/arch/loads.jl" target="_blank" rel="noopener">loads.jl</a> is
     its history.</p>
 <pre class="code julia">level = 0.8;
 h = T1 / 400;
@@ -239,7 +239,7 @@ X = [impact((j - 1) * h / 2, level) for j in 1:(2n + 1)]</pre>
     With damping proportional to the mass every mode decays at the same rate, and the condition fails.</p>
 
     <h2 id="build">The build</h2>
-    <p><code class="nolink">build</code> in <a class="inline" href="https://github.com/Paulomen2712/MORFETransients.jl/blob/main/examples/arch/reduced_model.jl" target="_blank" rel="noopener">reduced_model.jl</a> sets the damping, makes the mode pairs with <a class="doc-link" href="../documentation.html#StochasticParametrisationMethod-spectral_pair"><code>spectral_pair</code></a> and
+    <p><code class="nolink">build</code> in <a class="inline" href="https://github.com/Paulomen2712/MORFETransients.jl/blob/transients-release/examples/arch/reduced_model.jl" target="_blank" rel="noopener">reduced_model.jl</a> sets the damping, makes the mode pairs with <a class="doc-link" href="../documentation.html#StochasticParametrisationMethod-spectral_pair"><code>spectral_pair</code></a> and
     calls <a class="doc-link" href="../documentation.html#StochasticParametrisationMethod-parametrise"><code>parametrise</code></a>. Inside it:</p>
 <pre class="code julia">ω3, ω4 = A.omega[3], A.omega[4]
 bR = 2α / (ω4^2 - ω3^2)        # mode 4 decays three times as fast
@@ -280,7 +280,7 @@ projected = load_projected(pc)</pre>
 
     <h2 id="run">One run, against the full model</h2>
     <p><a class="doc-link" href="../documentation.html#OnlineIntegration-integrate_product"><code>integrate_product</code></a> integrates the masters and the convolutions from rest. The full model's run at the same step is
-    stored: the implicit midpoint rule over ten periods. The script <a class="inline" href="https://github.com/Paulomen2712/MORFETransients.jl/blob/main/examples/arch/full_model.jl" target="_blank" rel="noopener">full_model.jl</a> makes such runs.
+    stored: the implicit midpoint rule over ten periods. The script <a class="inline" href="https://github.com/Paulomen2712/MORFETransients.jl/blob/transients-release/examples/arch/full_model.jl" target="_blank" rel="noopener">full_model.jl</a> makes such runs.
     <code class="nolink">window_error</code> is the norm of the difference over the norm of the full model's response, from the pulse
     on.</p>
 <pre class="code julia">words = integrate_product(pc, h, X).obs[1, :]
@@ -411,7 +411,7 @@ relative error with the load projected: 0.0158</pre>
     <ul id="toc-list"></ul>
     <h5 style="margin-top:32px;">Links</h5>
     <ul>
-      <li><a href="https://github.com/Paulomen2712/MORFETransients.jl/tree/main/examples/arch" target="_blank" rel="noopener">Example folder ↗</a></li>
+      <li><a href="https://github.com/Paulomen2712/MORFETransients.jl/tree/transients-release/examples/arch" target="_blank" rel="noopener">Example folder ↗</a></li>
       <li><a href="../documentation.html">Documentation</a></li>
     </ul>
   </aside>

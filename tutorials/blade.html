@@ -75,7 +75,7 @@
 julia --project=examples examples/blade/walkthrough.jl</pre>
         <p style="margin-top:10px;">The run loads a stored reduced model. To build it again, which takes some minutes, add
         <code class="nolink">build=yes</code> at the end of the second command. The code is in
-        <a class="inline" href="https://github.com/Paulomen2712/MORFETransients.jl/tree/main/examples/blade" target="_blank" rel="noopener">examples/blade</a>.
+        <a class="inline" href="https://github.com/Paulomen2712/MORFETransients.jl/tree/transients-release/examples/blade" target="_blank" rel="noopener">examples/blade</a>.
         A few long lines are broken here to fit.</p>
       </div>
     </div>
@@ -120,7 +120,7 @@ julia --project=examples examples/blade/walkthrough.jl</pre>
         <h3 id="model-mesh" data-toc="Mesh and matrices">The mesh, the clamp and the matrices</h3>
         <p>The mesh comes from a COMSOL file. The nodes of the root are fixed, and the stiffness and the mass are assembled and cut
         to the free displacements. From
-        <a class="inline" href="https://github.com/Paulomen2712/MORFETransients.jl/blob/main/examples/blade/setup/blade/setup/blade.jl" target="_blank" rel="noopener">blade.jl</a>:</p>
+        <a class="inline" href="https://github.com/Paulomen2712/MORFETransients.jl/blob/transients-release/examples/blade/setup/blade/setup/blade.jl" target="_blank" rel="noopener">blade.jl</a>:</p>
 <pre class="code julia">grid, constrained = load_comsol_grid(String(mesh_file),
     DIRICHLET_BND_IDS)
 
@@ -156,7 +156,7 @@ M = M_full[free, free]</pre>
         <p>A load needs the place where it acts: one vector of nodal forces. For the pressure this is the integral of the shape
         functions times the normal, over the loaded face, for 1 Pa. Two helpers of the example pick the facets that look in the
         flapwise direction and integrate over them. From
-        <a class="inline" href="https://github.com/Paulomen2712/MORFETransients.jl/blob/main/examples/blade/lib/blade_common.jl" target="_blank" rel="noopener">blade_common.jl</a>:</p>
+        <a class="inline" href="https://github.com/Paulomen2712/MORFETransients.jl/blob/transients-release/examples/blade/lib/blade_common.jl" target="_blank" rel="noopener">blade_common.jl</a>:</p>
 <pre class="code julia">facets = facets_by_normal(case.dh, ip, geo, bf, -dflap;
     min_cos = 0.5)
 pp = pressure_pattern(case.dh, ip, geo, facets;
@@ -175,7 +175,7 @@ pp = pressure_pattern(case.dh, ip, geo, facets;
         <code class="nolink">GradientForces</code>, a helper of the examples, evaluates them on the mesh.
         <a class="doc-link" href="../documentation.html#StochasticParametrisationMethod-SparseModelOperators"><code>SparseModelOperators</code></a> then collects everything. The sensor is a vector with a one at the tip's displacement.
         From
-        <a class="inline" href="https://github.com/Paulomen2712/MORFETransients.jl/blob/main/examples/blade/lib/blade_case.jl" target="_blank" rel="noopener">blade_case.jl</a>:</p>
+        <a class="inline" href="https://github.com/Paulomen2712/MORFETransients.jl/blob/transients-release/examples/blade/lib/blade_case.jl" target="_blank" rel="noopener">blade_case.jl</a>:</p>
 <pre class="code julia">Fg = GradientForces(case.dh, case.cv, case.free_to_local, n,
     case.material.λ, case.material.μ)
 f2(u, v) = MeshOperators.gradient_force2(Fg, u, v)
@@ -213,7 +213,7 @@ end</pre>
       <div class="adm-head">A mesh of your own</div>
       <div class="adm-body"><p>If you have an <code class="nolink">AssembledMechanicalModel</code> of MORFEFerrite.jl, the helper
       <code class="nolink">ferrite_model_operators(model; load, sensors)</code> in
-      <a class="inline" href="https://github.com/Paulomen2712/MORFETransients.jl/blob/main/examples/common/MeshOperators.jl" target="_blank" rel="noopener">MeshOperators.jl</a>
+      <a class="inline" href="https://github.com/Paulomen2712/MORFETransients.jl/blob/transients-release/examples/common/MeshOperators.jl" target="_blank" rel="noopener">MeshOperators.jl</a>
       makes the operators in one call.</p></div>
     </div>
 
@@ -289,7 +289,7 @@ projected = load_projected(pc)      # the same build without its convolutions</p
 
     <h2 id="run">One run, against the full model</h2>
     <p>The full model's run is stored: the implicit midpoint rule over the same record, at the same step. The file
-    <a class="inline" href="https://github.com/Paulomen2712/MORFETransients.jl/blob/main/examples/blade/full_model.jl" target="_blank" rel="noopener">full_model.jl</a>
+    <a class="inline" href="https://github.com/Paulomen2712/MORFETransients.jl/blob/transients-release/examples/blade/full_model.jl" target="_blank" rel="noopener">full_model.jl</a>
     makes such runs. The error is the rms error of the tip over the whole record, relative to the full model. The code names the
     result of the reduced model with its kept slaves <code class="nolink">words</code>.</p>
 <pre class="code julia">words = integrate_product(pc, pulse.h, pulse.X).obs[1, :]
@@ -422,7 +422,7 @@ relative error with the load projected: 0.0103</pre>
     <ul>
       <li><strong>Another pressure history.</strong> Put its values at every half step in place of
       <code class="nolink">pulse.X</code>, with the same build.
-      <a class="inline" href="https://github.com/Paulomen2712/MORFETransients.jl/blob/main/examples/blade/loads.jl" target="_blank" rel="noopener">loads.jl</a>
+      <a class="inline" href="https://github.com/Paulomen2712/MORFETransients.jl/blob/transients-release/examples/blade/loads.jl" target="_blank" rel="noopener">loads.jl</a>
       has pulses of other widths, and random histories as sums of sines.</li>
       <li><strong>Long records.</strong> Every mode decays at the same rate here, so some convolutions do not decay and grow slowly.
       The model is for records short against 318 periods of the first mode.</li>
@@ -460,7 +460,7 @@ relative error with the load projected: 0.0103</pre>
     <ul id="toc-list"></ul>
     <h5 style="margin-top:32px;">Links</h5>
     <ul>
-      <li><a href="https://github.com/Paulomen2712/MORFETransients.jl/tree/main/examples/blade" target="_blank" rel="noopener">Example folder ↗</a></li>
+      <li><a href="https://github.com/Paulomen2712/MORFETransients.jl/tree/transients-release/examples/blade" target="_blank" rel="noopener">Example folder ↗</a></li>
       <li><a href="../documentation.html">Documentation</a></li>
     </ul>
   </aside>

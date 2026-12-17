@@ -108,7 +108,7 @@ m_u \ddot x_u &amp;- c_s(\dot x_s - \dot x_u) - k_s(x_s - x_u) - \kappa_1 (x_s -
     </table></div>
 
     <h2 id="model">The model</h2>
-    <p>The file <a class="inline" href="https://github.com/Paulomen2712/MORFETransients.jl/blob/main/examples/car/model.jl" target="_blank" rel="noopener"><code class="nolink">model.jl</code></a> holds the two equations. The linear part is three matrices, for $\mathbf{x} = (x_s, x_u)$:</p>
+    <p>The file <a class="inline" href="https://github.com/Paulomen2712/MORFETransients.jl/blob/transients-release/examples/car/model.jl" target="_blank" rel="noopener"><code class="nolink">model.jl</code></a> holds the two equations. The linear part is three matrices, for $\mathbf{x} = (x_s, x_u)$:</p>
 <pre class="code julia">using MORFETransients, LinearAlgebra, SparseArrays
 
 const ms, mu, cs, cu, ks, ku, k1, k2 =
@@ -154,13 +154,13 @@ println("body ", ms, " kg, wheel ", mu, " kg; springs ", ks, " and ",
       </tbody>
     </table></div>
     <p>In a <a class="doc-link" href="../documentation.html#StochasticParametrisationMethod-Load"><code>Load</code></a>, the first argument is the force, <code class="nolink">G1</code> is the part linear in the
-    displacement and <code class="nolink">G2</code> the part quadratic in it. This function is also in <a class="inline" href="https://github.com/Paulomen2712/MORFETransients.jl/blob/main/examples/car/model.jl" target="_blank" rel="noopener"><code class="nolink">model.jl</code></a>:</p>
+    displacement and <code class="nolink">G2</code> the part quadratic in it. This function is also in <a class="inline" href="https://github.com/Paulomen2712/MORFETransients.jl/blob/transients-release/examples/car/model.jl" target="_blank" rel="noopener"><code class="nolink">model.jl</code></a>:</p>
 <pre class="code julia">function road_letters()
     [Load(ku .* eu; G2 = (a, b) -&gt; ComplexF64[0, 3k2 * a[2] * b[2]]),
         Load(cu .* eu),
         Load(zeros(2); G1 = -3k2 .* (eu * eu')), Load(k2 .* eu)]
 end</pre>
-    <p>The four histories all come from the one road. In <a class="inline" href="https://github.com/Paulomen2712/MORFETransients.jl/blob/main/examples/car/loads.jl" target="_blank" rel="noopener"><code class="nolink">loads.jl</code></a>, <code class="nolink">road_load</code> puts them side by
+    <p>The four histories all come from the one road. In <a class="inline" href="https://github.com/Paulomen2712/MORFETransients.jl/blob/transients-release/examples/car/loads.jl" target="_blank" rel="noopener"><code class="nolink">loads.jl</code></a>, <code class="nolink">road_load</code> puts them side by
     side, one column per load:</p>
 <pre class="code julia">road_load(H, Hd) = hcat(H, Hd, H .^ 2, H .^ 3)</pre>
     <p>A road is a sum of 3 819 cosines up to 400 rad/s, with the road spectrum of Xu et al. at 30 m/s and random phases, 60 s
@@ -189,7 +189,7 @@ println("road 1 at level ", level, ": largest elevation ",
 
     <h2 id="master">The master and the kept slave</h2>
     <p>The body mode is the master: the reduced dynamics follow its amplitude. The wheel mode is a slave, and the road drives it
-    directly, so the reduced model keeps it. <code class="nolink">car_pairs</code>, in <a class="inline" href="https://github.com/Paulomen2712/MORFETransients.jl/blob/main/examples/car/model.jl" target="_blank" rel="noopener"><code class="nolink">model.jl</code></a>, solves the
+    directly, so the reduced model keeps it. <code class="nolink">car_pairs</code>, in <a class="inline" href="https://github.com/Paulomen2712/MORFETransients.jl/blob/transients-release/examples/car/model.jl" target="_blank" rel="noopener"><code class="nolink">model.jl</code></a>, solves the
     $4 \times 4$ eigenproblem and returns both modes with <a class="doc-link" href="../documentation.html#StochasticParametrisationMethod-spectral_pair"><code>spectral_pair</code></a>.</p>
 <pre class="code julia">body, wheel = car_pairs(ops)
 println("master: body mode at ", round(imag(body.λ) / 2π; digits = 2),
@@ -220,7 +220,7 @@ println("built in ", round(seconds; digits = 1), " s: ",
 
     <h2 id="run">One road, and the full model</h2>
     <p>The full model is the car's two equations, integrated with the fourth-order Runge-Kutta rule at the same step
-    (<code class="nolink">car</code> in <a class="inline" href="https://github.com/Paulomen2712/MORFETransients.jl/blob/main/examples/car/full_model.jl" target="_blank" rel="noopener"><code class="nolink">full_model.jl</code></a>). <a class="doc-link" href="../documentation.html#OnlineIntegration-integrate_product"><code>integrate_product</code></a> runs a reduced model and returns the
+    (<code class="nolink">car</code> in <a class="inline" href="https://github.com/Paulomen2712/MORFETransients.jl/blob/transients-release/examples/car/full_model.jl" target="_blank" rel="noopener"><code class="nolink">full_model.jl</code></a>). <a class="doc-link" href="../documentation.html#OnlineIntegration-integrate_product"><code>integrate_product</code></a> runs a reduced model and returns the
     sensors in <code class="nolink">obs</code>: row 1 is the body, row 2 the wheel.</p>
 <pre class="code julia">include(joinpath(@__DIR__, "full_model.jl"))
 X = road_load(r, rdot)
@@ -346,7 +346,7 @@ println("over ", number_of_roads,
     <ul id="toc-list"></ul>
     <h5 style="margin-top:32px;">Links</h5>
     <ul>
-      <li><a href="https://github.com/Paulomen2712/MORFETransients.jl/tree/main/examples/car" target="_blank" rel="noopener">Example folder ↗</a></li>
+      <li><a href="https://github.com/Paulomen2712/MORFETransients.jl/tree/transients-release/examples/car" target="_blank" rel="noopener">Example folder ↗</a></li>
       <li><a href="../documentation.html">Documentation</a></li>
     </ul>
   </aside>

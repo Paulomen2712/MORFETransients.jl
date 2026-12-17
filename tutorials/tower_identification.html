@@ -121,7 +121,7 @@ println(count(r -&gt; r.split != "test", R.records), " random motions, ",
     length(R.strong), " strong motions, ", length(tests), " test records")</pre>
     <p class="prints">It prints</p>
 <pre class="code output">10 random motions, 4 strong motions, 15 test records</pre>
-    <p><code class="nolink">tower_records</code>, in <a class="inline" href="https://github.com/Paulomen2712/MORFETransients.jl/blob/main/examples/tower/identification_records.jl" target="_blank" rel="noopener"><code class="nolink">identification_records.jl</code></a>, reads the records. Each is a named tuple
+    <p><code class="nolink">tower_records</code>, in <a class="inline" href="https://github.com/Paulomen2712/MORFETransients.jl/blob/transients-release/examples/tower/identification_records.jl" target="_blank" rel="noopener"><code class="nolink">identification_records.jl</code></a>, reads the records. Each is a named tuple
     with the fields described on the <a class="inline" href="hammer_beam.html#structure">hammer beam</a> page. The load is stored as
     impulses: the ground acceleration summed between two readings.</p>
 
@@ -144,7 +144,7 @@ fit = deserialize(joinpath(folder, "fit_p5_m1_d1_cap60.jls"))
 println("master: damping ratio ", round(-real(λ) / abs(λ); digits = 4),
     " at small amplitude; ", fit.parameters, " parameters, ",
     fit.nfev, " evaluations")</pre>
-    <p><code class="nolink">fit_task</code>, in <a class="inline" href="https://github.com/Paulomen2712/MORFETransients.jl/blob/main/examples/common/IdentifyDeclaredMasters.jl" target="_blank" rel="noopener"><code class="nolink">IdentifyDeclaredMasters.jl</code></a>, takes the same three steps as on the
+    <p><code class="nolink">fit_task</code>, in <a class="inline" href="https://github.com/Paulomen2712/MORFETransients.jl/blob/transients-release/examples/common/IdentifyDeclaredMasters.jl" target="_blank" rel="noopener"><code class="nolink">IdentifyDeclaredMasters.jl</code></a>, takes the same three steps as on the
     hammer beam:</p>
     <ul>
       <li><a class="doc-link" href="../documentation.html#Identification-identify_linear_start"><code>identify_linear_start</code></a> identifies a linear model of five pairs.</li>
@@ -285,7 +285,7 @@ y = simulate(fit.model, record.path)</pre>
     <ul id="toc-list"></ul>
     <h5 style="margin-top:32px;">Links</h5>
     <ul>
-      <li><a href="https://github.com/Paulomen2712/MORFETransients.jl/tree/main/examples/tower" target="_blank" rel="noopener">Example folder ↗</a></li>
+      <li><a href="https://github.com/Paulomen2712/MORFETransients.jl/tree/transients-release/examples/tower" target="_blank" rel="noopener">Example folder ↗</a></li>
       <li><a href="../documentation.html">Documentation</a></li>
     </ul>
   </aside>
