@@ -74,7 +74,7 @@ file = joinpath(@__DIR__, "out", "walkthrough", "clamped_beam.csv")
 write_record(file; title = "clamped beam under a hammer impact", time = run_words.t,
     time_label = "time (µs)", load_label = "force (µN)", response_label = "displacement at midspan (µm)", period = PERIOD, zoom = (0.0, PERIOD),
     loads = ["hammer" => hammer.(run_words.t)],
-    responses = ["full model: midspan" => full[1, :], "load projected: midspan" => run_projected.obs[1, :], "words: midspan" => run_words.obs[1, :]])
+    responses = ["full model: midspan" => full[1, :], "load projected: midspan" => run_projected.obs[1, :], "reduced model: midspan" => run_words.obs[1, :]])
 draw(file)
 
 # ## Reading the reduced model

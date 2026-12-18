@@ -35,7 +35,7 @@ def history():
     info, c = read_table(DATA / "two_masses.csv"); t, T = c["time"], float(info["period"])
     peak = t[np.argmax(np.abs(c["full model: mass 1"]))]                         # the zoom: one period each side of the first mass's peak
     joint = lambda m: make_history.relative_error(*(np.concatenate([c[f"{k}: mass 1"], c[f"{k}: mass 2"]]) for k in ("full model", m)))
-    both = {"reduced model": joint("words"), "load projected": joint("load projected")}
+    both = {"reduced model": joint("reduced model"), "load projected": joint("load projected")}
     print("error, both masses together:", {k: f"{v:.4g}" for k, v in both.items()})
     write("history", {"csv": "two_masses.csv", "title": "Two masses under two smooth pulses", "meta": "two smooth pulses · dimensionless",
         "xlabel": "time", "load_labels": {n: "loads" for n in ("force on mass 1", "change of the ground spring")},

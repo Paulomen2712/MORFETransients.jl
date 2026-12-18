@@ -103,7 +103,7 @@ def response():
     info, c = read_table(DATA / "hammer_beam.csv"); T = float(info["period"]); n = [1, 2, 3]
     place = {1: "0.25", 2: "0.5", 3: "0.7"}; new = {f"sensor {i}": f"sensor at {place[i]} L" for i in n}
     joined = lambda m: np.concatenate([c[f"{m}: sensor {i}"] for i in n])
-    joint = make_history.relative_error(joined("measured"), joined("fitted model")); print(f"response, three sensors together, against the noisy readings: {joint:.4f}")
+    joint = make_history.relative_error(joined("measured"), joined("identified model")); print(f"response, three sensors together, against the noisy readings: {joint:.4f}")
     spec = short_spec("response", {"csv": "hammer_beam.csv", "title": "Hammer beam: two impacts, test record", "meta": "",
         "rename": {**new, **{f"hammer {i}": f"hammer at {h} L" for i, h in enumerate(HAMMERS, 1)}}, "load_height": 0.5,
         "output_labels": {v: "velocity (m/s)" for v in new.values()}, "period_name": "one period of mode 1",

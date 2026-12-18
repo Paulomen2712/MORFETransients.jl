@@ -83,7 +83,7 @@ write_record(file; title = "motion GM14, test record", time = record.t,
     response_label = "tip drift (mm)", period = 2π / imag(λ), loads = ["horizontal" =>
         [record.path[2, :] ./ h; 0.0]],
     responses = [
-        "measured: tip drift" => record.Y[1, :], "fitted model: tip drift" => y[1, :]])
+        "measured: tip drift" => record.Y[1, :], "identified model: tip drift" => y[1, :]])
 draw(file)
 
 # ## Another load

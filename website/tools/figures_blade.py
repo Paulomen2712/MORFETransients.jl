@@ -52,7 +52,7 @@ def refresh(folder):
     f = folder / "docs/thesis_draft_2026-11-29/figures/review_0212/blade_pulse_0212.csv"; s = read_table(f)[1]; name = np.array(s["series"])
     late = re.search(r"t = ([\d.]+) T1", f.read_text().split("\n")[0]); get = lambda n: s["value"][name == n]; t = s["t_over_T1"][name == "input"]; tip = get("full response")
     assert np.allclose(tip, c["full model: tip"][::4], atol=1e-4) and np.allclose(t * period, c["time"][::4], atol=1e-4)
-    assert np.allclose(get("wc response"), c["words: tip"][::4], atol=1e-4) and np.allclose(get("morfe response"), c["load projected: tip"][::4], atol=1e-4)
+    assert np.allclose(get("wc response"), c["reduced model: tip"][::4], atol=1e-4) and np.allclose(get("morfe response"), c["load projected: tip"][::4], atol=1e-4)
     cols = {"full model": tip, "reduced model, three master pairs": get("wc response"), "reduced model, one master pair": get("wc1 response"),
             "load projected, three master pairs": get("morfe response"), "static condensation, eight pairs": get("sc8 response")}
     write("pulse_models.csv", ["pressure (kPa) and tip displacement (mm) under the one-period pulse", f"period = {period}", f"late_peak = {float(late[1]) * period:.6g}"],

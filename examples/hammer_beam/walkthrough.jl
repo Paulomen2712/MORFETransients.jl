@@ -88,7 +88,7 @@ write_record(file; title = "two impacts, test record", time = record.t,
     loads = ["hammer $j" => [record.path[j + 1, :] ./ h; 0.0]
              for j in 1:(size(record.path, 1) - 1)],
     responses = [("$m: sensor $i" => v[i, :] for i in 1:size(record.Y, 1)
-    for (m, v) in (("measured", record.Y), ("fitted model", y)))...])
+    for (m, v) in (("measured", record.Y), ("identified model", y)))...])
 draw(file)
 
 # ## Another load

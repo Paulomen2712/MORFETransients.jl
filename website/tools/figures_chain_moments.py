@@ -45,8 +45,8 @@ def full_chain():
 def walkthrough():
     """The two standard errors with the walkthrough's formulas, sqrt(v/m) and v sqrt(2/(m-1))."""
     c = read_table(DATA / "walkthrough.csv")[1]; v = c["sampled: variance"]
-    return c["time"], {"mean": (1e3 * c["sampled: mean shift"], 2e3 * np.sqrt(v / PATHS), {THREE: 1e3 * c["words: mean shift"]}),
-                       "variance": (1e4 * v, 2e4 * v * np.sqrt(2 / (PATHS - 1)), {THREE: 1e4 * c["words: variance"]})}
+    return c["time"], {"mean": (1e3 * c["sampled: mean shift"], 2e3 * np.sqrt(v / PATHS), {THREE: 1e3 * c["reduced model: mean shift"]}),
+                       "variance": (1e4 * v, 2e4 * v * np.sqrt(2 / (PATHS - 1)), {THREE: 1e4 * c["reduced model: variance"]})}
 
 
 def tab(name, sampled, data):

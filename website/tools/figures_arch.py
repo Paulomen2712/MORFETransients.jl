@@ -55,7 +55,7 @@ def refresh(folder):
     t = read_table(folder / "docs/thesis_draft_2026-11-29/figures/review_0212e/arch_record_0212e_new.csv")[1]; crown = {}
     for m, what, v in zip(t["model"], t["what"], t["value"]):
         if what == "crown_mm": crown.setdefault(m, []).append(v)
-    assert np.allclose(crown["full model"], walk["full model: crown"], atol=1e-6) and np.allclose(crown["words, three pairs"], walk["words: crown"], atol=1e-5)
+    assert np.allclose(crown["full model"], walk["full model: crown"], atol=1e-6) and np.allclose(crown["words, three pairs"], walk["reduced model: crown"], atol=1e-5)
     write("pulse_other_models.csv", "crown displacement (mm) under the pulse of 0.8 h, Rayleigh damping", {"time (ms)": walk["time"], "reduced model, one pair": crown["words, one pair"], CONDENSED4: crown["static condensation, 4 pairs"]})
 
     # the held force. A model's curve ends where it has passed ten times the largest displacement of the full model
@@ -109,7 +109,7 @@ def pairs():
     info, w = read_table(DATA / "walkthrough.csv"); o = table("pulse_other_models.csv"); one = "reduced model, one pair"; assert np.allclose(w["time"], o["time (ms)"])
     make_history.build({"title": "One master pair or three", "meta": "pulse of 0.8 h at the crown", "xlabel": "time (ms)", "t": w["time"], "period": float(info["period"]), "period_name": "one master period",
         "zoom": [float(v) for v in info["zoom"].split()], "loads": [{"name": "pulse", "label": FORCE, "y": w["load: pulse"] * 1e-3}],
-        "outputs": [{"name": "crown", "label": CROWN, "models": {"full model": w["full model: crown"], "reduced model, three pairs": w["words: crown"], one: o[one], CONDENSED4: o[CONDENSED4]}}],
+        "outputs": [{"name": "crown", "label": CROWN, "models": {"full model": w["full model: crown"], "reduced model, three pairs": w["reduced model: crown"], one: o[one], CONDENSED4: o[CONDENSED4]}}],
         "styles": {one: {"color": "purple+30", "dash": "dashed", "width": 1.7}}, "error_ylim": [1e-4, 2]}, OUT / "arch_pulse_pairs.html")
 
 

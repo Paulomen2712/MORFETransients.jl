@@ -92,7 +92,7 @@ write_record(file; title = "two smooth pulses", time = (0:N) .* h,
         "force on mass 1" => X[1:2:end, 1], "change of the ground spring" => X[1:2:end, 2]],
     responses = [("$name: mass $i" => y[i, :] for i in 1:2
     for (name, y) in (("full model", full), ("load projected", without_words), (
-        "words", words)))...])
+        "reduced model", words)))...])
 draw(file)
 
 # ## Another load

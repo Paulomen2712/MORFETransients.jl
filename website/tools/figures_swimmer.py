@@ -91,7 +91,7 @@ def write_spec(name, spec, maker):
 # ---------------------------------------------------------------- the viewers
 def response():
     info, c = read_table(DATA / "walkthrough.csv"); i, clean = read_table(DATA / "without_noise.csv"); k = float(i["stiffness"])
-    e = same(make_history.relative_error(clean["x"], c["fitted model: net displacement"]), stored_error(i["record"], "identified model"), "test record")
+    e = same(make_history.relative_error(clean["x"], c["identified model: net displacement"]), stored_error(i["record"], "identified model"), "test record")
     write_spec("response", {"csv": "walkthrough.csv", "title": "Swimmer: net displacement on a test record", "meta": "a test record of the kind “noise”",
         "xlabel": "time (stroke periods)", "rename": {"joint 1": "torque 1", "joint 2": "torque 2"}, "load_factor": 1 / k, "output_factor": UM,
         "load_labels": {"torque 1": TORQUE, "torque 2": TORQUE}, "output_labels": {"net displacement": "net displacement (µm)"}, "period_name": "one stroke period",

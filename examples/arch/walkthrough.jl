@@ -68,7 +68,7 @@ write_record(file; title = "pulse of 0.8 h at the crown", time = (0:n) .* h,
     response_label = "displacement (mm)", period = T1, zoom = (0.4T1, 2.4T1), loads = ["pulse" =>
         X[1:2:end]],
     responses = ["full model: crown" => full,
-        "load projected: crown" => without_words, "words: crown" => words])
+        "load projected: crown" => without_words, "reduced model: crown" => words])
 draw(file)
 
 # ## Another load

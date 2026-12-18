@@ -141,6 +141,6 @@ file = joinpath(@__DIR__, "out", "walkthrough.csv")
 write_record(file; title = "the chain's tip under a white-noise ground spring", time = closed.t ./ T1,
     time_label = "t / T1", load_label = "σ", response_label = "tip: mean shift and variance",
     loads = ["σ" => fill(σ, steps + 1)],
-    responses = ["words: mean shift" => shift, "sampled: mean shift" => mean_shift_sampled,
-        "words: variance" => variance, "sampled: variance" => variance_sampled],
+    responses = ["reduced model: mean shift" => shift, "sampled: mean shift" => mean_shift_sampled,
+        "reduced model: variance" => variance, "sampled: variance" => variance_sampled],
     period = 1.0, every = 1)

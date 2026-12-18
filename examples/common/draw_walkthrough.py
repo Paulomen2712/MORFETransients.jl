@@ -4,8 +4,8 @@ Three PDFs (and PNGs to look at) beside the CSV, in the plot style of the thesis
   <record>_response   each readout of every model against time: the whole record, and beside it the zoom
   <record>_error      each model's largest error in every window of one period, over the rms of the reference
 The reference is the full model, or the measured sensor in the identification examples. Colours: reference black, the reduced model
-red, the load projected blue, the identified model red. The legends show the CSV's model names "words" and "fitted model" as
-"reduced model" and "identified model" (SHOWN); the CSV keeps its names, which the site's generators read."""
+red, the load projected blue, the identified model red. A CSV written before the labels were made one vocabulary names the reduced
+model "words" and the identified model "fitted model"; the legends show them as "reduced model" and "identified model" (SHOWN)."""
 import os, sys
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -22,11 +22,12 @@ models = {}                                            # readout -> model -> his
 for i, n in enumerate(names):
     if i and not n.startswith("load: "):
         m, r = n.split(": ", 1); models.setdefault(r, {})[m] = data[:, i]
-LOOK = {"full model": dict(color=BLACK, lw=1.5), "measured": dict(color=BLACK, lw=1.5), "words": dict(color=RED, lw=1.0),
-        "fitted model": dict(color=RED, lw=1.0), "load projected": dict(color=BLUE, lw=1.0)}
+LOOK = {"full model": dict(color=BLACK, lw=1.5), "measured": dict(color=BLACK, lw=1.5), "reduced model": dict(color=RED, lw=1.0),
+        "identified model": dict(color=RED, lw=1.0), "load projected": dict(color=BLUE, lw=1.0),
+        "words": dict(color=RED, lw=1.0), "fitted model": dict(color=RED, lw=1.0)}             # the last two: the older CSVs' names
 SHOWN = {"words": "reduced model", "fitted model": "identified model"}     # legend text only
 REF = "measured" if "measured" in next(iter(models.values())) else "full model"
-ORDER = [REF, "load projected", "words", "fitted model"]
+ORDER = [REF, "load projected", "reduced model", "identified model", "words", "fitted model"]
 period = float(info["period"]); T = info["time_label"]; units = info["response_label"].split(" | ")
 if "zoom" in info:
     z0, z1 = map(float, info["zoom"].split())

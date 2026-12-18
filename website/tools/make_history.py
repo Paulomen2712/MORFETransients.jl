@@ -72,7 +72,7 @@ def array(v, base):
 
 def from_walkthrough_csv(path, overrides=None):
     """overrides: any key of the spec, plus
-      rename       {"old": "new"} for models, outputs and loads (the walkthroughs' "words" and "fitted model" are renamed already)
+      rename       {"old": "new"} for models, outputs and loads (an older CSV's "words" and "fitted model" are renamed already)
       drop         names of models, outputs or loads to leave out
       time_factor, load_factor, output_factor      a number, or {"name": number}: to change units (give the new labels too)
       output_labels {"tip drift": "tip drift (mm)"}, load_labels {"horizontal": "ground acceleration (m/s²)"}

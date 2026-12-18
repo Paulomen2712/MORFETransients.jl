@@ -137,6 +137,15 @@ def pack_x(x, idx=None):
 _cache = {}
 
 
+OLDER_NAMES = {"words": "reduced model", "fitted model": "identified model"}   # the walkthroughs' CSVs written before one vocabulary
+
+
+def current_name(name):
+    """"words: tip" -> "reduced model: tip", "fitted model: x" -> "identified model: x"; any other column name unchanged"""
+    model, sep, rest = name.partition(": ")
+    return OLDER_NAMES[model] + sep + rest if sep and model in OLDER_NAMES else name
+
+
 def read_table(path):
     path = str(path)
     if path in _cache: return _cache[path]
@@ -148,7 +157,7 @@ def read_table(path):
             if e: info[k.strip()] = v.strip()
     with open(path, encoding="utf8", newline="") as f:
         for _ in range(n): f.readline()
-        names = next(csv.reader(f)); rest = f.read()
+        names = [current_name(n) for n in next(csv.reader(f))]; rest = f.read()
     try:                                               # all numbers: the fast way
         a = np.loadtxt(rest.splitlines(), delimiter=",", ndmin=2); cols = {k: a[:, i] for i, k in enumerate(names)}
     except ValueError:

@@ -97,7 +97,7 @@ write_record(file; title = "Hector Mine 1999, both motions", time = (0:n) .* h,
         "horizontal" => X[1:2:end, 1], "vertical" => X[1:2:end, 2]],
     responses = [("$m: $name" => v for (i, name) in ((1, "tip drift"), (3, "base shear"))
     for (m, v) in (("full model", full[i]), ("load projected", yp[i, :]), (
-        "words", y[i, :])))...])
+        "reduced model", y[i, :])))...])
 draw(file)
 
 # ## Another load

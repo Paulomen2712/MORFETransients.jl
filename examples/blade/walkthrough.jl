@@ -79,7 +79,7 @@ write_record(file; title = "one-period pressure pulse", time = (0:pulse.n) .* pu
     period = T1, zoom = (0.0, 3T1), loads = ["pressure" => pulse.X[1:2:end]],
     responses = [("$name: tip" => 1000 .* y
     for (name, y) in (("full model", pulse.y), ("load projected", without_words), (
-        "words", words)))...])
+        "reduced model", words)))...])
 draw(file)
 
 # ## Another load

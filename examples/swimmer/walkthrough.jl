@@ -67,7 +67,7 @@ write_record(file; title = "test record $(record.name)", time = record.t,
                                                                     [record.path[j + 1, :] ./
                                                                      h; 0.0] for j in 1:2],
     responses = ["measured: net displacement" => record.Y[1, :],
-        "fitted model: net displacement" => F.simulate(fit.model, record.path)[1, :]])
+        "identified model: net displacement" => F.simulate(fit.model, record.path)[1, :]])
 draw(file)
 
 # ## Another load

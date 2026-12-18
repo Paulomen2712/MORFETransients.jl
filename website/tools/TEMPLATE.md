@@ -47,7 +47,7 @@ Worked example, from a walkthrough's CSV (every key but `csv` is optional):
 
 | key for a CSV | meaning |
 |:--|:--|
-| `rename` | `{"old": "new"}` for models, outputs, loads. "words" becomes "reduced model" and "fitted model" "identified model" by themselves |
+| `rename` | `{"old": "new"}` for models, outputs, loads. an older CSV's "words" becomes "reduced model" and its "fitted model" "identified model" by themselves |
 | `drop` | names of models, outputs or loads to leave out |
 | `time_factor`, `load_factor`, `output_factor` | a number, or `{"name": number}` (new names). Give the new unit in the label too. `period` and `zoom` of the CSV are scaled with the time; a `zoom` or `period` in the spec is in the NEW unit |
 | `load_labels`, `output_labels` | `{"name": "axis label (unit)"}` |

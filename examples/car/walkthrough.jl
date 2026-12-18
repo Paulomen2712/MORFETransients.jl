@@ -83,7 +83,7 @@ write_record(file; title = "one road at level 5", time = (0:steps) .* h,
         r[1:2:end]],
     responses = [("$name: $what" => y[i, :] for (i, what) in ((2, "wheel"), (1, "body"))
     for (name, y) in (("full model", full), ("load projected", without_words), (
-        "words", words)))...])
+        "reduced model", words)))...])
 draw(file)
 
 # ## The power in the wheel mode's band

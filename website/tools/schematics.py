@@ -36,7 +36,7 @@ def refresh(folder):
 
 
 def two_masses():
-    c = read_table(SPECS / "two_masses/two_masses.csv")[1]; t = c["time"]; m = {"full": "full model", "other": "words"}
+    c = read_table(SPECS / "two_masses/two_masses.csv")[1]; t = c["time"]; m = {"full": "full model", "other": "reduced model"}
     s = {"force": c["load: force on mass 1"], "spring": c["load: change of the ground spring"], **{f"{k}{i}": c[f"{n}: mass {i}"] for k, n in m.items() for i in (1, 2)}}
     big = peak(s["full1"], s["full2"]); start = t[np.argmax(np.abs(s["spring"]))]   # the stiffest ground spring
     build(ASSETS / "two_masses/mechanism.html", "Two masses: the structure in motion", "Two masses on rollers between two walls, with their springs and dampers, moving under a force and a change of the first ground spring",
@@ -52,7 +52,7 @@ def car():
     with tempfile.TemporaryDirectory() as tmp:
         (Path(tmp) / "car.csv").write_bytes(gzip.decompress((SPECS / "car/car.csv.gz").read_bytes())); info, c = read_table(Path(tmp) / "car.csv")
     a, b = map(float, info["zoom"].split()); t = c["time"]; on = (t >= a) & (t <= b); near = (t >= a - .8) & (t <= b + .8); r = c["load: road under the wheel"]
-    s = {"road": r[near], "load": 1e3 * r[on]}; m = {"full": "full model", "other": "words"}
+    s = {"road": r[near], "load": 1e3 * r[on]}; m = {"full": "full model", "other": "reduced model"}
     for k, n in m.items(): s |= {k + "Wheel": c[f"{n}: wheel"][on], k + "Body": c[f"{n}: body"][on]}
     mm = {k + "mm": 1e3 * v for k, v in s.items() if k[0] in "fo"}; w = t[on]; start = w[np.argmax(s["fullBody"])]   # the body at its highest
     build(ASSETS / "car/mechanism.html", "Quarter car on a rough road", "A quarter car, body, suspension, wheel and tyre, driving over the recorded road profile",
@@ -68,7 +68,7 @@ def swimmer():
     k = float(read_table(SPECS / "swimmer/without_noise.csv")[0]["stiffness"]); c = read_table(SPECS / "swimmer/motion.csv")[1]; fit = read_table(SPECS / "swimmer/walkthrough.csv")[1]; t = c["time"]
     assert t[-1] == fit["time"][-1]
     s = {"torque1": c["torque 1"] / k, "torque2": c["torque 2"] / k, "y": c["y"], "heading": c["heading"], "angle1": c["angle 1"], "angle2": c["angle 2"],
-         "fullX": 1e6 * c["x"], "otherX": 1e6 * fit["fitted model: net displacement"]}
+         "fullX": 1e6 * c["x"], "otherX": 1e6 * fit["identified model: net displacement"]}
     start = t[np.argmax(np.abs(c["angle 1"]) + np.abs(c["angle 2"]))]
     build(ASSETS / "swimmer/mechanism.html", "Swimmer: the three links in motion", "The three links of the swimmer bending under two torques, and the net displacement of the middle link",
           dict(kind="swimmer", links=LINKS, width=0.118, exaggerate=EXAGGERATE_SWIMMER, sideways=EXAGGERATE_ANGLES, largest=peak(s["fullX"]), torque=peak(s["torque1"], s["torque2"])), (t[0], t[-1]), s,
