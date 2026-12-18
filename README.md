@@ -1,7 +1,10 @@
 # MORFETransients.jl
 
 <p align="center"><img src="website/assets/readme/two_masses_live.gif" width="32%"> <img src="website/assets/readme/blade_mode.gif" width="32%"> <img src="website/assets/readme/tower_earthquake.gif" width="32%"></p>
-<p align="center"><em>Two masses, a turbine blade and a television tower under an earthquake, from the tutorials of the site (<code>website/</code>).</em></p>
+<p align="center"><em>Two masses, a turbine blade and a television tower under an earthquake, from the tutorials of the <a href="https://paulomen2712.github.io/MORFETransients.jl/">website</a>.</em></p>
+
+**Website:** [paulomen2712.github.io/MORFETransients.jl](https://paulomen2712.github.io/MORFETransients.jl/), with the tutorials, the
+method and the code documentation.
 
 [MORFE.jl](https://github.com/MORFEproject/MORFE.jl) builds reduced models of nonlinear structures. This package adds loads that change in
 time: forces and loads that multiply the state, smooth, random, or as short as an impact. You keep your MORFE.jl model and calls, and pass
@@ -179,11 +182,6 @@ MORFE.jl 0.2.1 and MORFEFerrite.jl at commit b161865, and gives the walkthroughs
 one exception: the blade's relative error with its model built anew (`build=yes`) is 0.0016826 in place of 0.0016825 (the thesis
 prints 0.0017); with the stored build it is 0.0016825.
 
-## Cite
+## Licence
 
-Please cite the thesis this package was written for (`CITATION.cff`):
-
-P. M. F. d. S. Saraiva, "Parametrisation Method for Reduced Order Modelling Nonlinear Multiphysical Systems with
-Transient and Stochastic Excitations", Master's thesis, Technische Universität München, 2026.
-
-and MORFE.jl. Licence: MIT (`LICENSE`).
+MIT (`LICENSE`).

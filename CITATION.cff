@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-message: "If you use this software, please cite the thesis it was written for."
+message: "If you use this software, please cite it using these metadata."
 title: "MORFETransients.jl"
 type: software
 authors:
@@ -8,13 +8,3 @@ authors:
   - name: "MORFEproject"
 license: MIT
 repository-code: "https://github.com/Paulomen2712/MORFETransients.jl"
-preferred-citation:
-  type: thesis
-  thesis-type: "Master's thesis"
-  title: "Parametrisation Method for Reduced Order Modelling Nonlinear Multiphysical Systems with Transient and Stochastic Excitations"
-  authors:
-    - family-names: "Saraiva"
-      given-names: "Paulo Manuel Ferreira dos Santos"
-  institution:
-    name: "Technische Universität München"
-  year: 2026
