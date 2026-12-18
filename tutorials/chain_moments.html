@@ -120,8 +120,7 @@ julia --project=examples examples/chains/walkthrough.jl</pre>
     <h2 id="model">The chain in code</h2>
     <p>The matrices are written by hand. <code class="nolink">s</code> is the scaling.</p>
 <pre class="code julia">include(joinpath(@__DIR__, "..", "common", "Walkthrough.jl"))
-using MORFETransients, LinearAlgebra, SparseArrays
-using Random, Statistics, Printf
+using MORFETransients, LinearAlgebra, SparseArrays, Random, Statistics, Printf
 using MORFETransients.OnlineIntegration: BrownianSampler,
     integrate_product_noise
 using MORFETransients.ResponseStatistics: word_moments
@@ -226,12 +225,12 @@ start on the master pair: x1(0) = 0.2</pre>
     H, T, readouts = tip)
 shift = closed.mean_shift[1, :]
 variance = closed.variance[1, :]
-println(@sprintf("tip at 5 T1, from the words: mean shift %.4g, variance %.4g (one letter %.4g, two and three letters %.4g)",
+println(@sprintf("tip at 5 T1, closed form: mean shift %.4g, variance %.4g (one letter %.4g, two and three letters %.4g)",
     shift[end], variance[end], closed.variance_one_letter[1, end],
     closed.variance_two_letters[1, end] +
     closed.variance_three_letters[1, end]))</pre>
         <p class="prints">It prints</p>
-<pre class="code output">tip at 5 T1, from the words: mean shift -0.0003094,
+<pre class="code output">tip at 5 T1, closed form: mean shift -0.0003094,
   variance 0.0003264 (one letter 0.000318,
   two and three letters 8.429e-06)</pre>
       </div>
@@ -325,7 +324,7 @@ inside_var = count(abs.(variance[k0:end] .- variance_sampled[k0:end]) .&lt;=
   variance 0.0003362 ± 3e-05
 times from 0.5 T1 on with the closed form inside two standard errors:
   mean 100 %, variance 81 %
-largest variance: words 0.0005798, sampled 0.0005906</pre>
+largest variance: closed form 0.0005798, sampled 0.0005906</pre>
     <p>The sampled values depend on the random number generator. With the seed above they are the same on every run of one
     machine.</p>
     <ul>

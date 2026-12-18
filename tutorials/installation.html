@@ -43,7 +43,7 @@
 
     <h2 id="requirements">Requirements</h2>
     <ul>
-      <li><a class="inline" href="https://julialang.org/downloads/" target="_blank" rel="noopener">Julia 1.11 or later</a>. The package is tested with Julia 1.12, and its examples
+      <li><a class="inline" href="https://julialang.org/downloads/" target="_blank" rel="noopener">Julia 1.11 or later</a>. The package is tested with Julia 1.12 (1.12.7), and its examples
       come with package versions for 1.12.</li>
       <li><a class="inline" href="https://github.com/MORFEproject/MORFE.jl" target="_blank" rel="noopener">MORFE.jl</a>, which is in Julia's package registry. The tested version is
       0.2.1.</li>
@@ -65,23 +65,21 @@ Pkg.add(url = "https://github.com/Paulomen2712/MORFETransients.jl", rev = "main"
     </p>
     <div class="math-block">$$ \begin{aligned} \ddot x_1 + 0.06\,\dot x_1 - 0.04\,\dot x_2 + 2x_1 - x_2 + x_1^3 &amp;= f(t) \\ \ddot x_2 - 0.04\,\dot x_1 + 0.06\,\dot x_2 - x_1 + 2x_2 &amp;= 0 \end{aligned} $$</div>
     <p>
-      The in-phase mode is the master and the out-of-phase mode a kept slave. The code describes the structure, builds the reduced
-      model and runs it under the pulse. It needs no data and runs wherever the package is installed.
+      The in-phase mode is the master. The code describes the structure with MORFE.jl's types, builds the reduced model with
+      MORFE.jl's call and the load, and runs it under the pulse. It is the README's smallest example. It needs no data and runs
+      wherever the package is installed.
     </p>
-<pre class="code julia">using MORFETransients, LinearAlgebra, SparseArrays
-M = sparse(1.0I, 2, 2); C = sparse([0.06 -0.04; -0.04 0.06]); K = sparse([2.0 -1.0; -1.0 2.0])
-quadratic(u, v) = zeros(ComplexF64, 2)                              # no quadratic force
-cubic(u, v, w) = ComplexF64[u[1] * v[1] * w[1], 0]                  # the cubic spring on mass 1
-force = Load([1.0, 0.0])                                            # the load acts on mass 1
-structure = SparseModelOperators(M, C, K; force2 = quadratic, force3 = cubic, load = [force], sensors = Matrix(1.0I, 2, 2))
-modes = eigen(Symmetric(Matrix(K)), Symmetric(Matrix(M))).vectors
-master, slave = spectral_pair(structure, modes[:, 1]), spectral_pair(structure, modes[:, 2])
-reduced = parametrise(structure, master, [slave]; master_order = 5, joint_order = 3, max_load_letters = 2)
-h, steps = 0.01, 2000
+<pre class="code julia">using MORFE, MORFETransients, LinearAlgebra
+K = [2.0 -1.0; -1.0 2.0]; C = [0.06 -0.04; -0.04 0.06]; M = Matrix(1.0I, 2, 2)
+cubic = MultilinearMap((r, u, v, w) -&gt; (r[1] -= u[1] * v[1] * w[1]; r), (3, 0); fully_asymmetric = false)     # the cubic spring on mass 1
+model = NthOrderModel((K, C, M), (cubic,))
+spectral = SpectralData(model, spectrum(model); master = master_by_sorting(2))       # the first pair of modes is the master
+
+force = Load([1.0, 0.0])                                                             # the load acts on mass 1
+reduced = parametrise(model, spectral, 5, [force]; joint_order = 3)                  # MORFE.jl's call, and the loads
 pulse(t) = t &lt; 2 ? 0.2 * sin(π * t / 2)^2 : 0.0
-load = reshape([pulse(k * h / 2) for k in 0:(2 * steps)], :, 1)     # at the ends and the middle of every step
-x = integrate_product(reduced, h, load).obs                         # the displacements of the two masses
-println("largest displacements: ", round.(maximum(abs, x; dims = 2)[:]; digits = 4))</pre>
+run = integrate_product(reduced, pulse, (0.0, 20.0); dt = 0.01)                      # run.obs: the displacements, run.t: the times
+println("largest displacements: ", round.(maximum(abs, run.obs; dims = 2)[:]; digits = 4))</pre>
     <p class="prints">It prints</p>
 <pre class="code output">largest displacements: [0.1251, 0.1261]</pre>
     <p>
@@ -91,11 +89,10 @@ println("largest displacements: ", round.(maximum(abs, x; dims = 2)[:]; digits =
     <div class="table-wrap"><table class="mi">
       <thead><tr><th>call</th><th>returns</th></tr></thead>
       <tbody>
-        <tr><td><a class="doc-link" href="../documentation.html#StochasticParametrisationMethod-SparseModelOperators"><code>SparseModelOperators</code></a></td><td>the structure: its matrices, its nonlinear forces, its loads and its sensors</td></tr>
+        <tr><td><code class="nolink">NthOrderModel</code>, <code class="nolink">SpectralData</code></td><td>MORFE.jl's model of the structure (its matrices and its nonlinear forces) and its modes, with the master chosen</td></tr>
         <tr><td><a class="doc-link" href="../documentation.html#StochasticParametrisationMethod-Load"><code>Load</code></a></td><td>one load: the force vector that a unit load puts on the structure</td></tr>
-        <tr><td><a class="doc-link" href="../documentation.html#StochasticParametrisationMethod-spectral_pair"><code>spectral_pair</code></a></td><td>one mode pair: its eigenvalue, its right mode and its left mode</td></tr>
         <tr><td><a class="doc-link" href="../documentation.html#StochasticParametrisationMethod-parametrise"><code>parametrise</code></a></td><td>the reduced model</td></tr>
-        <tr><td><a class="doc-link" href="../documentation.html#OnlineIntegration-integrate_product"><code>integrate_product</code></a></td><td>the sensors <code class="nolink">obs</code>, one row per sensor and one column per step end, and the master coordinates <code class="nolink">Z</code></td></tr>
+        <tr><td><a class="doc-link" href="../documentation.html#OnlineIntegration-integrate_product"><code>integrate_product</code></a></td><td>the sensors <code class="nolink">obs</code>, one row per sensor and one column per time of <code class="nolink">t</code>, and the master coordinates <code class="nolink">Z</code></td></tr>
       </tbody>
     </table></div>
     <p>
@@ -110,7 +107,7 @@ cd MORFETransients.jl
 julia examples/setup.jl</pre>
     <p>
       The script installs the packages of the examples at the versions they were tested with, compiles them, and lists the
-      walkthroughs with their run times. It takes about ten minutes on a laptop of 2019 and 0.5 GB of disk. It is needed once, and
+      walkthroughs with their run times. It takes ten to twenty minutes on a laptop of 2019, most of it compiling, and 0.5 GB of disk. It is needed once, and
       running it again does no harm.
     </p>
     <p>
@@ -166,7 +163,7 @@ julia examples/setup.jl</pre>
       <li><strong>The first run is slow.</strong> Julia compiles the package at its first use. Later runs start faster.</li>
       <li><strong>The last digits differ from a page.</strong> An identification is a long chain of floating point operations, and
       round-off takes another path on another computer. The <a class="inline" href="hammer_beam.html">hammer beam</a> differs in the
-      third or fourth digit.</li>
+      third to fifth significant digit.</li>
     </ul>
 
     <div class="adm note">

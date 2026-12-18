@@ -54,7 +54,8 @@ spectral = SpectralData(model, spectrum(model); master = master_by_sorting(2))
 
 W, R = parametrise(model, spectral, 5)                                          # MORFE.jl: no loads
 reduced = parametrise(model, spectral, 5, [Load([1.0, 0.0])]; joint_order = 3)  # this package: a force on mass 1
-run = integrate_product(reduced, t -> t &lt; 2 ? 0.2 * sin(π * t / 2)^2 : 0.0, (0.0, 20.0); dt = 0.01)</pre>
+pulse(t) = t &lt; 2 ? 0.2 * sin(π * t / 2)^2 : 0.0
+run = integrate_product(reduced, pulse, (0.0, 20.0); dt = 0.01)                      # run.obs: the displacements, run.t: the times</pre>
 
     <h2 id="side-by-side">Side by side</h2>
     <div class="table-wrap"><table class="mi">

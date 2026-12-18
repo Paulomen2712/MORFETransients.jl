@@ -201,8 +201,8 @@ println("master: body mode at ", round(imag(body.λ) / 2π; digits = 2),
     8.39 Hz for the wheel; the two differ by the wheel's damping.</p>
 
     <h2 id="build">The build</h2>
-<pre class="code julia">seconds = @elapsed pc = parametrise(ops, body, [wheel];
-    master_order = 7, joint_order = 5, max_load_letters = 3)
+<pre class="code julia">seconds = @elapsed pc = parametrise(
+    ops, body, [wheel]; master_order = 7, joint_order = 5, max_load_letters = 3)
 projected = load_projected(pc)
 println("built in ", round(seconds; digits = 1), " s: ",
     length(pc.rates), " convolutions")</pre>
@@ -214,7 +214,7 @@ println("built in ", round(seconds; digits = 1), " s: ",
       <li><code class="nolink">max_load_letters = 3</code>: at most three loads are multiplied in one term.</li>
     </ul>
     <p class="prints">It prints</p>
-<pre class="code output">built in 17.6 s: 62 convolutions</pre>
+<pre class="code output">built in 15.8 s: 62 convolutions</pre>
     <p>The time changes from computer to computer. The 62 convolutions describe how the slave's response depends on the past of the road.
     <code class="nolink">load_projected</code> returns the model to compare with: the same build without its convolutions.</p>
 
@@ -227,13 +227,13 @@ X = road_load(r, rdot)
 full = car(r, rdot, steps)
 words = integrate_product(pc, h, X).obs
 without_words = integrate_product(projected, h, X).obs
-println("road 1, relative error of the wheel's displacement: words ",
+println("road 1, relative error of the wheel's displacement: reduced model ",
     round(relative_l2(words[2, :], full[2, :]); sigdigits = 3),
     ", load projected ",
     round(relative_l2(without_words[2, :], full[2, :]); sigdigits = 3))</pre>
     <p class="prints">It prints</p>
-<pre class="code output">road 1, relative error of the wheel's displacement: words 0.00776, load projected 0.132</pre>
-    <p>In the code and in its output, <code class="nolink">words</code> is the reduced model with its kept slave. Its relative
+<pre class="code output">road 1, relative error of the wheel's displacement: reduced model 0.00776, load projected 0.132</pre>
+    <p>In the code, <code class="nolink">words</code> is the reduced model with its kept slave; the output calls it “reduced model”. Its relative
     error for the wheel is 0.00776; with the load projected it is 0.132. The script also writes these histories to a CSV file and, if
     Python with numpy and matplotlib is there, draws static plots of them; the second figure shows the same run.</p>
 
@@ -265,11 +265,11 @@ for k in 2:number_of_roads
 end
 total = sum(power; dims = 1)
 println("over ", number_of_roads,
-    " roads, power in the band over the full car's: words ",
+    " roads, power in the band over the full car's: reduced model ",
     round(total[2] / total[1]; digits = 4),
     ", load projected ", round(total[3] / total[1]; sigdigits = 3))</pre>
     <p class="prints">It prints</p>
-<pre class="code output">over 50 roads, power in the band over the full car's: words 1.0041, load projected 0.000514</pre>
+<pre class="code output">over 50 roads, power in the band over the full car's: reduced model 1.0041, load projected 0.000514</pre>
     <p>The reduced model with its kept slave has the full model's power to 0.4 %. The load projected has 0.05 % of it, because it
     has no wheel mode.</p>
 
@@ -306,7 +306,7 @@ println("over ", number_of_roads,
     roads.</p>
 
     <h2 id="cost">The cost</h2>
-    <p>In the run quoted here the build took 17.6 s, and the whole page 161 s: the full model and two reduced models on each of 50
+    <p>In the run quoted here the build took 15.8 s, and the whole page 160 s: the full model and two reduced models on each of 50
     roads.</p>
 
     <h2 id="change">To change</h2>

@@ -153,8 +153,8 @@ addfacetset!(grid, "clamp", fs)</pre>
         <h3 id="model-assembly">The assembly</h3>
         <p><code class="nolink">mechanical_model</code> of MORFEFerrite.jl assembles the mass, damping and stiffness matrices on the
         free unknowns. It also takes the path of a mesh file in place of the grid.</p>
-<pre class="code julia">model = mechanical_model(grid;
-    material = SVKMaterial(; E = 160.0e3, ν = 0.22, ρ = 2.32e-3),
+<pre class="code julia">model = mechanical_model(
+    grid; material = SVKMaterial(; E = 160.0e3, ν = 0.22, ρ = 2.32e-3),
     damping = RayleighDamping(; α = α, β = 0.0), dirichlet = "clamp")</pre>
         <p><code class="nolink">α</code> is a stored number. This first damping is proportional to the mass; the build below
         replaces it.</p>
@@ -172,14 +172,18 @@ addfacetset!(grid, "clamp", fs)</pre>
 sensor = zeros(n)
 sensor[crown] = 1.0              # read the crown's displacement
 f2, f3 = gradient_forces(model)  # the element forces
-ops = SparseModelOperators(model.M, model.C, model.K;
-    force2 = f2, force3 = f3, load = b, sensors = sensor)</pre>
+ts = isdefined(SPM, :threadsafe_operators) ? (; threadsafe = true) : (;)
+ops = SparseModelOperators(model.M, model.C, model.K; force2 = f2,
+    force3 = f3, load = b, sensors = sensor, ts...)</pre>
         <ul>
           <li><code class="nolink">gradient_forces</code> evaluates $\mathbf f_2(\mathbf u, \mathbf v)$ and
           $\mathbf f_3(\mathbf u, \mathbf v, \mathbf w)$ on the mesh, with the sign of the left side of the equation. It is in
           <a class="inline" href="https://github.com/Paulomen2712/MORFETransients.jl/blob/main/examples/common/MeshOperators.jl" target="_blank" rel="noopener">MeshOperators.jl</a>, which the mesh examples share. Copy it for a structure of your own.</li>
           <li><code class="nolink">S</code> holds the stored arrays, and <code class="nolink">perm</code> brings them to the
           numbering of the mesh.</li>
+          <li>With this package <code class="nolink">ts</code> passes <code class="nolink">threadsafe = true</code>: the element
+          forces may be called from several threads at once, and the build then works in parallel when Julia runs with more than
+          one thread.</li>
         </ul>
       </div>
     </div>
@@ -188,13 +192,15 @@ ops = SparseModelOperators(model.M, model.C, model.K;
       <div class="num">04</div>
       <div class="body">
         <h3 id="model-modes">The modes</h3>
-        <p>The lowest 30 modes, sorted by frequency and normalised by the mass, are the candidates for masters and kept
-        slaves.</p>
-<pre class="code julia">λ, V = eigs(model.K, model.M; nev = 30, sigma = 0.0, which = :LM)
+        <p>The lowest 30 modes (<code class="nolink">nev</code>, a keyword of <code class="nolink">arch_model</code>), sorted by
+        frequency and normalised by the mass, are the candidates for masters and kept slaves. A fixed start vector
+        <code class="nolink">v0</code> makes the eigen-solve give the same modes at every run.</p>
+<pre class="code julia">λ, V = eigs(model.K, model.M; nev, sigma = 0.0, which = :LM,
+    v0 = collect(range(1.0, 2.0; length = n)))
 o = sortperm(real.(λ))
 ω = sqrt.(real.(λ[o]))
 Φ = real.(V[:, o])
-for j in 1:30
+for j in 1:nev
     Φ[:, j] ./= sqrt(dot(Φ[:, j], model.M * Φ[:, j]))
 end</pre>
       </div>
@@ -244,16 +250,18 @@ X = [impact((j - 1) * h / 2, level) for j in 1:(2n + 1)]</pre>
 <pre class="code julia">ω3, ω4 = A.omega[3], A.omega[4]
 bR = 2α / (ω4^2 - ω3^2)        # mode 4 decays three times as fast
 aR = α - bR * ω3^2
-ops = SparseModelOperators(Mm, aR .* Mm .+ bR .* Km, Km;
-    force2 = A.f2, force3 = A.f3,
+CD = damping == "stored" ? A.model.C : aR .* Mm .+ bR .* Km
+ops = SparseModelOperators(Mm, CD, Km; force2 = A.f2, force3 = A.f3,
     load = A.b, sensors = vec(SPM.model_sensors(A.ops)))
 kept = [j for j in KERNEL_FE if !(j in masters)]
 master = [spectral_pair(ops, A.Phi[:, j]) for j in masters]
 kernel = [spectral_pair(ops, A.Phi[:, j]) for j in kept]
-parametrise(ops, master, kernel;
-    max_load_letters = 2, master_order = 3, joint_order = joint)</pre>
-    <p><code class="nolink">Mm</code> and <code class="nolink">Km</code> are the mass and stiffness matrices, and
-    <code class="nolink">KERNEL_FE</code> lists the modes that the load drives. Three keywords set the size of the expansion:</p>
+chart = parametrise(
+    ops, master, kernel; max_load_letters = 2, master_order = 3, joint_order = joint)</pre>
+    <p><code class="nolink">Mm</code> and <code class="nolink">Km</code> are the mass and stiffness matrices,
+    <code class="nolink">CD</code> is the Rayleigh damping set at modes 3 and 4 (with <code class="nolink">damping = "stored"</code>, the
+    model's own damping, proportional to the mass), and <code class="nolink">KERNEL_FE</code> lists the modes that the load drives. Three keywords
+    set the size of the expansion:</p>
     <ul>
       <li><code class="nolink">master_order = 3</code>: the terms in the masters alone have degree at most three.</li>
       <li><code class="nolink">joint_order = 3</code>: in a term with loads, the degree in the masters plus the number of loads is at
@@ -268,7 +276,7 @@ println("built in ", round(seconds; digits = 0),
 projected = load_projected(pc)</pre>
     <p class="prints">It prints</p>
 <pre class="code output">built in … s: 6 master coordinates and 420 convolutions, for 4977 unknowns</pre>
-    <p>The build takes about 83 s and 1.76 GB of memory at its peak. It needs no run of the full model.</p>
+    <p>The build takes about 69 s and 1.89 GB of memory at its peak. It needs no run of the full model.</p>
     <div class="adm note">
       <div class="adm-head">Two warnings to expect</div>
       <div class="adm-body"><p>The package checks the choice of modes before it solves anything. Here it warns that kept slave 2
@@ -288,11 +296,11 @@ without_words = integrate_product(projected, h, X).obs[1, :]
 full = stored_rayleigh_full(level)
 println("largest crown displacement: full model ",
     round(maximum(abs, full); digits = 3),
-    " mm, words ", round(maximum(abs, words); digits = 3), " mm")
+    " mm, reduced model ", round(maximum(abs, words); digits = 3), " mm")
 println("relative error with the load projected: ",
     round(window_error(without_words, full); sigdigits = 3))</pre>
     <p class="prints">It prints</p>
-<pre class="code output">largest crown displacement: full model 9.973 mm, words 9.985 mm
+<pre class="code output">largest crown displacement: full model 9.973 mm, reduced model 9.985 mm
 relative error with the load projected: 0.0158</pre>
     <p>The relative error of the reduced model is 0.0020, or 0.2 %, against the full model at the same step. The error of the load projected is 1.6 %. Against a full model run with a step four times finer, the error of the same reduced model is
     $1.4\times10^{-3}$.</p>
@@ -387,7 +395,7 @@ relative error with the load projected: 0.0158</pre>
     <h2 id="recap">Recap</h2>
     <ul>
       <li>A mesh model assembled with MORFEFerrite.jl enters the package through <a class="doc-link" href="../documentation.html#StochasticParametrisationMethod-SparseModelOperators"><code>SparseModelOperators</code></a>, and one call of
-      <a class="doc-link" href="../documentation.html#StochasticParametrisationMethod-parametrise"><code>parametrise</code></a> reduces it in about a minute and a half.</li>
+      <a class="doc-link" href="../documentation.html#StochasticParametrisationMethod-parametrise"><code>parametrise</code></a> reduces it in just over a minute.</li>
       <li>The kept slaves must decay faster than the monomials of the masters that multiply them. Rayleigh damping with three master
       pairs meets this. Damping proportional to the mass does not.</li>
       <li>The error of the reduced model is 0.2 %, that of the load projected 1.6 %.</li>
