@@ -8,7 +8,6 @@
 *.dll
 *.exe
 Manifest.toml
-docs/Manifest.toml
 # The tests and the examples install the versions they were tested with.
 !examples/Manifest.toml
 !test/Manifest.toml
@@ -18,12 +17,6 @@ docs/Manifest.toml
 
 # Package artifacts (stores downloaded dependencies)
 /artifacts/
-
-# Generated documentation
-docs/build/
-docs/site/
-# what docs/check_tutorials.jl writes
-docs/check_tutorials_logs/
 
 # Temporary files from editors and OS
 .DS_Store
