@@ -21,7 +21,7 @@ thesis, the identification Chapter 7.
 
 ## Install
 
-The package needs Julia 1.11 or later; it is tested with Julia 1.12, and its examples come with package versions for 1.12
+The package needs Julia 1.11 or later; it is tested with Julia 1.12 (1.12.7), and its examples come with package versions for 1.12
 (`examples/setup.jl` also ran on Julia 1.13.5). It stands
 on [MORFE.jl](https://github.com/MORFEproject/MORFE.jl), which is in Julia's package registry, and was tested with MORFE.jl 0.2.1 (its
 tag `v0.2.1`). This package is not registered: add it by its address.
@@ -41,7 +41,7 @@ julia examples/setup.jl
 ```
 
 The script installs the packages of the examples at the versions they were tested with, compiles them, and lists the
-walkthroughs with their run times. It takes about ten minutes on a laptop of 2019 and 0.5 GB of disk. It adds
+walkthroughs with their run times. It takes ten to twenty minutes on a laptop of 2019, most of it compiling, and 0.5 GB of disk. It adds
 [MORFEFerrite.jl](https://github.com/MORFEproject/MORFEFerrite.jl), the finite element operators of the mesh examples, at its
 commit `b161865`. With `--data` it also downloads the examples' stored data.
 
@@ -170,10 +170,13 @@ Without loads the result is MORFE.jl's: the test "Without loads the package give
 
 ## Tests
 
-`julia --project=test test/runtests.jl` runs the package's tests (1272 tests, about sixteen minutes on one thread of a laptop
+`julia --project=test test/runtests.jl` runs the package's tests (1272 tests, about fourteen minutes on one thread of a laptop
 of 2019, compilation included), with `slow`, `fit` or `results` at the end for the files on request.
 `julia --project=test lib/MORFETransientsWords/test/runtests.jl` runs those of the plain-words package (3418 tests, about
 eight minutes). One of them is marked as broken, and the summary counts it apart.
+`FEM_GATES=1 julia --project=examples test/runtests.jl` adds the comparisons on meshes, such as the arch against MORFE.jl's own
+finite element model (1298 tests, about seventeen minutes). One of them is marked as broken: MORFE.jl 0.2.1 defines one of the
+compared errors differently.
 
 ## Versions
 

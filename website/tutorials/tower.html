@@ -172,7 +172,7 @@ end
 ops = SparseModelOperators(S.M, S.C, S.K; force2 = f2, force3 = f3,
     load = LOAD, sensors = SEN, threadsafe = true)</pre>
     <p>The base excitation is the matrix <code class="nolink">LOAD</code>, <code class="nolink">hcat(S.gH, S.gV)</code>: one column
-    for each ground motion. After the four sensors come one column for each level of the mesh, the node nearest the axis, listed in
+    for each ground motion. After the four sensors comes one column for each level of the mesh: the node nearest the axis, listed in
     <code class="nolink">axis</code>. <code class="nolink">GradientForces</code> evaluates the internal forces of a mesh with a
     Saint Venant-Kirchhoff material, and <code class="nolink">CMAT</code> holds the material.</p>
 
