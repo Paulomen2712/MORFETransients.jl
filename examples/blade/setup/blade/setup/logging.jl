@@ -213,7 +213,7 @@ end
 function print_residual_scan(out, label, scan, amplitudes, seconds)
     @printf(out, "  %-44s %2d words  a* = %-10s (%.0f s)\n", label, scan.n_words,
         isnan(scan.crossover) ? "NONE" : @sprintf("%.4g", scan.crossover), seconds)
-    # `dynamic rel` is C-3b's ordinate. It is printed here rather than derived in the builder
+    # `dynamic rel` is a figure's ordinate. It is printed here rather than derived in the builder
     # so that the figure's table twin carries it — `setup/figures.jl`: *"A figure builder that
     # computes a number is a defect."* A scan written before the column existed still prints,
     # with the column blank, so an older payload's log is not silently reformatted into a

@@ -4,7 +4,7 @@
 # rules, since retired from the solver (the tail rule `TailRule` with
 # `word_rule = :input` replaced them). The stages that read those artifacts slice them with
 # `restrict_words(W, R, family)` — a control that deletes words, bit-identical to a solve on the
-# family because both families are closed under subsequences (WP-14).
+# family because both families are closed under subsequences.
 
 """The noise-only family: `()`, `(0)`, and per channel `ℓ^k` (the record's `:fem`)."""
 function noise_only_family(w)

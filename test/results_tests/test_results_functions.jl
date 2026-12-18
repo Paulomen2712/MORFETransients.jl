@@ -6,7 +6,7 @@ isdefined(@__MODULE__, :FP) || @eval const FP = MORFETransients.Identification
 isdefined(@__MODULE__, :fs_tm_linear_record) ||
     include(joinpath(@__DIR__, "..", "fit_steps", "fit_models.jl"))
 
-@testset "Functions behind the results (Part C2)" begin
+@testset "Functions behind the results" begin
     h = 0.1
     n = 800
     rng = MersenneTwister(271127)
@@ -14,7 +14,7 @@ isdefined(@__MODULE__, :fs_tm_linear_record) ||
     tr = [fs_noisy(fs_tm_linear_record(randn(rng, n), h), 0.01, rng) for _ in 1:3]
     va = [fs_noisy(fs_tm_linear_record(randn(rng, n), h), 0.01, rng) for _ in 1:5]
 
-    # ---- 1. the walk over the number of pairs (identify, step 0; D16): on the linear two masses with 1 % noise, every count of the
+    # ---- 1. the walk over the number of pairs (identify, step 0): on the linear two masses with 1 % noise, every count of the
     # grid 0:4 is tested from the model that reads zero; the two pairs are kept, the third and fourth fit noise and are refused
     fit = FP.identify(tr; low = tr, high = tr, validation = va,
         pairs = 0:4, real_words = 0, candidates = :none)
@@ -31,7 +31,7 @@ isdefined(@__MODULE__, :fs_tm_linear_record) ||
         pairs = 0:2, real_words = 0, candidates = :none)
     @test fz.pairs == 0 && !any(c -> c.accepted, fz.pairs_curve)
 
-    # ---- 2. default_candidates (stage 3, D15): counts from the construction, nm masters, L letters, degree 3
+    # ---- 2. default_candidates (stage 3): counts from the construction, nm masters, L letters, degree 3
     function model_with(nm, L; N = 2)
         FP.IdentifiedModel(h, ComplexF64[complex(-0.01j, j) for j in 1:nm],
             ones(ComplexF64, nm, L), ones(ComplexF64, N, nm),
@@ -59,7 +59,7 @@ isdefined(@__MODULE__, :fs_tm_linear_record) ||
     @test FP.default_candidates(model_with(2, 2); nests = :two_loads)[1] |> length == 22   # the case worked by hand: 4 + 10 + 8
     @test isempty(FP.default_candidates(model_with(0, 1))[2])                # no master: nothing to try
 
-    # ---- 3. delay_rule (D22): q + 1 = 2⌈(2 pairs + 2)/N⌉, at most a quarter of the samples, at least 1
+    # ---- 3. delay_rule: q + 1 = 2⌈(2 pairs + 2)/N⌉, at most a quarter of the samples, at least 1
     @test FP.delay_rule(2, 1, 1000) == 11 && FP.delay_rule(2, 3, 1000) == 3 &&
           FP.delay_rule(8, 1, 40) == 10 && FP.delay_rule(0, 4, 1000) == 1
     @test FP.delay_rule(1, 2, 3) == 1
@@ -116,7 +116,7 @@ isdefined(@__MODULE__, :fs_tm_linear_record) ||
 
         E, Eh, w, v = MORFETransients.OnlineIntegration.convolution_step_weights(μ, hs)
         x = μ * hs
-        # the exact integrals in BigFloat (in Float64 the closed forms lose digits to cancellation at small |μh|: run 1 of the group)
+        # the exact integrals in BigFloat (in Float64 the closed forms lose digits to cancellation at small |μh|)
         X = big(x)
         Mu = big(μ)
         c(z) = ComplexF64(z)

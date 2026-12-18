@@ -1,4 +1,4 @@
-# tw_model.jl — the tower's assembly and mode classification (functions only; included by tw_preamble.jl and tw_g1.jl).
+# tw_model.jl — the tower's assembly and mode classification (functions only; included by cnm_lib.jl).
 """the DOF coordinates of a vector Lagrange field (celldofs interleave the 3 components per base function)"""
 function dof_coordinates(dh, ipq)
     grid = dh.grid

@@ -1,9 +1,9 @@
 """
 Module `FigureMetrics` — the numbers the example pages draw and print:
 the matched-increment error
-(`IncrementStream`, `pathwise_error`), the R1 relative error and its per-mode split
-(`relative_error`, `modal_split`), the ensemble summary, the R8 knob table, the Welch spectra and
-the stochastic backbone (`Spectra`), and the R5 amplitude map (`Amplitude`). The package keeps
+(`IncrementStream`, `pathwise_error`), the relative error and its per-mode split
+(`relative_error`, `modal_split`), the ensemble summary, the knob table, the Welch spectra and
+the stochastic backbone (`Spectra`), and the amplitude map (`Amplitude`). The package keeps
 the invariance residual and its samplers, the ensemble metrics, the controls and the
 slave-mediated shift.
 
@@ -61,7 +61,7 @@ asserted to have come from the **same realisation** rather than trusted to have.
 
 # Why this type exists at all
 
-Anti-cheat rule 2 — the ROM and the FOM share increments — is the rule most likely to be
+The rule that the ROM and the FOM share increments is the one most likely to be
 broken by accident, and the accident is silent. Add an ensemble loop that reseeds inside
 it rather than outside, and every error curve in the figure set becomes the distance
 between two unrelated Brownian paths: larger than the truth, smooth, plausible, and
@@ -142,9 +142,9 @@ The reason is that the failure it prevents has no symptom. Two independently see
 streams give an `E₂` that is smooth in `t`, larger than the truth, and flat in the word
 level `L`: it looks exactly like a converged truncation floor, and every figure drawn
 from it is wrong in a way that a reviewer reading the plot cannot detect. Making the
-precondition a type makes the mistake unrepresentable instead of reviewable (T31).
+precondition a type makes the mistake unrepresentable instead of reviewable.
 
-The other half of T31: on a zero-noise collapse, where the ROM reproduces the FOM
+The other half: on a zero-noise collapse, where the ROM reproduces the FOM
 exactly, this returns `0` exactly rather than a small number — there is no tolerance
 anywhere in the computation.
 """
@@ -241,7 +241,7 @@ band a reader can compare across pages.
 `E₂` is a ratio, and the sample mean of a ratio is dominated by whichever realisation
 happened to have the smallest denominator — one quiet path in an ensemble of a hundred
 can move the mean by an order of magnitude while moving the median not at all. That is
-anti-cheat rule 12, and it is the reason this function exists rather than a `mean` call
+the reason this function exists rather than a `mean` call
 at each site.
 
 Non-finite entries are dropped and counted in `n_dropped`, so a band computed over
@@ -280,7 +280,7 @@ there rather than an infinite one.
 
 It is the number that says whether a rung of a sweep is a statement about a **nonlinear**
 response or about a linear one, and it is read off the full-order trajectory rather than
-predicted from the driver amplitude. Page 25's order sweep found its own answer through
+predicted from the driver amplitude. An order sweep on a chain found its own answer through
 it: at the specified 3x on the increments the ratio is 0.006–0.016, so the chain is
 barely nonlinear and there is nothing on the polynomial axis for `p` to resolve — the
 sweep was measuring the restart floor instead. Printing this beside every rung is what
@@ -304,12 +304,12 @@ end
 # The house rules, as functions
 # ---------------------------------------------------------------------------
 #
-# Three of the redesign's numbered rules are arithmetic that every page was doing for
+# Three of the house rules are arithmetic that every page was doing for
 # itself, and each of the three was being done slightly differently on each page.
 #
-#   R1. every error is relative, with its denominator in the axis label  -> `relative_error`
-#   R5. physical units on the amplitude axis                             -> `Amplitude.jl`
-#   R8. the knob table closes every page                                 -> `print_knob_table`
+#   -   every error is relative, with its denominator in the axis label  -> `relative_error`
+#   -   physical units on the amplitude axis                             -> `Amplitude.jl`
+#   -   the knob table closes every page                                 -> `print_knob_table`
 #
 # `relative_error` is deliberately *not* `pathwise_error`. That one owns the
 # matched-increment precondition and refuses anything but one `IncrementStream` shared by
@@ -367,7 +367,7 @@ end
     relative_error(states_rom, states_ref; norm = :l2, times_rom = nothing,
                    times_ref = nothing, label = nothing) -> RelativeError
 
-The redesign's rule R1 as one function: every error is relative, and its denominator comes
+The first house rule as one function: every error is relative, and its denominator comes
 back with it.
 
 ```math
@@ -504,7 +504,7 @@ metric that re-sorted would report row 3 of something other than what the page's
 column names.
 
 Each entry is `(; rank, eigenvalue_modulus, max_reference, max_reduced, relative_error)`.
-`max_reference` is the **denominator** of `relative_error` on that row — rule R1 applied per
+`max_reference` is the **denominator** of `relative_error` on that row — the same rule applied per
 mode, so a bar chart can print what each bar was divided by.
 
 # Why this is the diagnosis and not a diagnostic
@@ -579,7 +579,7 @@ end
 # The knob table
 # ---------------------------------------------------------------------------
 
-# Rule R8: the table closes every page, filled with **the page's own numbers**. So it is a
+# The house rule: the table closes every page, filled with **the page's own numbers**. So it is a
 # printer over rows a page supplies rather than a stored table it prints — a fixed table
 # would be a second copy of the specification's, going stale silently the first time a page
 # measured something different from what the specification predicted, and the whole value of
@@ -593,7 +593,7 @@ const _KNOB_HEADINGS = ("symptom on the figure", "what it is", "knob",
 """
     print_knob_table(io, rows; widths = (34, 30, 34, 30)) -> Nothing
 
-Print the redesign's closing table: `symptom on the figure | what it is | knob | check that
+Print the closing table: `symptom on the figure | what it is | knob | check that
 confirms it`, one row per entry of `rows`.
 
 Each row is a `NamedTuple` with the four fields `symptom`, `cause`, `knob` and `check`, all
@@ -671,10 +671,10 @@ function _wrap(text::AbstractString, width::Int)
     return lines
 end
 
-# Spectral estimation — the Welch estimator page 24 validates its reduced model against.
+# Spectral estimation — the Welch estimator an example page validates its reduced model against.
 #
-# An estimator is a numerical method, which the examples' rule 4 keeps out of a page; that
-# is why it is here and not written inline on 24. It is deliberately the smallest thing
+# An estimator is a numerical method, which a house rule keeps out of a page; that
+# is why it is here and not written inline on the page. It is deliberately the smallest thing
 # that serves that page: one auto-spectrum, one window, one transform, and the closed form
 # the estimator is accepted against before it is pointed at a model.
 #
@@ -711,8 +711,8 @@ were averaged to make it**.
 `n_averages` is a field rather than a comment because every statement anyone wants to make
 about an estimate depends on it. The scatter of a log-spectral estimate is `≈ 0.434/√n`
 decades, so a figure quoting a gate in decades without `n` beside it has not said whether
-its own noise floor is inside the gate — `spec_headline_figures.md` §2.5 works that
-arithmetic and finds `n = 8` giving `0.153` decades against a `±0.10` gate.
+its own noise floor is inside the gate — at `n = 8` that
+arithmetic gives `0.153` decades against a `±0.10` gate.
 
 Resolution is bought with segment length and variance with `n`, and Welch trades one for
 the other. `bins_across(estimate, width)` is what turns the first into the number a
@@ -733,7 +733,7 @@ end
 
 How many frequency bins span `width`, in the estimate's own frequency units.
 
-`spec_headline_figures.md` §2.8 makes this a pre-flight assertion rather than a diagnostic:
+This is a pre-flight assertion rather than a diagnostic:
 two independent staging documents, on two different cars, both segmented their records to
 about **1.6 bins** across the resonance whose height was the figure's subject. A resonance
 at 1.6 bins is not resolved, it is smeared, and a broadband gate integrated over thousands
@@ -895,13 +895,13 @@ end
 The Welch auto-spectrum of one record.
 
 `segment_length = nothing` uses **the whole record as one segment**, which is the choice
-`spec_headline_figures.md` §2.5 argues for on a high-`Q` model: resolution is bought only
+to make on a high-`Q` model: resolution is bought only
 with segment length, so splitting a fixed record to buy `n` ruins the resolution the
 resonance needs. Buy the variance back with realisations instead, averaging the estimates a
 caller already has, and the estimate keeps both.
 
 `pow2 = false` keeps the whole record — the
-resolution `1/T` of a short record (page 42's 2 s) instead of the power of two below it —
+resolution `1/T` of a short record (2 s, for instance) instead of the power of two below it —
 and transforms a segment of any length by a direct DFT (`O(n²)`, fine at a few thousand
 samples). The default is unchanged.
 
@@ -950,7 +950,7 @@ The closed-form stationary spectrum of `dr = −θ r dt + q ∘ dB`:
 `S_rr(ω) = q² / (θ² + ω²)`, with `Var(r) = q²/2θ`.
 
 **This is not a convenience — it is the estimator's acceptance test.**
-`spec_headline_figures.md` §2.4 check 0: estimate this before the estimator touches a model,
+Estimate this before the estimator touches a model,
 because "Welch on the full-order model reproduces the analytic curve" moves the estimator
 and the model at once and a failure is unattributable. A Lorentzian has no master modes, no
 parametrisation and no gauge in it, so a disagreement here is the estimator and nothing
@@ -1499,7 +1499,7 @@ frequency-response curve *by construction* for a linear model at any drive level
 response by the drive and the drive's own spectrum cancels. A page that draws the response
 alone is offset by the input spectrum — a curve that is the FRC's shape times whatever the
 forcing happened to be — and no choice of `σ` closes that gap, because it is not a scale
-factor. The denominator closes it exactly. This is the defect `C-3bis` carried: it drew a
+factor. The denominator closes it exactly. This is the defect an earlier figure carried: it drew a
 Welch amplitude of the response and was never divided by the input.
 
 # What the estimator does and does not do
@@ -1562,7 +1562,7 @@ function transfer_scatter(u::AbstractVector, f::AbstractVector, dt::Real;
         dropped = total - n)
 end
 
-# Rule R5: physical units on the amplitude axis.
+# The house rule: physical units on the amplitude axis.
 #
 # `|z|` is not a length. It is the modulus of a complex master coordinate in whatever
 # normalisation the eigensolver happened to return, so `|z| = 0.03` says nothing until it is
@@ -1595,7 +1595,7 @@ The map `|z| ↦ physical amplitude`, together with everything needed to print i
 | `label` | the axis label this map produces |
 
 Callable: `map(z)` returns the amplitude of a modal coordinate or of a whole trajectory of
-one, and `show` prints the single line rule R5 asks each page to print once.
+one, and `show` prints the single line the rule asks each page to print once.
 """
 struct AmplitudeMap
     scale::Float64
@@ -1621,7 +1621,7 @@ end
 @doc raw"""
     physical_amplitude(z, mode_shape, length; factor = 2.0) -> Float64
 
-The amplitude axis of rule R5:
+The amplitude axis in physical units:
 
 ```math
 \frac{\max |\varphi_1 z_1|}{L}

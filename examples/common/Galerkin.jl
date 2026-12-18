@@ -3,7 +3,7 @@
 # k kept modes = the first k load-excited bending modes
 # (master included), the SVK forces projected on them (plain Galerkin), and the same with static condensation of the
 # complement: x = Φq + w(q), K w = −P f₂(Φq, Φq), P = I − MΦΦᵀ, which adds the cubic −2Φᵀf₂(φ_l, K⁻¹P f₂(φ_i, φ_j)) q_l q_i q_j
-# to the reduced force and −cᵀK⁻¹P f₂(φ_i, φ_j) q_i q_j to the output. The load is projected (Φᵀb), as in the probe.
+# to the reduced force and −cᵀK⁻¹P f₂(φ_i, φ_j) q_i q_j to the output. The load is projected (Φᵀb).
 # Reduced model: q̈ + d q̇ + ω² q + Q (q⊗q) + T (q⊗q⊗q) = β Ẋ,  y = cᵀq + C₂ (q⊗q); stepped by RK4 on the chart's three
 # samples per step.
 using LinearAlgebra, SparseArrays

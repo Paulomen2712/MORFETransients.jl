@@ -4,11 +4,11 @@
 # the difference of the two). Every step, four readouts (tip drift, ball drift, base shear, base moment), beside the stored full model
 # at T1/400 on both motions and on the horizontal motion alone.
 #   two-load builds:   masters {1} (fixtures/.../night_2026-11-22/runs/b_tower/builds/..._vh1_kst_wc_l2_p7_q3_d8ae381.jls) and
-#                      masters {1 3} (the thesis's build, night_2026-11-25), each as its three kinds (kinds.jl)
+#                      masters {1 3} (the thesis's build, the one the walkthrough loads), each as its three kinds (kinds.jl)
 #   horizontal builds: masters {1} (..._vh0_kst_..._d8ae381.jls) and {1 3} (pm_2026-11-22/runs/a2_ball_kernel/builds/...), the
 #                      words and the load projected, on the horizontal motion (a check)
 #
-#   main(; out = joinpath(@__DIR__, "out", "vertical_split"))   writes <out>/i2_series_raw.csv (i2_diff.jl's columns)
+#   main(; out = joinpath(@__DIR__, "out", "vertical_split"))   writes <out>/i2_series_raw.csv
 #   only=differential: differential_main(; out, series), the vertical increment table (below)
 #
 # From Git Bash: julia --project="$EX" vertical_split.jl

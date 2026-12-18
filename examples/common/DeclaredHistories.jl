@@ -8,11 +8,11 @@
 # The paths are arguments. Needs common/RecordFiles.jl (F, say, table) included first.
 #
 #   declared_case(name, records, recname, m, loadf, draws, classes; cap, p, out) -> NamedTuple   hist_<name>.csv/.jls in out
-#   write_declared_draws(out, cases)          declared_draws.csv, declared_errors_from_histories.csv (r3_draws.csv, r3_g7_raw.csv)
+#   write_declared_draws(out, cases)          declared_draws.csv, declared_errors_from_histories.csv
 #   spectrum_file(H, ERR, earlier, outname, label; out, gates, tag)   the spectrum figure file
 #   electrode_pair_file(H, ERR, earlier; out, gates, tag)             electro_pair_declared.csv
 #   hammer_two_impacts_file(Hs, ERR, earlier; out, gates, tag)        hammer_two_impacts_declared.csv
-#   write_layout_gates(out, gates)            declared_layout_gates.csv (r3_layout_gates.csv)
+#   write_layout_gates(out, gates)            declared_layout_gates.csv
 using Serialization, Printf, Statistics, LinearAlgebra, FFTW
 
 function stored_errors(classes, m, rec; cap = nothing, p = 0)
@@ -55,7 +55,7 @@ function declared_case(
     Y = F.simulate(f, r.path)
     Y0 = F.simulate(f0, r.path)
     s = max(1, r.start) + 1
-    eh(Yh) = norm(((Yh .- r.C) .* w)[:, s:end]) / norm((r.C .* w)[:, s:end])   # the error from the written arrays (G7)
+    eh(Yh) = norm(((Yh .- r.C) .* w)[:, s:end]) / norm((r.C .* w)[:, s:end])   # the error from the written arrays
     serialize(joinpath(out, "hist_$(name).jls"),
         (; name, record = recname, draw = dsel, m, t = r.t, C = r.C, Ynoisy = r.Y,
             fit = Y, m0 = Y0, weights = w, start = r.start, path = r.path))

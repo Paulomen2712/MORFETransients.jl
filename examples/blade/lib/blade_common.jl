@@ -1,7 +1,7 @@
-# blade_common.jl — the frozen L4 blade definition, shared by blade_physics_v2.jl (S1/S4/records/pressure check) and
-# blade_fom.jl (nonlinear and linearised FOM paths). One file so the load, the facets and the sensors cannot drift apart.
+# blade_common.jl — the frozen blade definition, shared by the blade's scripts. One file so the load, the facets and the
+# sensors cannot drift apart.
 #
-# FROZEN (identical to the resume-3 definition in retired/resume3_malformed/blade_physics_patched_not_rerun.jl):
+# FROZEN:
 #   mesh blade_2.mphtxt, Ti-6Al-4V, clamped root (COMSOL entity 5), non-rotating, C = αM with α = 0.725864 as the setup's config
 #   holds it (ω₁/100, ζ₁ = 0.5 %): ten times the thesis's α = 0.0725864 (ζ₁ = 5.0e-4), which model.jl (α/10) and
 #   lib/blade_case.jl (BLADE_ALPHA) use; blade_frozen().C keeps the config's value and no script of the thesis uses it;
@@ -9,7 +9,7 @@
 #   one-sided pressure face = boundary facets with area-mean outward normal n̄·(−d) > 0.5; load g = −∫ Nᵀ n dΓ per unit Pa;
 #   accelerometers along the flap component (argmax |d|) at the free node nearest 25/50/75 % of the span extent; tip
 #   displacement at the node nearest 100 %.
-# COMPLETED here (the resume-3 file declared it but left it "NA"): the root strain gauge = spanwise normal strain at the
+# COMPLETED here (an earlier file declared it but left it "NA"): the root strain gauge = spanwise normal strain at the
 #   centroid of the pressure-face facet in the 4–6 % span band (from the clamp) that lies outermost against d.
 using LinearAlgebra, SparseArrays, Printf, Statistics
 import SHA

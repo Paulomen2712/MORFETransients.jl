@@ -1,4 +1,4 @@
-# thesis.mplstyle -- the one plot style of the thesis (FIG, 28 Nov, FEEDBACK_PT Part S); loaded by figures/thesis_style.py.
+# thesis.mplstyle -- the one plot style of the thesis; loaded by figures/thesis_style.py.
 # Width = \textwidth = 455.24 pt = 16.0 cm (figure size set by the script); text 10 pt as the body, ticks and legend 9 pt.
 font.family: sans-serif
 font.sans-serif: TeX Gyre Heros, Nimbus Sans, Nimbus Sans L, Helvetica, Arial, DejaVu Sans

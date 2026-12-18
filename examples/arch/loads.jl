@@ -26,7 +26,7 @@ function stored_record(level)
     return (; values = c[ir], source = D)
 end
 
-# The stored Rayleigh-damped record of the size level: (; values, source); its files are not in fixtures/ on this machine.
+# The stored Rayleigh-damped record of the size level: (; values, source); of its files only the 0.8 h one is in the data bundle.
 function stored_rayleigh_record(level)
     LS = level_name(level)
     F = level == 0.2 ?

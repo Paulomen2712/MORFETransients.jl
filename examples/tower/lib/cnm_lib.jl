@@ -263,7 +263,7 @@ function ωnum_damped(S, h)
         angle((1 + h * λ / 2) / (1 - h * λ / 2)) / h)
 end
 
-"""tangent check (as nm_gates.jl, at the static-condensation slice where the tip is at `A` of H): returns NamedTuple, pass"""
+"""tangent check (at the static-condensation slice where the tip is at `A` of H): returns NamedTuple, pass"""
 function tangent_check(S, A; log = say_t)
     f2φ = -Fpart(S, S.quad, S.φ)
     Mφ = S.M * S.φ

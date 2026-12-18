@@ -59,7 +59,7 @@ end
 end
 
 # (c) a linear chain of three masses, every slave in the kernel, one letter on mass 3 at a sine rate: the chart is exact
-# (d) the cloud with words (C5.2, decision C5-1 of RESIDUAL.md): the two masses' chart with one letter. On the same rng the
+# (d) the cloud with words: the two masses' chart with one letter. On the same rng the
 #     master cloud is the letter-free one; a vanishing path leaves the force errors as they are; a path gives finite numbers
 @testset "(d) the cloud with words: the master cloud unchanged, a vanishing path changes nothing" begin
     ops = tm_ops()
@@ -116,7 +116,7 @@ const RUN = get(ENV, "FEM_GATES", "0") == "1"
 # the cloud MORFE.jl 0.2.1 draws in invariance_error_convergence(…; spectral, r_external, master_amplitude = a,
 # rng = Xoshiro(20)), redrawn: every master coordinate drawn as a * complex(randn, randn), then the sample made real with
 # MORFE.jl's own partner list (the higher member of a conjugate pair takes the conjugate of the other, a coordinate paired with
-# itself keeps its real part). Test repair of 2026-12-13: MORFE.jl 0.2.1 requires `spectral` and realifies the cloud.
+# itself keeps its real part). MORFE.jl 0.2.1 requires `spectral` and realifies the cloud.
 function mm_z(N, a, partner)
     rng = Xoshiro(20)
     Z = zeros(ComplexF64, 2, N)
@@ -250,8 +250,8 @@ if RUN
         @test gF < 1.0e-3 && gA < 1.0e-8
         # MORFE.jl 0.2.1 reads s̄ from ż_j/z_j over one member of each conjugate pair and the state error from the bordered,
         # master-resonant system; `invariance_error_cloud` keeps the earlier rule (zᴴR(z)/zᴴz over every master coordinate,
-        # L(s̄)⁻¹E), which on 0.2.1's real cloud gives a real s̄ (measured on the laptop: −0.01145 against −0.01145 + 1.78i, state
-        # errors 8× apart). A difference of definition, left to Paulo (CANDIDATE_1213.md), so marked broken here.
+        # L(s̄)⁻¹E), which on 0.2.1's real cloud gives a real s̄ (measured: −0.01145 against −0.01145 + 1.78i, state
+        # errors 8× apart). A difference of definition, so marked broken here.
         @test_broken gs < 1.0e-10 && gS < 1.0e-3
     end
 else

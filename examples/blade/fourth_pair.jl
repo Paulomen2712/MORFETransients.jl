@@ -12,7 +12,7 @@
 #   5d the ring-down amplitude (largest |tip| after 2 T1) against the full model's.
 # There is no check 6 (an amplitude sweep): check 5 explains the rise.
 #
-#   main(; out = joinpath(@__DIR__, "out", "fourth_pair"))   writes b4's files (check1_reproduce.csv ... check5d_ringdown_amp.csv,
+#   main(; out = joinpath(@__DIR__, "out", "fourth_pair"))   writes its files (check1_reproduce.csv ... check5d_ringdown_amp.csv,
 #                                                            histories_full.csv) into <out>
 #
 # From Git Bash: julia --project="$EX" fourth_pair.jl

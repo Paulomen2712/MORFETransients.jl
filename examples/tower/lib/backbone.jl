@@ -3,7 +3,7 @@
 # invariant manifold at order 3, from one sparse LU of K and one of K − 4ω²M. No modal model: stored modes enter only the
 # per-mode table and the k-pairs correction c_SC,k.
 #
-# Convention (DECLARE.md): MORFE's NthOrderModel is M x'' + C x' + K x = F(x); F2rhs(a), F3rhs(a) are the degree-2 and
+# Convention: MORFE's NthOrderModel is M x'' + C x' + K x = F(x); F2rhs(a), F3rhs(a) are the degree-2 and
 # degree-3 parts of F at a. The order's f2(a,a) = −F2rhs(a), f3(a,a,a) = −F3rhs(a).
 using LinearAlgebra, SparseArrays, Printf
 

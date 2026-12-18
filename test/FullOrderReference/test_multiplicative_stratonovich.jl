@@ -8,7 +8,7 @@
 # drift `½ Σ_ℓ ∂F_ℓ · M⁻¹ F_ℓ`. That failure has no symptom: both trajectories are smooth,
 # both are stable, and both have the right variance to two digits.
 #
-# **The brief asks for one model here and it is not enough, which this file records rather
+# **One model is not enough here, which this file records rather
 # than works around.** For stiffness noise `K(1 + f Ḃ)` the conversion drift is
 # *structurally zero*: in companion coordinates the field is `g(U) = [0; −f M⁻¹ K x]`, so
 # `∂g/∂U` reads the displacement block while `g` itself lives entirely in the velocity
@@ -16,7 +16,7 @@
 # disagrees only at `O(f Δt)` — linear in `f`, and a discretisation difference rather than
 # a drift defect. Asserting `f²` on it would be asserting something false.
 #
-# So both channels are run. The stiffness channel is the brief's, and what it pins is the
+# So both channels are run. What the stiffness channel pins is the
 # structural zero. A **velocity** channel `(C + f M Ḃ) ẋ` has `g(U) = [0; −f v]` and
 # `∂g · g = [0; f² v] ≠ 0`; its left-endpoint variant carries the drift, growing like
 # `f²`, and it is that one that pins the convention.

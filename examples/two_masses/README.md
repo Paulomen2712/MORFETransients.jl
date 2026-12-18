@@ -17,7 +17,7 @@ script's header says about a minute).
 It prints the matrices, the eigenvalues of the master and the slave, the slave's modal load g₂,₁, the 18 convolutions and their
 rates, the relative error of the words and of the load projected, and three gates:
 
-| gate | value of the checker's run | compared with |
+| gate | value of the measured run | compared with |
 |:--|--:|:--|
 | imaginary part of the slave's modal load | −0.2042093 | −0.2042, printed by the thesis (`\tmbB`, Example 3.4) |
 | relative error of the words | 0.002098 | 0.0021, a point of the unnumbered figure of Example 4.11 (not printed as a number) |
@@ -36,7 +36,7 @@ read the GATE lines.
 | `full_model.jl` | the full model by the classical Runge-Kutta rule at h/m | the reference of Figure 4.10 | none | — |
 | `reduced_model.jl` | `build(P)`: the words model with master order = joint order = letter order = P, fields kept for the invariance residual | Figure 4.10 | none | — |
 | `score.jl` | invariance residual and error against ε for joint orders 1, 2, 3; prints the slopes; writes `out/r1a_two_masses.csv` | the data of Figure 4.10 (slopes 1, 2, 3); printed, not gated | none | — |
-| `orders_one_at_a_time.jl` | the two orders of Figure 4.10 varied one at a time (start amplitude, then load size); writes `orders_one_at_a_time.csv`, `orders_slopes.csv` | no thesis number (cited by `docs/src/howto/choosing.md`) | none | — |
+| `orders_one_at_a_time.jl` | the two orders of Figure 4.10 varied one at a time (start amplitude, then load size); writes `orders_one_at_a_time.csv`, `orders_slopes.csv` | no thesis number (cited by the site's page "How to choose masters, kept slaves and orders") | none | — |
 | `load_missing_master.jl` | a load of shape (1, −1) that does not reach the master, impulse sizes by bisection on the full model; writes `three_letters_*.csv` | no thesis number | none | — |
 | `walkthrough.jl` | the method on this structure, step by step | `\tmbB` (Example 3.4) | none | 17 s |
 

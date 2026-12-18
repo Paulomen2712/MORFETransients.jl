@@ -20,7 +20,7 @@
 #      read; a fit stops after `seconds` and keeps its flag; `direct` lists the sensors (rows of the readings) with a direct term of the input rate, for
 #      accelerations. Use one `out` per choice of `direct`. `cutoff` (rad per time unit of the records) is the cutoff of the
 #      acquisition's low-pass filter: a pair above it stays a linear term and is not offered as a master (Inf: no filter, Nyquist stays;
-#      the beam under the hammer: 15 * 0.531772 rad/ms, hammer_beam/acquisition.jl)
+#      the beam under the hammer: 15 * 0.531772 rad/ms)
 #   fit_task(ctx, p, m, d, cap)  writes <out>/fit_p<p>_m<m>_d<d>_cap<cap>.jls (stored once: an existing file is not refitted)
 #   fit_task(ctx, p, m, d, cap; chosen_masters = [i, j, ...])  the masters given: the m pairs of the linear start (its pair numbers, 1 to p,
 #      as the fit file's `pairs` and the log number them) in that order, in place of the first m by share; each must lie below the
@@ -66,7 +66,7 @@ function linear_start(ctx, p, d)
             error("$f was made with another list of direct terms: use another out")
         return merge(L, (; tr, va, S, h))
     end
-    # identify's trimmed branch for the electrode beam (fit_design.jl passes trim = (; validation, lo = 0.1, hi = 1.0)), else the low third
+    # identify's trimmed branch for the electrode beam (trim = (; validation, lo = 0.1, hi = 1.0)), else the low third
     st = identify_linear_start(rec.(tr); pairs = p, direct = ctx.direct, sampling = SAMPLING,
         trim = ctx.ex == "electro" ? rec.(va) : nothing)
     lo_fit, hi_fit, rows, order, order_lo, q, frac = st.lo_fit,

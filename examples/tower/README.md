@@ -30,7 +30,7 @@ Figure 6.6 (`fig:E-lead`) plots; the text prints neither. It writes `examples/to
 
 `walkthrough_identification.jl` identifies the model from the stored records (10 random motions, 4 strong motions always training,
 15 test records): the linear start with five pairs, then the identification with the first pair as master (22 parameters, 465
-evaluations in the checker's run, the master's damping ratio 0.0111 at small amplitude). Its 15 gates compare each test error with
+evaluations in one run, the master's damping ratio 0.0111 at small amplitude). Its 15 gates compare each test error with
 **the stored identification of the same draw** (`night_2026-12-01/ID/fits/tower_fixed/classes.csv`), not with a number the thesis
 prints. It writes `out/walkthrough/tower_identification.csv`, its three PDFs, and the identification files into a new folder
 `out/walkthrough/fit_<date>_<time>/`.

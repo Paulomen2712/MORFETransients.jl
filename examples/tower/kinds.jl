@@ -10,7 +10,7 @@
 # score.jl (the stored runs in fixtures/ and this machine's runs in out/fom/; an absent one is left out).
 #
 #   main(; out = joinpath(@__DIR__, "out", "kinds_<yyyymmdd_HHMM>"))
-#     writes build.txt, fom_steps.csv, d1_size025.csv, d2_sizes.csv, d2_slopes.csv (d_rom.jl's names and columns)
+#     writes build.txt, fom_steps.csv, d1_size025.csv, d2_sizes.csv, d2_slopes.csv
 #
 # From Git Bash: julia --project="$EX" kinds.jl
 include(joinpath(@__DIR__, "score.jl"))       # model, loads, the references (ref_file, readobs, tagof), relative_l2

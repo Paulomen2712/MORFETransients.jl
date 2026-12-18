@@ -9,9 +9,8 @@
 # integrator error in it at all. Comparing the reference against it therefore measures the
 # reference alone, on every mode, and that is the whole content of this file.
 #
-# **One correction to the brief, recorded here because it changes what is asserted.** The
-# brief says the two agree "to 1e-10 at any `dt` (the piecewise-linear path makes both
-# exact)". The path convention makes the *forcing* exactly representable; it does not make
+# **One caveat, recorded here because it changes what is asserted.** The two do not agree
+# to 1e-10 at any `dt`: the path convention makes the *forcing* exactly representable; it does not make
 # the implicit midpoint step exact for the pencil, which is the Padé(1,1) approximation of
 # both `e^{λΔt}` and `φ₁(λΔt)` and carries the trapezoidal rule's own `O(Δt²)`. So the
 # 1e-10 is asserted at a stated resolution — `substeps = 256` on a 1 ms grid, an effective

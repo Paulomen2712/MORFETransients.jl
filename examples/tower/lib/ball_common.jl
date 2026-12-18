@@ -1,6 +1,6 @@
 # ball_common.jl (tower): the television tower with its ball (Section 6.3 (Television tower under an earthquake)). Included after
 # cnm_lib.jl and BaseExcitation.jl (as BEX). One setup for the full model, the builds and the checks:
-#   - the mesh: b1_mesh/mesh/<BALLTAG>.msh (the stored 3 × 3 mesh with the band's nodes moved onto a sphere; b1_mesh.py);
+#   - the mesh: b1_mesh/mesh/<BALLTAG>.msh (the stored 3 × 3 mesh with the band's nodes moved onto a sphere);
 #   - no added density; the ball's elements (the band, layers 22–25) get one uniform density ρ_ball such that the ball's mass equals
 #     the stored band's structural mass plus the stored added mass, so the total mass equals the stored model's;
 #   - Rayleigh damping by the stored rule (ζ 1.0819 % / 1.1263 % at the first two bending-x modes), g_H as the stored records;
@@ -69,7 +69,7 @@ function ball_tower_model(; mesh = BALLMESH, ref = stored_masses())
     return (; m = mm, bands = b, ρball, ρx, mball, Vball, ref)
 end
 
-"""the setup as the stored records' generator (tower_fom.jl's tower_setup), on the ball model; nev modes; the four readouts"""
+"""the setup as the stored records' generator, on the ball model; nev modes; the four readouts"""
 function ball_setup(; nev = 24, mesh = BALLMESH)
     t = @elapsed begin
         B = ball_tower_model(; mesh)

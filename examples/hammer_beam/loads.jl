@@ -23,7 +23,7 @@ function beam_records()
 end
 
 # The hit lists of the identification pool (which point, when, how hard: hit_lists.jl) are drawn by Julia's
-# Random.Xoshiro at seed hit_seed(draw) (gen_h2.py drew them with numpy's default_rng at the same integers).
+# Random.Xoshiro at seed hit_seed(draw) (the original Python script drew them with numpy's default_rng at the same integers).
 # The pool's fourteen full-mesh records are draw 1.
 const HIT_GENERATOR = "Random.Xoshiro"
 hit_seed(draw) = 20261114 + 101 * (draw - 1)

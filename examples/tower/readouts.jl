@@ -31,7 +31,7 @@ function _rq(l)
         push!(out, String(take!(cur)));
         out)
 end
-function _rfom(p)                                   # i4_compare.py's fom(): the four readouts of a full-model obs.csv
+function _rfom(p)                                   # the four readouts of a full-model obs.csv
     L = [l for l in readlines(p) if !startswith(l, "#") && !isempty(l)]
     hd = _rq(L[1])
     A = [_rq(l) for l in L[2:end]]

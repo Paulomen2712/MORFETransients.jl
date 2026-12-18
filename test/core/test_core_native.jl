@@ -78,7 +78,7 @@ end
     @test maximum(values(gaps)) < 1.0e-10
 end
 
-# N1d (step 2d): sensors on slices. The p = 2 chart reads x₁, ẋ₁, ẍ₁ (kinds :displacement, :velocity, :acceleration); the p = 1
+# N1d: sensors on slices. The p = 2 chart reads x₁, ẋ₁, ẍ₁ (kinds :displacement, :velocity, :acceleration); the p = 1
 # chart reads the state y = (x, ẋ): y₁ and y₃ on slice 0, and ẏ₃ = ẍ₁ on the top (kind :top, through B₁⁻ᵀ). Sensor rows and the
 # acceleration's direct part (feed0) to 1e-10.
 @testset "N1d sensors on slices: p = 1 (slice 0 and :top) against p = 2 (displacement, velocity, acceleration)" begin

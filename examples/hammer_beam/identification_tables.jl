@@ -4,7 +4,7 @@
 # 8.3 and 8.4 come from the thirty-draw setting of Chapter 8, not from these tables. No fit here. Shared code: examples/common/IdentificationTables.jl.
 #
 #   main(; fits = joinpath(@__DIR__, "out", "fits_tr"), out = joinpath(@__DIR__, "out", "tables"))
-#   hits: the tap records of R3 (fixtures/pc_results_2026-12-01/A/hits_r3) scored and counted, as in the stored tables
+#   hits: the stored tap records (fixtures/pc_results_2026-12-01/A/hits_r3) scored and counted, as in the stored tables
 #   logs: a folder of fit_*.log whose "TASK tr_beam_p7_m<m>_d<d>_cap240 ERROR" lines count a draw that failed before its fit (draw 7)
 #   main(; fits = "stored")   the stored fits (fixtures/pc_results_2026-12-01/A/fits/beam_tr), out = out/tables_stored
 #

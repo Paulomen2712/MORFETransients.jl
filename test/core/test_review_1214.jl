@@ -1,15 +1,15 @@
-# test_review_1214.jl — the findings of the review of 14 December 2026 (code_review_1214/FINDINGS.csv) in the online run, the
-# operators and the full-order reference: in candidate_1213b each gave a wrong result without an error; each test fails there.
-#   S07-23  integrate_product_piecewise left out the letters' direct part of an acceleration sensor;
-#   S07-14  integrate_product_noise did the same (now refused: a Brownian letter has no rate to read);
-#   S07-31  integrate_product_inside took an X with fewer columns than the chart's letters;
-#   S08-01  a cache made for another chart with the same atom rates passed the guard;
-#   S10-02  spectral_pair(ops, φ) took the Rayleigh quotients of a φ that is not a mode of the damped pencil;
-#   S02-01  the midpoint step past the runaway bound kept the new velocity with the old position, on a model no force reads;
-#   S05-01  evolve_external = true dropped the coupling of a triangular external drift;
-#   S06-01  word_moments read H and T as symmetric without making them so;
-#   S01-20  swimmer_full_rhs took the regime of T = 1 whatever the model;
-#   S12-30  master_order_rule on a first sensor that does not see the master ran into a misleading error.
+# test_review_1214.jl — the online run, the operators and the full-order reference: each case below once gave a wrong result
+# without an error, and each test fails on the version that gave it.
+#   * integrate_product_piecewise left out the letters' direct part of an acceleration sensor;
+#   * integrate_product_noise did the same (now refused: a Brownian letter has no rate to read);
+#   * integrate_product_inside took an X with fewer columns than the chart's letters;
+#   * a cache made for another chart with the same atom rates passed the guard;
+#   * spectral_pair(ops, φ) took the Rayleigh quotients of a φ that is not a mode of the damped pencil;
+#   * the midpoint step past the runaway bound kept the new velocity with the old position, on a model no force reads;
+#   * evolve_external = true dropped the coupling of a triangular external drift;
+#   * word_moments read H and T as symmetric without making them so;
+#   * swimmer_full_rhs took the regime of T = 1 whatever the model;
+#   * master_order_rule on a first sensor that does not see the master ran into a misleading error.
 module CoreReview1214
 
 using Test, LinearAlgebra, SparseArrays, Random
@@ -27,7 +27,7 @@ const Φ2 = eigen(Symmetric(K2), Symmetric(M2)).vectors
 const H = 2π / sqrt(10) / 64
 const NSTEP = 256
 
-@testset "S07-23, S07-14: the letters' direct part of an acceleration sensor" begin
+@testset "the letters' direct part of an acceleration sensor" begin
     ops = SparseModelOperators(sparse(M2), sparse(0.06M2), sparse(K2); force2 = f2, force3 = f3,
         load = [1.0, 0.0], sensors = [1.0 1.0; 0.0 0.0], sensor_kinds = [:displacement, :acceleration])
     pc = parametrise(ops, spectral_pair(ops, Φ2[:, 1]), [spectral_pair(ops, Φ2[:, 2])]; master_order = 5, joint_order = 3,
@@ -52,7 +52,7 @@ const NSTEP = 256
     @test_throws ArgumentError integrate_product_noise(pc, H, 10, MersenneTwister(1))
 end
 
-@testset "S07-31: integrate_product_inside checks the letters" begin
+@testset "integrate_product_inside checks the letters" begin
     ops = SparseModelOperators(sparse(M2), sparse(0.06M2), sparse(K2); force2 = f2, force3 = f3,
         load = [Load([1.0, 0.0]), Load([0.0, 1.0])], sensors = reshape([1.0, 0.0], 2, 1))
     pc = parametrise(ops, spectral_pair(ops, Φ2[:, 1]), [spectral_pair(ops, Φ2[:, 2])]; master_order = 3, joint_order = 2,
@@ -61,7 +61,7 @@ end
     @test_throws DimensionMismatch OI.integrate_product_inside(pc, H, fill(0.3, 2NSTEP + 1); inside = fill(false, length(pc.rates)))
 end
 
-@testset "S08-01: a cache serves only its own chart" begin
+@testset "a cache serves only its own chart" begin
     ops = SparseModelOperators(sparse(M2), sparse(0.06M2), sparse(K2); force2 = f2, force3 = f3,
         load = [1.0, 0.0], sensors = reshape([1.0, 0.0], 2, 1))
     m, k = spectral_pair(ops, Φ2[:, 1]), [spectral_pair(ops, Φ2[:, 2])]
@@ -77,7 +77,7 @@ end
     @test true
 end
 
-@testset "S10-02: spectral_pair(ops, φ) checks that φ is a mode of the damped pencil" begin
+@testset "spectral_pair(ops, φ) checks that φ is a mode of the damped pencil" begin
     K = [2.0 -1.0; -1.0 2.0]
     φ = eigen(Symmetric(K)).vectors[:, 1]
     bad = SparseModelOperators(sparse(Matrix(1.0I, 2, 2)), sparse([0.1 0.0; 0.0 0.0]), sparse(K); force2 = (u, v) -> zeros(ComplexF64, 2), force3 = (u, v, w) -> zeros(ComplexF64, 2),
@@ -90,7 +90,7 @@ end
     @test norm((sp.λ^2 .* I + sp.λ .* C + K) * φ) <= 1.0e-12 * norm(K * φ)
 end
 
-@testset "S02-01: the midpoint step past the runaway bound on a model no force reads" begin
+@testset "the midpoint step past the runaway bound on a model no force reads" begin
     model = two_dof_additive()
     dt = 1.0e-3
     y = integrate_full_order(model, zeros(ComplexF64, 2, 2), reshape([dt, 1.0e5], 2, 1); external_state = ComplexF64[0.7])
@@ -99,7 +99,7 @@ end
     @test x1 ≈ dt .* v1 ./ 2 rtol = 1.0e-10                 # the midpoint rule from rest
 end
 
-@testset "S05-01: evolve_external refuses a drift it would drop" begin
+@testset "evolve_external refuses a drift it would drop" begin
     tau, q, k = 0.5, 0.3, 1.0
     diag_system = external_sde((-1 / tau + 0im,), [0.0 q])
     d0 = external_drift(diag_system)
@@ -120,7 +120,7 @@ end
     @test all(isfinite, integrate_full_order(model, ComplexF64[0.1 0.0], inc; external_state = ComplexF64[0.0, 0.2]))
 end
 
-@testset "S06-01: word_moments symmetrises the drift's tensors" begin
+@testset "word_moments symmetrises the drift's tensors" begin
     A = [-1.0 0.3; 0.0 -2.0]
     Hs = zeros(2, 2, 2)
     Hs[1, 1, 2] = Hs[1, 2, 1] = 0.5                         # ½H[x, x]₁ = ½ x₁x₂, written symmetric
@@ -133,7 +133,7 @@ end
     @test b.mean_shift ≈ a.mean_shift rtol = 1.0e-12
 end
 
-@testset "S01-20: swimmer_full_rhs takes the regime of the model's T" begin
+@testset "swimmer_full_rhs takes the regime of the model's T" begin
     EM = MORFETransients.ExampleModels
     r2 = EM._sw_regime(; T = 2.0)
     s, τ = [0.0, 0.0, 0.1, 0.1, -0.05], [0.2, 0.1]
@@ -141,7 +141,7 @@ end
     @test EM.swimmer_full_rhs(s, τ) == EM.swimmer_full_rhs(s, τ; T = 1.0)
 end
 
-@testset "S12-30: master_order_rule refuses a first sensor that does not see the master" begin
+@testset "master_order_rule refuses a first sensor that does not see the master" begin
     ops = SparseModelOperators(sparse(M2), sparse(0.06M2), sparse(K2); force2 = f2, force3 = f3,
         load = [1.0, 0.0], sensors = reshape(Φ2[:, 2], 2, 1))              # the second mode's shape: blind to the first
     @test_throws r"does not see the master" MORFETransients.StochasticParametrisationMethod.master_order_rule(ops, spectral_pair(ops, Φ2[:, 1]); amplitude = 0.01)

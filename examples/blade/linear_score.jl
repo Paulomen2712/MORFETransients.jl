@@ -5,7 +5,7 @@
 #
 #   runs(; out = joinpath(@__DIR__, "out", "linear"))   the six full-model runs, one after the other (about 80 min here)
 #   score(; fom = joinpath(out, "fom"), out)          writes <out>/linear_blade.csv and <out>/linear_histories/
-#     a1_rules/a1_blade_errors.csv is not on this machine: its five columns (E_words_two_letters, E_words_one_letter,
+#     a1_rules/a1_blade_errors.csv is not among the stored files: its five columns (E_words_two_letters, E_words_one_letter,
 #     E_load_projected, E_condensation_4) are taken from the stored linear_blade.csv; E_words_mc_blade from mc_blade.csv.
 #
 # From Git Bash: julia --project="$EX" linear_score.jl            (runs, then score)
@@ -21,7 +21,7 @@ const LMC = joinpath(LFIX, "pm_2026-11-22", "runs", "mc_master_curves", "mc_blad
 const T1P, T1S, T1R, LV = 0.14913488661612775, 0.595824, 0.074478, 1e5
 const TQ, TS, TPR = "pulse_P0_0p149135_tp0p25_npt400", "pulse_P0_0p595824_tp0p0625_npt800",
 "pulse_P0_0p074478_npt400"
-const LRECORDS = [  # name (as a1/mc), record dir, run dir, factor (b2_score.py's list, production 1e-5)
+const LRECORDS = [  # name (as a1/mc), record dir, run dir, factor (production 1e-5)
     ("pulse T1, full load", "pulse_P0_7447p8_npt400", TPR, 7447.8 / T1R),
     ("pulse T1, half load", "pulse_P0_3723p9_npt400", TPR, 3723.9 / T1R),
     ("pulse T1/4", "pulse_P0_14913p5_tp0p25_npt400", TQ, 14913.488661612775 / T1P),
@@ -31,7 +31,7 @@ const LRECORDS = [  # name (as a1/mc), record dir, run dir, factor (b2_score.py'
     ("random path 2", "noise_sines_p2_npt400", "noise_sines_p2_s1em5_npt400", LV),
     ("random path 3", "noise_sines_p3_npt400", "noise_sines_p3_s1em5_npt400", LV)
 ]
-# the six runs of b2_chain3.sh (shortest first), as full_model.jl's keywords
+# the six runs (shortest first), as full_model.jl's keywords
 const LRUNS = [(; p0 = 0.14913488661612775, tp = 0.25, periods = 6.25, npt = 400),
     (; p0 = 0.595824, tp = 0.0625, periods = 4.0625, npt = 800),
     (; p0 = 0.074478, tp = 1.0, periods = 16.0, npt = 400),

@@ -30,7 +30,7 @@
     for (s, m) in zip(fit.stages, fit.models)
         @test isapprox(s.validation, FP.simulation_loss(m, val; sensor_weights = fit.weights); rtol = 1e-10)
     end
-    @test minimum(vs) < 0.01 * vs[1]        # the nonlinear stages far better on validation than the linear one (step 0: 2.2e-5 against 0.073)
+    @test minimum(vs) < 0.01 * vs[1]        # the nonlinear stages far better on validation than the linear one (2.2e-5 against 0.073)
     # :last always returns the joint refinement (the same call, no readout blocks for speed)
     fl = FP.identify(vcat(low, high); low, high, validation = val, pairs = 1,
         real_words = 0, sampling = :hit, candidates = :none,

@@ -1,8 +1,8 @@
 # test_fit_5_words.jl — Chapter 7, step 5 (coefficients with words). Guards
 #   (a) `keep_block` (the keep rule of Appendix C.3, `rule = :raw`): keep iff the mean gain over the validation records exceeds 2 sd/√N
 #       and 0, no floor; it must keep a planted word and refuse a word of pure noise (an input the readings do not read);
-#   (b) `spec_candidates`: the number of words and blocks a truncation generates, derived here by formula (extending the D4 count of
-#       test/fitting_fitted_parametrisation.jl to word degree 3, to letter caps, and to masters with monomial degrees 0 … 3);
+#   (b) `spec_candidates`: the number of words and blocks a truncation generates, derived here by formula (extending the count of
+#       test_fit_truncation_spec.jl to word degree 3, to letter caps, and to masters with monomial degrees 0 … 3);
 #   (c) the guard of the caps search (and of the degree walk): a raise whose real coefficients per sensor (2 × blocks) reach the
 #       number of training samples has no unique solve and is not tried (`_cap_search` / `_nested_spec`, note "skipped: more
 #       coefficients than samples").

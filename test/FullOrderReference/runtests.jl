@@ -20,7 +20,7 @@ if !isdefined(Main, :MLM)
 end
 
 using MORFE.FullOrderModel: NthOrderModel
-using MORFETransients: max_degree   # not exported; first_order_heun.jl needs it (repaired 13 December: the group did not run)
+using MORFETransients: max_degree   # not exported; first_order_heun.jl needs it
 using MORFETransients.StochasticModel: _phi1   # the oracle below calls it (as the library's TestEvaluators.jl imports it)
 # fixtures.jl builds the exact filter with the library's test oracle, which nothing else loads in the package's suite
 isdefined(Main, :LinearModalClosure) ||

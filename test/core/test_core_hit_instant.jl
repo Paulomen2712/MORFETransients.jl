@@ -100,7 +100,7 @@ end
         @test ek[1] < ek[2] / 3 && ek[1] < ek[3] / 3
         @test dk < df / 3                                                   # the two models now agree to their own errors
     end
-    @testset "H4 the nonlinear case (κ = 55): the same instants" begin       # (step 0: 5.96e-3 / 1.35e-2 / 7.50e-3; 9.55e-3 / 4.69e-4; 4.65e-4 / 9.55e-3 / 8.81e-3)
+    @testset "H4 the nonlinear case (κ = 55): the same instants" begin       # (5.96e-3 / 1.35e-2 / 7.50e-3; 9.55e-3 / 4.69e-4; 4.65e-4 / 9.55e-3 / 8.81e-3)
         @test en[1] < en[2] / 2 && en[1] < en[3]                            # the reduced model at t0
         @test efn[3] < efn[1] / 3                                           # the full model, force over the step, at t0 + h/2
         @test ekn[1] < ekn[2] / 3 && ekn[1] < ekn[3] / 3                    # the full model, kick, at t0

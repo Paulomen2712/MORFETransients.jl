@@ -1,13 +1,12 @@
-# The core suite's product-chart tests: test/Propagation/test_product_chart.jl without its comparisons with
-# the retired modal kernel chart (those are in test/retired/test_product_chart_oracle.jl, run on request).
-# The word chart in product form (`parametrise` + `integrate_product`) on the theory note's three-mass chain (item 1:
-# unit masses and springs between walls, quadratic springs (0.4, −0.3, 0.5, 0.2), cubic (0.3, 0.5, 0.2, 0.4), modal damping
+# The core suite's product-chart tests.
+# The word chart in product form (`parametrise` + `integrate_product`) on the theory note's three-mass chain
+# (unit masses and springs between walls, quadratic springs (0.4, −0.3, 0.5, 0.2), cubic (0.3, 0.5, 0.2, 0.4), modal damping
 # 1, 2, 3 %, load (1, 0.5, 0)), written in its modal coordinates as a MORFE.jl model (modal_morfe_model.jl), master = the first pair, joint degree 3:
 # * with every slave a kernel mode it is the package's modal kernel chart (`kernel_chart`) — the same chart, so the two
-#   outputs agree to the schemes' discretisation difference, O(h³) (Gate 1a);
-# * the atoms are elements (r ≥ 1) × kernel eigenvalues (Gate 1c on this model);
-# * equal kernel sets per letter level are the default chart, bit for bit (Stage 4);
-# * a hit is a jump: half-sine pulses of one impulse converge to the exact jump at first order in the width (Gate 5);
+#   outputs agree to the schemes' discretisation difference, O(h³);
+# * the atoms are elements (r ≥ 1) × kernel eigenvalues;
+# * equal kernel sets per letter level are the default chart, bit for bit;
+# * a hit is a jump: half-sine pulses of one impulse converge to the exact jump at first order in the width;
 # * the two truncations (master-only order p, joint degree q of the word blocks), their default rules and the dry-run count;
 # * the two-solve backbone formula against the letter-free chart's measured backbone;
 # * two letters: the package's modal kernel chart with two loads; a zero second rate gives the one-letter chart; a hit on

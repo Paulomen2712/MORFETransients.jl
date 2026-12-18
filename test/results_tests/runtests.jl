@@ -5,7 +5,7 @@
 #     julia --project=test test/runtests.jl results          from the package's runner
 #     julia --project=test test/results_tests/runtests.jl    alone
 using Test, LinearAlgebra, Random, Statistics, MORFETransients
-@testset "Results' functions (Part C, 27 Nov)" begin
+@testset "Results' functions" begin
     for f in (joinpath(@__DIR__, "..", "Statistics", "test_word_moments.jl"),
         joinpath(@__DIR__, "test_results_functions.jl"))
         t0 = time()

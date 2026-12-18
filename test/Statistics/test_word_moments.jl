@@ -109,5 +109,5 @@ using LinearAlgebra, Test
     end
     # (the example's figure numbers at five periods, tip mean shift −3.1e-4 and variance 3.26e-4, are the last samples of the
     # stored curves cf_tip_mean_shift (−3.094e-4) and cf_tip_var_lin + cf_tip_var_mix (3.264e-4), which the loop above
-    # matches to 1e-9; their second check was removed on 13 December 2026, test review (c))
+    # matches to 1e-9)
 end

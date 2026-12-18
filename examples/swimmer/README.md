@@ -16,10 +16,10 @@ script's header says about three minutes).
 
 It runs draw 1 of the thesis's noise: 16 training, 4 validation and 73 test records of five kinds (noise, loops, pulse pairs,
 transients, area law). It reads the two rates from the joint's angle (step 2), then identifies the model on x with every word up to
-two letters at the rates zero and these two (63 terms, one least-squares solve; 38 s in the checker's run). It prints the
+two letters at the rates zero and these two (63 terms, one least-squares solve; 38 s in the measured run). It prints the
 equations' rates for comparison (−1.0, −2.3545), two gates that the thesis prints (Example 7.2):
 
-| gate | value of the checker's run | thesis |
+| gate | value of the measured run | thesis |
 |:--|--:|--:|
 | first rate, read from the joint's angle, per T | −0.997466 | −0.997 |
 | second rate, read from the joint's angle, per T | −2.352245 | −2.352 |

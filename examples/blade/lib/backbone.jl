@@ -1,10 +1,10 @@
 # backbone.jl — the master's backbone on any mesh.
 # The master's backbone coefficient for plain Galerkin, Galerkin with static condensation (k pairs carried) and the
 # invariant manifold at order 3, from one sparse LU of K and one of K − 4ω²M. No modal model: stored modes enter only the
-# per-mode table and the k-pairs correction c_SC,k (as the order defines it).
+# per-mode table and the k-pairs correction c_SC,k.
 #
-# Convention (DECLARE.md): MORFE's NthOrderModel is M x'' + C x' + K x = F(x); F2rhs(a), F3rhs(a) are the degree-2 and
-# degree-3 parts of F at a. The order's f2(a,a) = −F2rhs(a), f3(a,a,a) = −F3rhs(a).
+# Convention: MORFE's NthOrderModel is M x'' + C x' + K x = F(x); F2rhs(a), F3rhs(a) are the degree-2 and
+# degree-3 parts of F at a. Here f2(a,a) = −F2rhs(a), f3(a,a,a) = −F3rhs(a).
 using LinearAlgebra, SparseArrays, Printf
 
 Rfactor(ρ) = (ρ^2 - 8 / 3) / (ρ^2 - 4)

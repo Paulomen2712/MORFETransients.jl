@@ -58,10 +58,10 @@ for (j, λ) in enumerate(fit.model.λ)
         round(-real(λ) / abs(λ); digits = 4))
 end
 
-# ## Against the stored fit of the thesis
+# ## Against the stored identification of draw 1
 #
-# The gate is the error of the free run on the four test records, against the fit the thesis's figures were drawn from. Round-off
-# takes another path on another machine, so two significant digits are asked.
+# The gate is the error of the free run on the four test records, against the stored identification of draw 1 of the earlier
+# setting. Round-off takes another path on another machine, so two significant digits are asked.
 
 stored = deserialize(thesis_data("hammer_beam", "fixtures", "pc_results_2026-12-01",
     "A", "fits", "beam_tr", "fit_p7_m4_d1_cap240.jls"))

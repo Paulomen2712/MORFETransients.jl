@@ -59,7 +59,7 @@ end
         bd = product_bounds(pc; level = 0.3)
         @test all(bd.atoms .>= b.atoms .* (1 - 1e-3))           # (the step's quadratic input may overshoot the samples slightly)
     end
-    @testset "P4 one letter and no letters (C8 of 22 Nov): the same function, the same rule" begin
+    @testset "P4 one letter and no letters: the same function, the same rule" begin
         for L in (1, 0)
             c = two_masses(L)
             yL = integrate_product(c, h, X).obs
@@ -73,12 +73,12 @@ end
                 dy = maximum(abs, yp .- yL) / maximum(abs, yL)
                 println("P4 letters $L, tol $tol: monomials $(info.monomials), atoms $(info.atoms), terms $(info.terms); max |Δy|/max|y| $dy")
                 @test info.terms[2] <= info.terms[1]
-                tol == 1e-4 && @test dy < 1e-2                                     # as P2 (first run, 15:36: at tol 1e-3 one model moved 1.01e-2)
+                tol == 1e-4 && @test dy < 1e-2                                     # as P2 (at tol 1e-3 one model moved 1.01e-2)
                 L == 0 && @test info.atoms == (0, 0)
             end
         end
     end
-    @testset "P5 master monomials no kept term reads (C3 of 22 Nov)" begin
+    @testset "P5 master monomials no kept term reads" begin
         for tol in (0.0, 1e-4, 1e-3)
             Pa = prune(pc, b; tol)
             Pb = prune(pc, b; tol, master_monomials = false)

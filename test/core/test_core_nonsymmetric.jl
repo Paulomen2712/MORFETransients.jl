@@ -95,7 +95,7 @@ end
     e_true, peak = ns_run(0.0, 0.0, 0.05)
     e_wrong, _ = ns_run(0.0, 0.0, 0.05; left = :right)
     @info "non-symmetric linear: chart against RK4 $(e_true) (true left modes), $(e_wrong) (right modes as left); peak $(peak)"
-    @test e_true < 1.0e-7                               # measured 4.35e-9 on both machines (was 1e-3)
+    @test e_true < 1.0e-7                               # measured 4.35e-9 (was 1e-3)
     @test e_wrong > 1.0e6 * e_true                      # ratio 1.4e8 (was 10)
 end
 

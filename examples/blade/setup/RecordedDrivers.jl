@@ -18,7 +18,7 @@ letter normalisation; no FEM, no MORFE: every function works on plain `(t, x)` a
 | `resample_linear(t, x, tq)` | the piecewise-linear interpolant of `(t, x)` at `tq` |
 | `welch_psd(x, fs)`, `psd_peak`, `psd_slope`, `pvariation` | the roughness diagnostics |
 
-Conventions. Time in seconds, acceleration in m/s² (1 g = 9.81 m/s², the order's value), wind in m/s. A record is read
+Conventions. Time in seconds, acceleration in m/s² (1 g = 9.81 m/s²), wind in m/s. A record is read
 piecewise linear between its samples (the FOM's increments and the rows' drivers read the same interpolant).
 """
 module RecordedDrivers

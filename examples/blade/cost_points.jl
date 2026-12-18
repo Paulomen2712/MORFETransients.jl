@@ -115,7 +115,7 @@ function errors_main(; out = joinpath(@__DIR__, "out", "cost_points"))
     say("cost_points blade errors done: ", OUT)
 end
 
-# p4_time.jl's blade half (see examples/tower/cost_points.jl, timing): waits while other julia processes run; warm, median of five.
+# the blade's half of the timing (see examples/tower/cost_points.jl, timing): waits while other julia processes run; warm, median of five.
 function cpb_others()
     s = try
         read(`tasklist /FI "IMAGENAME eq julia.exe" /FO CSV /NH`, String)

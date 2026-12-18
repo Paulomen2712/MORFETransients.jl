@@ -7,7 +7,7 @@
 #
 #   main(; joints = [1, 2, 3], out = joinpath(@__DIR__, "out", "joint_orders"))   builds, runs, then score(; out)
 #   score(; out, prefix = "arch_words")   scores <out>/<prefix>_m3-4-8_q<q>_L<level>_crown.csv (prefix "arch_joint" for the stored
-#     files) and writes <out>/joint_orders_arch.csv (score_joint.py's columns for the arch)
+#     files) and writes <out>/joint_orders_arch.csv
 #
 # From Git Bash: julia --project="$EX" joint_orders.jl joints=1,2,3
 isdefined(@__MODULE__, :thesis_data) ||
@@ -21,7 +21,7 @@ function jrows(f)
     [parse.(Float64, split(l, ","))
      for l in readlines(f) if !startswith(l, "#") && !startswith(l, "t") && !isempty(l)]
 end
-function on_grid(t, y)                               # score_joint.py's reader: nearest sample to each T_m/400 time, first point zero
+function on_grid(t, y)                               # nearest sample to each T_m/400 time, first point zero
     out = zeros(4001)
     h4 = T1 / 400
     for k in 2:4001

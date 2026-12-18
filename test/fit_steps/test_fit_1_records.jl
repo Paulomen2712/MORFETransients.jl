@@ -1,5 +1,5 @@
 # test_fit_1_records.jl — Chapter 7, step 1 (records and their words). Guards `_word_values` (eq. (7.2)) and `simulate` under
-# the midpoint step (`sampling = :midpoint`, CHOICES D2): from the increments of a sampled smooth driver they must reproduce the
+# the midpoint step (`sampling = :midpoint`): from the increments of a sampled smooth driver they must reproduce the
 # convolution of one letter, Z(t) = ∫₀ᵗ e^{μ(t−s)} dX(s), and the nested convolution of two letters,
 # Z₂(t) = ∫₀ᵗ e^{μ₂(t−s)} Z₁(s) dX₂(s), to second order in the step (the error falls by 4 when h halves); the old end-of-step
 # convention (`:end`) only to first order. At the rate 0 the midpoint words are the iterated integrals exactly (trapezoidal sums

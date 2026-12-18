@@ -5,7 +5,7 @@
 # L2 of the four readouts, and the tip history of each model.
 #
 #   same_build_main(; out = joinpath(@__DIR__, "out", "same_build"))   writes <out>/r1_ball_same_build.csv, <out>/series/ball_<record>.csv
-#   rescore(; series = <out>/series, out)                             writes <out>/tower_records_rescored_0212e.csv (d1_rescore.py's)
+#   rescore(; series = <out>/series, out)                             writes <out>/tower_records_rescored_0212e.csv
 #
 # From Git Bash: julia --project="$EX" same_build.jl                 (both)
 #                julia --project="$EX" same_build.jl only=rescore series=<folder> out=<folder>

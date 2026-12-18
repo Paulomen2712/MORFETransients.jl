@@ -4,7 +4,8 @@
 #     julia --project=test test/runtests.jl fit                          the whole group, from the package's runner
 #     julia --project=test test/fit_steps/runtests.jl                    the same group alone
 #     FIT_FILES=1,4,s julia --project=test test/fit_steps/runtests.jl    only some files (1-6 = the steps, s = the swimmer)
-#     (r = refinement flags, x = rejected trial steps, t = the truncation specification, D4, v = the review of 14 Dec 2026,
+#     (r = refinement flags, x = rejected trial steps, t = the truncation specification,
+#      v = the gauge row and the identified model's invariants,
 #      b = the damping bound and the choice on validation records of Chapter 8)
 # Every model is analytic (the two masses, a single cubic oscillator) and simulated in the tests (fit_models.jl), with fixed
 # seeds; only the swimmer's regression reads stored records, and it is skipped when they are missing.

@@ -88,8 +88,7 @@ end
     @testset "undamped: energy conserved to round-off" begin
         beam = clamped_beam_model()
         # `Δt = 1e-3` against this mesh's `2/ω_max`: the explicit stability limit is smaller by orders of magnitude, which is
-        # the reason for the file; the implicit step below is stable and conserves the energy exactly. (Folded in from the
-        # testset "a stiff step an explicit reference could not take", which repeated this run, 13 December 2026.)
+        # the reason for the file; the implicit step below is stable and conserves the energy exactly.
         pencil_radius = sqrt(maximum(abs, eigvals(Matrix(beam.M) \ Matrix(beam.K))))
         @test 2 / pencil_radius < step_size / 20
         model = linear_model((beam.K, beam.C, beam.M), LOAD_SCALE_SYSTEM)

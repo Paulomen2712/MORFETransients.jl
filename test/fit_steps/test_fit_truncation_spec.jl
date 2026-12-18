@@ -1,14 +1,13 @@
-# test_fit_truncation_spec.jl — Chapter 7's identification, the truncation specification (D4): the candidates a specification
+# test_fit_truncation_spec.jl — Chapter 7's identification, the truncation specification: the candidates a specification
 # generates (counted), the joint readout solve, the nested walk on validation records, one cap at a time, the stability bound by
-# reflection. Brought back from test/set_aside/fitting_fitted_parametrisation.jl on 13 December 2026 (its other testset needs stored
-# records and stays there). Run by test/fit_steps/runtests.jl (key `t`), which defines `FP`.
+# reflection. Run by test/fit_steps/runtests.jl (key `t`), which defines `FP`.
 isdefined(@__MODULE__, :FP) || @eval const FP = MORFETransients.Identification
 
-# D4: candidates from a truncation specification, solved together, nested specifications on validation.
+# candidates from a truncation specification, solved together, nested specifications on validation.
 # A model without masters (the swimmer's kind: two loads, the reading a sum of words): the generated words are counted, a reading
 # made of three generated blocks (two nests in both orders, one with the rate 0) is recovered by the joint readout solve, and the
 # nested walk ends with the specification of degree 2 kept.
-@testset "fitted word parametrisation: truncation specification (D4)" begin
+@testset "fitted word parametrisation: truncation specification" begin
     h = 0.05
     n = 300
     L = 2
@@ -54,7 +53,7 @@ isdefined(@__MODULE__, :FP) || @eval const FP = MORFETransients.Identification
         recs2[1:4], recs2[5:6], FP.sensor_weights(recs2[1:4]))
     @test length(levels2) == 3 && !levels2[1].keep && levels2[3].keep
     @test FP.simulation_loss(cur2, recs2[5:6]) < 1e-12
-    # I1: one cap at a time. The reading holds both letters once (no block of one letter alone): no single raise from the linear
+    # one cap at a time. The reading holds both letters once (no block of one letter alone): no single raise from the linear
     # model is kept, the look-ahead reaches the caps (1, 1); a step above the memory limit
     # is skipped and the search ends with the linear model.
     sp(; kw...) = FP.TruncationSpec(; rates = [-1.0], kw...)

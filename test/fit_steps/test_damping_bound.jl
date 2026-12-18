@@ -1,4 +1,4 @@
-# test_damping_bound.jl — the damping bound and the choice on validation records of the thesis's Chapter 8 (14 Dec 2026):
+# test_damping_bound.jl — the damping bound and the choice on validation records of the thesis's Chapter 8:
 # DeclaredMasters/DampingBound.jl. The bound against its formula, the amplitudes against a free run, the choice by the loss.
 @testset "Chapter 8: the damping bound and the choice on validation records" begin
     h = 0.05

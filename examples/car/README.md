@@ -16,7 +16,7 @@ compilation included. It reads no stored data: the walkthrough draws the 50 road
 
 It prints the masses and springs, road 1 at level 5, the master (body mode, 1.24 Hz) and the kept slave (wheel mode, 8.37 Hz), the
 build (62 convolutions), the relative error of the wheel's displacement on road 1 (words 0.00776, load projected 0.132 in the
-checker's run), and the power of the wheel's displacement in the wheel mode's band (6.5 to 10.5 Hz) over the 50 roads, as a ratio
+measured run), and the power of the wheel's displacement in the wheel mode's band (6.5 to 10.5 Hz) over the 50 roads, as a ratio
 to the full car's (words 1.0041, load projected 0.000514). The gate compares 1.004 with **the release's own run of this
 walkthrough**: the thesis prints no such ratio; it says the words stay within a few per cent of the full car's PSD across the band
 (Section 6.2.2). It writes `examples/car/out/walkthrough/car.csv` and, with Python, `car_load.pdf`, `car_response.pdf`,

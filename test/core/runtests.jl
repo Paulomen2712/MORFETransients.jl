@@ -55,7 +55,7 @@ using Test
     @testset "the native order-p build: a load that multiplies the slices" begin
         include(joinpath(@__DIR__, "test_core_native_letters.jl"))
     end
-    @testset "the native order-p build: real eigenvalues in the kernel (step 2f)" begin
+    @testset "the native order-p build: real eigenvalues in the kernel" begin
         include(joinpath(@__DIR__, "test_core_native_real_kernel.jl"))
     end
     # the rest of the core
@@ -86,7 +86,7 @@ using Test
         include(joinpath(@__DIR__, "test_core_admissible_sets.jl"))
         include(joinpath(@__DIR__, "test_core_decay_condition.jl"))
     end
-    # brought back from test/set_aside (13 December 2026, the test review's section (d)): the only tests of pruning, the block sizes,
+    # the only tests of pruning, the block sizes,
     # the selection rules, four build and run options, the spectrum from the chart's own kernels and two kernel-route fit files
     @testset "pruning, block sizes and the selection rules" begin
         include(joinpath(@__DIR__, "test_core_pruning.jl"))
@@ -99,11 +99,10 @@ using Test
         include(joinpath(@__DIR__, "test_core_screen_option.jl"))
         include(joinpath(@__DIR__, "test_core_stop_options.jl"))
     end
-    # the review of 14 December 2026: wrong results without an error in candidate_1213b (S07-23, S07-14, S07-31, S08-01, S10-02,
-    # S02-01, S05-01)
-    @testset "the review of 14 December 2026" begin
+    # cases that once gave a wrong result without an error
+    @testset "wrong results without an error" begin
         include(joinpath(@__DIR__, "test_review_1214.jl"))
-        include(joinpath(@__DIR__, "test_review_1214_b2.jl"))   # addendum 2: S01-31, SR1-01, SR2-06, SR4-01, SR4-19, S09-27, S03-30, audit 10/22/29/35
+        include(joinpath(@__DIR__, "test_review_1214_b2.jl"))
     end
     @info "core suite: $(round(time() - t0; digits = 1)) s"
 end
