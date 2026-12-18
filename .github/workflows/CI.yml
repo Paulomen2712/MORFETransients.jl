@@ -1,9 +1,6 @@
 name: CI
 on:
-  push:
-    branches: [main]
-    tags: ['*']
-  pull_request:
+  # not yet run on GitHub's machines; start it by hand from the Actions tab
   workflow_dispatch:
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}

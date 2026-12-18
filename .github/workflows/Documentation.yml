@@ -4,8 +4,7 @@
 name: Documentation
 
 on:
-  push:
-    branches: [main]
+  # not yet run on GitHub's machines; start it by hand from the Actions tab
   workflow_dispatch:
 
 # Permissions required for GitHub Pages artifact deployment.
