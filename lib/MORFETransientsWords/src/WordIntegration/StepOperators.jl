@@ -181,7 +181,7 @@ function _step_operators!(cache::IntegrationCache{T}, dt::Real) where {T}
     end
     lifted = _matrix_exp(augmented; max_terms = cache.max_terms)
     operators = (Matrix{T}(lifted[1:n, 1:n]), Matrix{T}(lifted[1:n, (n + 1):(2n)]))
-    length(cache.exponentials) < cache.max_cached_steps && (cache.exponentials[key] = operators)   # audit row 5
+    length(cache.exponentials) < cache.max_cached_steps && (cache.exponentials[key] = operators)
     return operators
 end
 

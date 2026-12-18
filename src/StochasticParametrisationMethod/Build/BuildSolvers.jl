@@ -87,7 +87,7 @@ end
 # the shifts not yet in the cache (nor their conjugates), factorised on several threads when Julia has them and the
 # operators allow it — as many at once as there are threads, so that no more than that many factors exceed the cache's
 # budget — and stored in the given order, as one-at-a-time misses would store them
-# A threaded region of the build runs one BLAS thread per Julia thread (code review #3): the build's threads factorise or
+# A threaded region of the build runs one BLAS thread per Julia thread: the build's threads factorise or
 # evaluate forces in parallel, and BLAS's own threads on top of them would oversubscribe the cores. The caller's BLAS thread
 # count is restored afterwards; with one Julia thread nothing changes.
 function _one_blas_thread(f)

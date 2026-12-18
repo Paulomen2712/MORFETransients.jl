@@ -473,7 +473,7 @@ function _solve_master_set(
         show_progress::Bool = false
 ) where {NZ}
     # `external_eigenvalues` and `truncation_report` are not keywords: the externals' eigenvalues are read off the
-    # deterministic seed below (audit row 10), the report follows `show_progress`; `show_progress` defaults to `false`
+    # deterministic seed below, the report follows `show_progress`; `show_progress` defaults to `false`
     truncation_report = show_progress
     nz, nq = z_count(ms), q_count(ms)
     z_cols = 1:nz
@@ -517,7 +517,7 @@ function _solve_master_set(
         model, z_mset, ms.eigenvalues[z_cols], ms.right[:, z_cols],
         ms.left[:, z_cols], z_resonance_set; master_modes_derivatives = right_derivatives_z,
         left_modes_derivatives = left_derivatives_z, show_progress)
-    # the externals' own rates (audit row 10): R's external row i on its own coordinate e_{nz+i}; σ frozen gives 0 and
+    # the externals' own rates: R's external row i on its own coordinate e_{nz+i}; σ frozen gives 0 and
     # leaves the gauge above as it is
     λ_ext = ComplexF64[let e = Multiindices.find_in_set(z_mset,
                                SVector{NZ, Int}(ntuple(j -> j == nz + i ? 1 : 0, Val(NZ))))

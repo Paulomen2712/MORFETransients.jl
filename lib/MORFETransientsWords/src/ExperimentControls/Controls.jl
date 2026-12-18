@@ -21,7 +21,7 @@
 
 **Control in the weak sense.** Deletes every physical row of `W` but `rows`; `R` is untouched,
 so the reduced flow — and therefore every number that does not read the deleted rows — is the
-method's. Used wherever a tip or a probe is reconstructed (pages 12, 29, 30): it changes what
+method's. Used wherever a tip or a probe is reconstructed (examples 12, 29, 30): it changes what
 is read, never what is solved.
 
 The same chart carrying only the physical rows `rows`.
@@ -36,13 +36,13 @@ restrict_rows(W, rows::AbstractVector{<:Integer}) = WordIntegration._restrict_ro
 """
     deterministic_shadow(W, R; noise_column = :additive) -> (; W, R)
 
-**Control (row A of the three-row ablation; control 1 of pages 28/29).** Deletes every
+**Control (row A of the three-row ablation; control 1 of examples 28/29).** Deletes every
 non-empty word of `W`; in `R`, every word of level ≥ 2 and — under `:additive` — the
 master-dependent entries of the one-letter words. What remains is exactly **deterministic
 MORFE with projected forcing**: `W_∅(z)`, `R_{(0)}(z)` and `R_{0,(ℓ)} = X_Sᴴ G_ℓ`
 (Proposition 2.1 of the theory chapter) under `:additive`, or the full one-letter
 column under `:full` (the projected level-1 channel column, a parametric channel's master
-projection included). Used as the control on pages 11, 12, 25, 28, 29 and the blade (figures
+projection included). Used as the control on examples 11, 12, 25, 28, 29 and the blade (figures
 1, 1b, 4); labelled `deterministic` / `deterministic*` there, never "stochastic ROM".
 
 The same solve with the word axis switched off: the deterministic manifold and the
@@ -64,7 +64,7 @@ the reason it lives here now.
   is deterministic once the scale is fixed. Dropping them entirely would leave a model that
   cannot be driven at all; keeping the master-dependent ones would keep a **multiplicative**
   term, which is stochastic, and would make the control equal to the full model on exactly
-  the pages built to show the difference (page 27 measures a secular drift of `-0.0628 /s`
+  the pages built to show the difference (example 27 measures a secular drift of `-0.0628 /s`
   that only the multiplicative channel produces; its deterministic rate is `-0.1257 /s`).
 
 **The two slots are not the same word, and using one for both is the mistake this docstring
@@ -151,7 +151,7 @@ untouched (the full reduced flow, its one-letter column included).
   so B is the deterministic chart with the full `R` — the channel is seen through
   the masters only. On an **additive** load B is the deterministic chart plus the Volterra
   tower on the slaves (`restrict_rows` on the same object shows the `W_{0,I}` column intact).
-* Used by: `examples/common/Ablation.jl` (`ablation_rows`, row `:B`) on pages 28, 29, 12, 30.
+* Used by: `examples/common/Ablation.jl` (`ablation_rows`, row `:B`) on examples 28, 29, 12, 30.
 
 This is a control — a chart with part of the solved object deleted — and not a valid
 invariant chart; it is never drawn as the method (see the module docstring of `Controls`).

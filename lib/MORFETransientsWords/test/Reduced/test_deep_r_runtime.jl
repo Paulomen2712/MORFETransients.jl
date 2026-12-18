@@ -3,9 +3,9 @@
 #   A2  `integrate_reduced_trajectory!` accepts a deep `R`: bit-identical to `integrate_reduced`
 #       (the full Chen signature); the shallow fast path untouched
 #   A3  against an independent plain loop over (z, J) (`test/Fitting/heun_oracle.jl`, no `src/`
-#       call) on the slow–fast toy of page 40 with a hand-set deep `R`: 1e-12
-#   A5  a (deep) solve on a two-dof parametric fixture (page 11's pencil, the
-#       ground spring of mass 2 modulated — page 41's model) runs through A2 and satisfies
+#       call) on the slow–fast toy of example 40 with a hand-set deep `R`: 1e-12
+#   A5  a (deep) solve on a two-dof parametric fixture (example 11's pencil, the
+#       ground spring of mass 2 modulated — example 41's model) runs through A2 and satisfies
 #       `P W(z, J) = z` in the graph style
 #
 # Runs standalone: `julia --project=test test/Reduced/test_deep_r_runtime.jl`.
@@ -28,7 +28,7 @@ const _DRRP = MORFETransientsWords.WordIntegration
 deep_find_monomial(mset, γ) = _DRMI.find_in_set(mset, collect(Int, γ))::Int
 deep_find_word(wset, w) = _DRWD.find_in_set(wset, Word(Tuple(w)))::Int
 
-# The slow–fast toy of page 40 at β = 0.5: `R₀ = λz + β z³ Σ_M c_M J_M`, `R₁ = εz`, with the
+# The slow–fast toy of example 40 at β = 0.5: `R₀ = λz + β z³ Σ_M c_M J_M`, `R₁ = εz`, with the
 # closed-form `c_M` of the β = 0 graph (`c_∅ = 1/(2λ − μ)`, words starting with the drift letter
 # zero). Complete words to level 3, so `R` reads `J_M` for `M` up to level 2.
 function deep_toy_terms(; λ = -0.1, μ = -1.0, ε = 0.3, β = 0.5, L = 3)
@@ -76,7 +76,7 @@ function deep_container(terms, d, p, L, noise)
     return W, R
 end
 
-@testset "Deep-R runtime (WP5)" begin
+@testset "Deep-R runtime" begin
     @testset "A3: deep R against the plain (z, J) loop" begin
         rng = MersenneTwister(5)
         terms = deep_toy_terms()
@@ -135,10 +135,10 @@ end
     end
 
     @testset "A5: a :deep solve runs through A2; P W(z, J) = z in the graph style" begin
-        # Page 11's pencil (two unit masses, ground springs 1, coupling 17.5, Rayleigh
+        # Example 11's pencil (two unit masses, ground springs 1, coupling 17.5, Rayleigh
         # (3/175, 1/350), the cubic 7.7 on mass 1), first order in (q, v), with the ground
         # spring of mass 2 modulated: `k_g,2 → k_g,2 (1 + ε Ẋ)`, the letter `−ε K_p q ∘ dX` on the
-        # momentum rows (page 41's model; see its README for why mass 2's ground spring).
+        # momentum rows (example 41's model; see its README for why mass 2's ground spring).
         kg, kc, κ, ε = 1.0, 17.5, 7.7, 0.1
         Mm = Matrix{Float64}(I, 2, 2)
         K = [kg+kc -kc; -kc kg+kc]
@@ -206,7 +206,7 @@ end
             along, maximum(abs, full))
         @test along <= 1e-10
 
-        # the coefficient table for pages 41–42: R's deep slots
+        # the coefficient table for examples 41–42: R's deep slots
         words = word_set(R)
         println("  A5 coefficient table — R on the master row 1, words of level ≥ 2 (|c| > 1e-12):")
         rows = 0

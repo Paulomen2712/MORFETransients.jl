@@ -109,7 +109,7 @@ function stream_trajectory!(
     size(increments, 1) >= channels || throw(DimensionMismatch(
         "`increments` has $(size(increments, 1)) driving channels; the word set needs " *
         "at least $channels (one drift plus $(words.noise_count) noise)."))
-    for step in 1:n_steps                                    # audit_words row 13: no step backwards in time
+    for step in 1:n_steps                                    # no step backwards in time
         real(increments[1, step]) < 0 && throw(ArgumentError(
             "row one of `increments` (the time increments) must be non-negative; got $(increments[1, step]) at step $step."))
     end
@@ -127,7 +127,7 @@ function stream_trajectory!(
     column = 1
     out_block = rows === nothing ? cache.state :
                 Matrix{T}(undef, coeff_shape(W_out.poly)...)
-    # a function, not a closure over `current` and `column` (both reassigned, so a closure boxed them: code review #8)
+    # a function, not a closure over `current` and `column` (both reassigned, so a closure boxed them)
     _record_state!(states, out_block, W_out.poly, state, current, cache.state_cache, column)
     column += 1
 

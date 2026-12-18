@@ -124,7 +124,7 @@ The median of `values` (the mean of the two middle entries at even length), `NaN
 shift the median); the result is `NaN` when every entry is.
 """
 function nan_median(values)
-    sorted = sort(filter(!isnan, collect(values)))                 # audit row 20: NaN skipped, as the name says
+    sorted = sort(filter(!isnan, collect(values)))                 # NaN skipped, as the name says
     isempty(sorted) && return NaN
     n = length(sorted)
     return isodd(n) ? sorted[(n + 1) ÷ 2] :

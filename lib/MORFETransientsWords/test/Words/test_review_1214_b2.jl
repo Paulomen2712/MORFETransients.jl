@@ -1,4 +1,4 @@
-# test_review_1214_b2.jl: further repaired faults of the library. Each testset fails on the version before its repair.
+# Further repaired faults of the library. Each testset fails on the version before its repair.
 using Test, LinearAlgebra, MORFE, MORFETransients, MORFETransientsWords
 using StaticArrays: SVector
 using MORFE.FullOrderModel: NthOrderModel
@@ -22,7 +22,7 @@ function _b2_l05_args()
     return (model, mset, SVector{1, ComplexF64}(-0.2), modes, copy(modes), rset)
 end
 
-@testset "L05-08: a supplied word set must be closed under subsequences" begin
+@testset "a supplied word set must be closed under subsequences" begin
     Word, WordSet = _B2W.Words.Word, _B2W.Words.WordSet
     args = _b2_l05_args()
     open_set = WordSet([Word(), Word(0), Word(1), Word(1, 2)]; noise_count = 2)              # (2) missing
@@ -35,7 +35,7 @@ end
     @test W(r) ≈ W(r3) atol = 1e-10
 end
 
-@testset "L06-17: a kept monomial whose conjugate partner is truncated is solved, not filled with zero" begin
+@testset "a kept monomial whose conjugate partner is truncated is solved, not filled with zero" begin
     # a damped oscillator and a decaying third state under one multiplicative letter; the
     # master pair z, z̄ capped at word degrees 1 and 2. The slot above the partner's cap was filled with conj(0) = 0.
     A = [0.0 1.0 0.0; -1.0 -0.1 0.4; 0.0 0.0 -3.0]
@@ -59,8 +59,8 @@ end
     @test W.poly.coefficients[:, :, dest, w11] ≈ Wn.poly.coefficients[:, :, dest, w11] rtol = 1e-10
 end
 
-@testset "audit library 2: a term not declared fully asymmetric must be symmetric in its same-order slots" begin
-    # the fixture of L05-08 with the quadratic force a₁b₂ (not symmetric in its two displacement slots)
+@testset "a term not declared fully asymmetric must be symmetric in its same-order slots" begin
+    # the one-master fixture with the quadratic force a₁b₂ (not symmetric in its two displacement slots)
     model0, mset, λ, modes, left, rset = _b2_l05_args()
     base(flag) = NthOrderModel((ComplexF64[0.2 0.0; 0.0 1.0], Matrix{ComplexF64}(I, 2, 2)),
         (_B2MLM.MultilinearMap((res, a, b) -> (res[2] += 0.5 * a[1] * b[2]); multiindex = (2,), order = 1,
@@ -73,7 +73,7 @@ end
     @test solve(model0) isa Tuple                     # the symmetric term of the fixture passes the probe
 end
 
-@testset "L06-11: the mesh path keeps a shuffle count past Int in Float64, as the dense path" begin
+@testset "the mesh path keeps a shuffle count past Int in Float64, as the dense path" begin
     # the FEM term needs a mesh (test/FEM runs only with FEM_GATES = 1); what changed is the stored multiplier: an Int that
     # stopped the solve with an OverflowError (checked_mul) is now the dense path's `_multiplicity`, kept as a Float64
     WS = _B2W.WordParametrisationMethod.StochasticFEMWorkspace{ComplexF64}
@@ -83,7 +83,7 @@ end
     @test Float64(mult(2, 5, 3)) === 30.0
 end
 
-@testset "L08-11: a secondary rate with one point above its floor is NaN; the total still throws" begin
+@testset "a secondary rate with one point above its floor is NaN; the total still throws" begin
     lss = _B2W.ExperimentControls._least_squares_slope
     amps = [0.1, 0.01, 0.001]
     @test_throws ArgumentError lss(amps, [1e-3, 1e-20, 1e-21], 1e-15, "the total")
@@ -92,7 +92,7 @@ end
     @test lss(amps, [1e-3, 1e-5, 1e-21], 1e-15, "a channel"; secondary = true).slope ≈ 2.0
 end
 
-@testset "L08-14: log_slope keeps the smallest amplitudes whatever the order" begin
+@testset "log_slope keeps the smallest amplitudes whatever the order" begin
     x = [0.0625, 0.125, 0.25, 0.5, 1.0]
     y = 1e-3 .* x .^ 3
     y[4:5] .= 2e-3 .* x[4:5] .^ 2                             # pre-asymptotic at the large end (the old rule fits about 3.5)

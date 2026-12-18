@@ -6,7 +6,7 @@ module TheoremATests
 #
 #   T-A1  the reduction on a hand-counted set, and on the capped family C(L, 2) → A(L, 2),
 #         |A(L, 2)| = (L + 1)(L + 3) (1 763 at L = 40);
-#   T-A2  the chain (three masses, cubic, a parametric and an additive letter) and page 28's chain
+#   T-A2  the chain (three masses, cubic, a parametric and an additive letter) and example 28's chain
 #         (six masses, quadratic + cubic, the parametric BV letter): solved the old way (rule off),
 #         every time-leading coefficient of W and R is exactly zero; solved the new way, the set is
 #         the old set's reduction and every coefficient on it is bit-identical.
@@ -121,7 +121,7 @@ end
         chain.right[:, 1:2], chain.left[:, 1:2], rs; max_word_degree = 6, show_progress = false)))
     check_both("chain (gust + parametric, degree 6)", old, new)
 
-    # Page 28's chain: six masses, quadratic + cubic on mass 1, the parametric BV ground-spring letter.
+    # Example 28's chain: six masses, quadratic + cubic on mass 1, the parametric BV ground-spring letter.
     n = 6
     masses = [1.0, 1.1, 0.9, 1.2, 1.0, 0.8]
     M = diagm(masses)

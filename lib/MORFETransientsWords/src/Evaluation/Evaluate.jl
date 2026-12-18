@@ -50,7 +50,7 @@ function Windowed(; rows::Union{Nothing, AbstractVector{<:Integer}} = nothing, w
 end
 
 # `Windowed(Inf)` (the one window, written as a duration) is still accepted, for callers that
-# have not dropped the argument (example pages 10, 11, 24b, 25 and 28); any finite window is the removed
+# have not dropped the argument (examples 10, 11, 24b, 25 and 28); any finite window is the removed
 # restart option.
 function Windowed(window::Real; kwargs...)
     isinf(window) && window > 0 || throw(ArgumentError(
@@ -257,7 +257,7 @@ function evaluate_trajectory(
         "`increments` has no steps; it is $(size(increments)) and must be " *
         "`(channels, n_steps)` with `n_steps ≥ 1`."))
     dt > 0 || throw(ArgumentError("`dt` must be positive; got $dt."))
-    # `dt` builds `times` only: the propagators step with row one (audit row 1), so the two must agree
+    # `dt` builds `times` only: the propagators step with row one, so the two must agree
     spread = maximum(x -> abs(real(x) - dt), @view increments[1, :])
     spread <= 1e-12 * max(abs(dt), one(dt)) || throw(ArgumentError(
         "`dt` = $dt is not row one of the increment matrix (the drift channel, the step every propagator integrates " *
@@ -271,7 +271,7 @@ function evaluate_trajectory(
     every == 1 && return _evaluate(
         strategy, W, R, increments, y0, Float64(dt), times, driver_id, seed)
     return _evaluate(strategy, W, R, increments, y0, Float64(dt), times,
-        driver_id, seed, 1:every:(n_steps + 1))           # a range: its step is the provenance's `every` (audit row 16)
+        driver_id, seed, 1:every:(n_steps + 1))           # a range: its step is the provenance's `every`
 end
 
 function evaluate_trajectory(
@@ -374,10 +374,10 @@ function _evaluate(
     states = Array{T, 3}(undef, rows, ord, size(z, 2))
     _reconstruct_propagated!(states, strategy, z)
     band = master_modes(W)
-    n_kept = size(R)                                   # ROM: the masters, without the external rows (audit row 17)
+    n_kept = size(R)                                   # ROM: the masters, without the external rows
     n_z = band === nothing ? n_kept : band.n_z
     provenance = (; driver_id, seed, dt, k = (n_kept - n_z) ÷ 2)
-    columns === nothing || (provenance = merge(provenance, (; every = step(columns))))   # audit row 16
+    columns === nothing || (provenance = merge(provenance, (; every = step(columns))))
     return _trajectory(times, z, states, nothing, strategy, provenance)
 end
 

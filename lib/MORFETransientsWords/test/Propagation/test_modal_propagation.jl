@@ -1,9 +1,9 @@
 module ModalPropagationTests
 
 # The modal-truncated propagated evaluator on a mass chain in
-# page 25's form: `U = (x, v)`, `NthOrderModel((-A, B1), (cubic,), LOAD_SCALE_SYSTEM)`,
+# example 25's form: `U = (x, v)`, `NthOrderModel((-A, B1), (cubic,), LOAD_SCALE_SYSTEM)`,
 # one master pair, the σ monomial flagged on the master rows (the projected gauge). Every number here is printed as well as asserted, because
-# Track D's deliverable is the number.
+# the number is the deliverable.
 
 using LinearAlgebra
 using Random
@@ -44,7 +44,7 @@ include(joinpath(@__DIR__, "chain_fixture.jl"))
           1e-7 * max(maximum(abs, dout), 1e-12)
 end
 
-@testset "D1: k = all pairs reproduces Continuous — linear chain, additive gust" begin
+@testset "k = all pairs reproduces Continuous — linear chain, additive gust" begin
     chain = chain_model(; kappa = 0.0)
     sol = chain_solution(chain)
     modes = CP.ModalSubspace(chain.values, chain.right, chain.left, chain.base)
@@ -61,7 +61,7 @@ end
     @test maximum(abs, z .- continuous.z) < 1e-12
 end
 
-@testset "D1: the named differences — the cubic chain" begin
+@testset "the named differences — the cubic chain" begin
     # The cubic feedback of the word content is truncated at the monomial degree p in
     # `Continuous` and evaluated on the vector here: the gap is the dropped degree-4
     # products and falls with the amplitude faster than the amplitude does.
@@ -105,7 +105,7 @@ end
     @test dt_gaps[2] < dt_gaps[1]
 end
 
-@testset "D1: the named differences — a multiplicative channel on the linear chain" begin
+@testset "the named differences — a multiplicative channel on the linear chain" begin
     # `L_ℓ ΔB` inside Continuous's truncated exponential against the frozen kick here:
     # two consistent integrators, and the gap must fall as Δt does.
     chain = chain_model(; kappa = 0.0, multiplicative = 0.2)
@@ -164,14 +164,14 @@ end
 end # module
 
 module ModalPropagationPage25Tests
-# Page 25's own chain — six masses, three master pairs, κ = 0.35, Δt = 1.25 ms — with
-# k = all six pairs: the D1 number on the chain the plan names, and the D2 cost per 1000
+# Example 25's own chain — six masses, three master pairs, κ = 0.35, Δt = 1.25 ms — with
+# k = all six pairs: the gap to `Continuous` on this chain, and the cost per 1000
 # steps beside `Continuous` and the closure.
-using LinearAlgebra, Random, Test, MORFE, MORFETransients, MORFETransientsWords, Printf, StaticArrays   # the library: release candidate
+using LinearAlgebra, Random, Test, MORFE, MORFETransients, MORFETransientsWords, Printf, StaticArrays
 include(joinpath(@__DIR__, "..", "TestPreamble.jl"))
 include(joinpath(@__DIR__, "chain_fixture.jl"))
 
-@testset "page 25's six-mass chain, k = all pairs" begin
+@testset "example 25's six-mass chain, k = all pairs" begin
     dt, n_steps = 0.00125, 4000          # 5 s of the page's 12
     increments = brownian_matrix(n_steps, dt; seed = 20250815)
     for (kappa, label) in ((0.0, "linear"), (0.35, "κ = 0.35, the page's"))

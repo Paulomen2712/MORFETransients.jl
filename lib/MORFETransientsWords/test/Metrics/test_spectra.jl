@@ -68,8 +68,8 @@ _boxcar(n::Integer) = ones(Float64, Int(n))
         # model. `dr = −θ r dt + q ∘ dB` has S_rr(ω) = q²/(θ² + ω²) and Var = q²/2θ, with
         # no master modes, no parametrisation and no gauge in it — so a disagreement here
         # is the estimator and nothing else.
-        theta = 25.0                       # page 24's road corner, rad/s
-        variance = 6.05e-5                 # page 24's Var(r)
+        theta = 25.0                       # example 24's road corner, rad/s
+        variance = 6.05e-5                 # example 24's Var(r)
         q = sqrt(2 * theta * variance)
         dt = 2.5e-4
         n = 2^19
@@ -171,7 +171,7 @@ _boxcar(n::Integer) = ones(Float64, Int(n))
 
     @testset "averaging realisations lowers the scatter and not the level" begin
         # The estimator has no ensemble entry point: a caller with several realisations
-        # averages the estimates, which is what page 24 does. What has to hold is that
+        # averages the estimates, which is what example 24 does. What has to hold is that
         # `log_scatter` tracks `n_averages` and that the level does not move.
         dt = 1e-3
         n = 2^13
@@ -199,7 +199,7 @@ _boxcar(n::Integer) = ones(Float64, Int(n))
         signal = randn(MersenneTwister(3), n)
         long = welch_spectrum(signal, dt; segment_length = 2^16)
         short = welch_spectrum(signal, dt; segment_length = 2^12)
-        width = 0.618 * 2pi            # page 24's slow-peak half-power width, rad/s
+        width = 0.618 * 2pi            # example 24's slow-peak half-power width, rad/s
         @test bins_across(long, width) > bins_across(short, width)
         @test bins_across(long, width)≈width / (2pi / (2^16 * dt)) rtol=1e-12
         # And the trade runs the other way on n.

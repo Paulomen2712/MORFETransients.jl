@@ -21,7 +21,7 @@ using StaticArrays: SVector
 include(joinpath(@__DIR__, "..", "TestPreamble.jl"))
 include(joinpath(@__DIR__, "..", "Propagation", "chain_fixture.jl"))
 
-@testset "M1: the master-pair projection of the invariance cloud" begin
+@testset "the master-pair projection of the invariance cloud" begin
     chain = chain_model(; n = 3, kappa = 0.35)
     sol = chain_solution(chain; order = 3, word_degree = 4)
     kwargs = (; n_samples = 24, amplitude = 0.05)
@@ -68,7 +68,7 @@ include(joinpath(@__DIR__, "..", "Propagation", "chain_fixture.jl"))
         ladder.medians[2, 2, 1])
 end
 
-# C2: the graded sampler
+# the graded sampler
 # (`coordinate_weights`, q ∝ a^{w_q}) and cloud_ladder's per-channel target d + 2 − w_ℓ.
 #   (d) all-ones weights are the unweighted cloud bit for bit;
 #   (e) on a MasterSet chart (the chain, k = all) the weighted cloud is the chain smoke's
@@ -76,7 +76,7 @@ end
 #   (f) the targets are d + 2 − w_ℓ with d the chart's weighted word degree (the always-stored
 #       `(0)` does not count), the slopes are the log–log fits of the ladder's own medians, and an
 #       amplitude cut reports no target.
-@testset "C2: the graded sampler and the per-channel target" begin
+@testset "the graded sampler and the per-channel target" begin
     chain = chain_model(; n = 3, kappa = 0.35, multiplicative = 0.3, localised = true)
     p = 3
     mset = all_multiindices_up_to(3, p; min_degree = 1)

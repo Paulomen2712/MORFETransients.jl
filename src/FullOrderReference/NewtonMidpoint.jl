@@ -71,7 +71,7 @@ end
 
 function _nm_build!(W::NewtonMidpoint, xm)
     J = W.M .+ (W.h / 2) .* W.C .+ (W.h^2 / 4) .* W.tangent(xm)
-    # a tangent that is not positive definite falls back to LU (code review #9: only that failure, not every exception)
+    # a tangent that is not positive definite falls back to LU (only that failure, not every exception)
     W.fac, W.cholesky_factor = if W.cholesky_factor
         try
             (cholesky!(W.fac, Symmetric(J)), true)

@@ -1,6 +1,6 @@
 # The two selection rules (R1 and R2): the number of letters by the
 # ratio of letter orders on the readout, and the model by the smallest invariance residual. One function returns both choices
-# and the numbers behind them. The rules are fixed by the order; nothing here is tuned per record.
+# and the numbers behind them. The rules are fixed; nothing here is tuned per record.
 
 using ..StochasticParametrisationMethod: ProductParametrisation, ModelOperators
 
@@ -35,7 +35,7 @@ one period is one window), and
 ```math
 r = \max_t \frac{\operatorname{rms}_T\, y_2(t)}{\operatorname{rms}_T\, y_1(t)} .
 ```
-The rule: **two letters if ``r \le`` `threshold`, otherwise one letter**. The default `threshold = 0.31` is the order's
+The rule: **two letters if ``r \le`` `threshold`, otherwise one letter**. The default is `threshold = 0.31`
 (``0.31^2 \approx 0.1``: the first omitted order at about a tenth of the response). ``T`` is ``2\pi`` over the smallest
 ``|\operatorname{Im}\lambda_v|`` of the masters (the longest master period) unless `period` is given. A window where the
 one-letter part is zero gives no ratio (skipped). Needs `models.two`; `letters` is `missing` without it.

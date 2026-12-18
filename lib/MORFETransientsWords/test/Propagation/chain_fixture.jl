@@ -1,10 +1,10 @@
-# The mass chain in page 25's form, shared by the modal-propagation test and its probes.
+# The mass chain in example 25's form, shared by the modal-propagation test and its probes.
 # ── the chain ────────────────────────────────────────────────────────────────
-# `localised = true` makes the parametric stiffness the ground spring of mass 1 (page 28's
+# `localised = true` makes the parametric stiffness the ground spring of mass 1 (example 28's
 # channel, slave share ≈ 0.7 on the three-mass chain) instead of the global `K` (master-
 # aligned, share ~1e-15); `gust = false` drops the additive letter so the model carries the
 # parametric letter alone (the parametric tests).
-# `kappa2` adds page 28's quadratic on mass 1 (the linearisation gap of a
+# `kappa2` adds example 28's quadratic on mass 1 (the linearisation gap of a
 # quadratic term is O(|q|²), a pure cubic's O(|W||q|²)); the default keeps every older
 # fixture bit-identical.
 function chain_model(; n = 3, kappa = 0.35, masses = [1.0, 1.1, 0.9], k_ground = 4.0,
@@ -70,7 +70,7 @@ function chain_solution(chain; order = 3, word_degree = 8, rom = 2)
         # No `conjugate_permutation`: `eigen` on a complex pencil returns the conjugate
         # pair with independent phases, so `modes[:, 2] ≠ conj(modes[:, 1])` and the
         # conjugate fill would write coefficients that do not satisfy the invariance
-        # (measured: `Continuous` drifts 67 % at [0,3,0] with no noise). Page 25 passes none.
+        # (measured: `Continuous` drifts 67 % at [0,3,0] with no noise). Example 25 passes none.
         resonance; max_word_degree = word_degree, show_progress = false)
     return (; W, R, mset, rom, nvar)
 end

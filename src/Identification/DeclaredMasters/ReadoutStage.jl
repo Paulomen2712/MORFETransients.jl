@@ -6,7 +6,7 @@
 The mixed and two-letter blocks Stage 3 tries, in the triangular order (by degree in the masters, letter-free before letters):
 the other master monomials `z^γ` of degree 2 … `degree` in `W` (one of each conjugate pair); the mixed blocks `z_j Z_(lμ)` in `W`
 at every master rate; the load multiplying the master, `z_j ΔX^l` in `R` (`R^l_{e_j,∅}`); the two-letter products
-`Z_(lμ_j) Z_(l'μ_m)` in `W`; the nests `Z_(lμ_j, l'μ_m)` in `W` (CHOICES D15: `nests = :two_loads` for two different loads
+`Z_(lμ_j) Z_(l'μ_m)` in `W`; the nests `Z_(lμ_j, l'μ_m)` in `W` (D15: `nests = :two_loads` for two different loads
 l ≠ l', in both orders — a product is symmetric in the two loads, a nest carries their order; `:all` also l = l'; `:none`);
 and the drift `Z_(lμ_m)` in `R` of every master.
 """
@@ -82,7 +82,7 @@ convolution words). A readout block `z^γ Z_w` has the degree `|γ| + deg w`; `l
 on validation: all blocks of degree ≤ D, D in `ladder`. The linear part is not left out: at master degree 0 every
 one-letter word at every rate of `R`, the masters' rates included, is a candidate block of degree 1.
 
-`search = :caps` (default, I1): instead of whole degrees, each step raises ONE cap by one, the
+`search = :caps` (default): instead of whole degrees, each step raises ONE cap by one, the
 largest number of occurrences of one letter in a word or the largest degree of the master monomials, from the linear model up
 to the limits above (`word_degree`, `letter_cap`, `master_degree`, joint degree `maximum(ladder)`); every candidate step is
 solved together and judged by the keep rule, the best kept one on validation is taken. A round in which no step is kept ends the
@@ -327,7 +327,7 @@ end
 const READOUT_COPIES = 7.4
 _readout_bytes(nb, nsamp) = READOUT_COPIES * 16.0 * nb * nsamp
 
-# I1: the search over nested, non-uniform truncations. State: one cap per letter (occurrences in a word) and
+# The search over nested, non-uniform truncations. State: one cap per letter (occurrences in a word) and
 # the degree of the master monomials. See [`TruncationSpec`](@ref), `search = :caps`.
 function _cap_search(
         m, spec, train, validation, S; say = (x...) -> nothing, keep_block = keep_block)

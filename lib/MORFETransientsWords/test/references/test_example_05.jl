@@ -3,7 +3,7 @@ module Example05Tests
 # The dense validation behind demo 05 — the gauge, isolated.
 #
 # Demo 05 is the **controlled flags-only comparison** the whole set cites: one model, one
-# realisation, one monomial, and the resonance flag on it set either way. Pages 22, 23, 24
+# realisation, one monomial, and the resonance flag on it set either way. Examples 22, 23, 24
 # and 25 all appeal to it when they say a gauge choice caused something, so what it prints
 # is load-bearing for four other pages and was asserted nowhere.
 #
@@ -115,7 +115,7 @@ noise_word(W) = WD.find_in_set(word_set(W), Word(1))
     @testset "the additive channel needs the external coordinate to have a monomial" begin
         # `e_σ` is what gives an additive field something for a flag to attach to. Without
         # the frozen external coordinate there is no such monomial and the gauge question
-        # does not arise — which is the thing page 22's prose got wrong for a while.
+        # does not arise — which is the thing example 22's prose got wrong for a while.
         parts = fixture(; multiplicative = false, flagged = true)
         @test !isnothing(parts.scale_id)
         @test parts.mset[parts.scale_id] == SVector(0, 1)

@@ -267,7 +267,7 @@ With `path_amplitude` and a chart with factors, each sample draws a path too: ev
 ``r_a`` its letter count, and every letter rate ``\dot X_\ell = \rho\,\xi``, ``\rho`` = `path_amplitude`; the force residual is
 that of the whole equation at ``(z, Y, \dot X)``, and the state error reads the part the path adds, ``E - E(z, 0, 0)``, at the
 factor block's own shift ``\bar s_Y`` (the cloud's median of ``Y^{\mathsf H}\dot Y / Y^{\mathsf H}Y``, the factors' equations with the drives)
-and the letter-free part at ``\bar s`` (decision C5-1 of RESIDUAL.md).
+and the letter-free part at ``\bar s``.
 """
 function invariance_error_cloud(c::ProductParametrisation, ops::ModelOperators;
         n_samples::Integer = 1000, amplitude::Real = 1.0,

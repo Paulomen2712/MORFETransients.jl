@@ -27,7 +27,7 @@ include(joinpath(@__DIR__, "..", "TestPreamble.jl"))
 # Fixtures
 # ---------------------------------------------------------------------------
 
-# Page 21's model with `theta = alpha = 0` -- the fixture `spec_m4a.md` §1.3 specifies,
+# Example 21's model with `theta = alpha = 0` -- the fixture `spec_m4a.md` §1.3 specifies,
 # and the ONLY place in M4a those values appear.
 #
 # It has to be this model rather than an additive OU, and the reason is the substance of
@@ -43,7 +43,7 @@ include(joinpath(@__DIR__, "..", "TestPreamble.jl"))
 # moves. Measured: 0.152 relative drift, which is the fixture being wrong and not the
 # propagator.
 #
-# `theta = alpha = 0` is a FIXTURE and never a page configuration. Page 21 runs 0.25 and
+# `theta = alpha = 0` is a FIXTURE and never a page configuration. Example 21 runs 0.25 and
 # 0.6, and `spec_m4a.md` §1.3 is the record of what confusing the two cost.
 function deterministic_coefficient_fixture(;
         lambda = -0.3, sigma = 0.15, damping = 0.8, omega = 1.4,

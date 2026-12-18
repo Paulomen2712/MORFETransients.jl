@@ -56,7 +56,7 @@ function integrate_reduced!(
     size(increments, 1) >= channels || throw(DimensionMismatch(
         "`increments` has $(size(increments, 1)) driving channels; the word set needs " *
         "at least $channels (one drift plus $(words.noise_count) noise)."))
-    for step in 1:n_steps                                    # audit_words row 13: no step backwards in time
+    for step in 1:n_steps                                    # no step backwards in time
         real(increments[1, step]) < 0 && throw(ArgumentError(
             "row one of `increments` (the time increments) must be non-negative; got $(increments[1, step]) at step $step."))
     end
@@ -176,7 +176,7 @@ function integrate_reduced_trajectory!(
     size(increments, 1) >= channels || throw(DimensionMismatch(
         "`increments` has $(size(increments, 1)) driving channels; the word set needs " *
         "at least $channels (one drift plus $(words.noise_count) noise)."))
-    for step in 1:n_steps                                    # audit_words row 13: no step backwards in time
+    for step in 1:n_steps                                    # no step backwards in time
         real(increments[1, step]) < 0 && throw(ArgumentError(
             "row one of `increments` (the time increments) must be non-negative; got $(increments[1, step]) at step $step."))
     end

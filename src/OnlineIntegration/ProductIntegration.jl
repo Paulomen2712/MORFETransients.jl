@@ -713,7 +713,7 @@ letter), and the running maximum ``\bar z(t_k) = \max_{t \le t_k} |z_1(t)|``; th
 I(t_k) = \max_\gamma \frac{m_\gamma(t_k)\,\bar z(t_k)^{|\gamma|}}{|\lambda_{\rm m}|\,\bar z(t_k)},
 ```
 the size of that part against the linear term (built from running maxima, so it follows the record's largest excursion so far;
-it need not grow monotonically, since numerator and denominator are maxima taken apart). Past ``I \approx 0.31`` the word chart's series is not seen
+it need not grow monotonically, since numerator and denominator are maxima taken apart). Past ``I \approx 0.31`` the parametrisation's series is not seen
 to hold (on the towers' records the charts leave the full model there). Returns the indicator at every step, the first step at
 which it reaches `threshold` (`nothing` if it never does), that step's time, the running peak of the first sensor there (the
 amplitude at which the chart leaves its range; the whole record's peak when it never does), the sensors, and the blowup step of

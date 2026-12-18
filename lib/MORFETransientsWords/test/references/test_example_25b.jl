@@ -1,22 +1,22 @@
 module Example25bReferences
 
-# Skipped by test/runtests.jl while page 28's recorded signal (examples/28_multiplicative_chain/data/record_bv_2026-09-15.csv) is
+# Skipped by test/runtests.jl while example 28's recorded signal (examples/28_multiplicative_chain/data/record_bv_2026-09-15.csv) is
 # missing: it is in neither this repository nor the data bundle, and its maker script cannot run any more (it needs
 # examples/common/Common.jl and StableRNGs). The test runs again, unchanged, once the file is put back at that path.
 
 # The capped word ladder of `examples/25b_chain_words_rom`.
 #
-# Page 25b's set B — the four-mass chain, one master pair, the frozen noise scale σ, one input letter carrying the
+# Example 25b's set B — the four-mass chain, one master pair, the frozen noise scale σ, one input letter carrying the
 # parametric spring 1–2 and the load on the last mass — solved on the CAPPED word set: every word over {dt, dX} of length
 # ≤ 11 with at most two driver letters (298 words; the full set has 4 095). The capped set is closed under subsequences,
-# so the solver's own steps take it unchanged (`solve_on_words` below; the route reproduces page 25b's L = 4 chart
+# so the solver's own steps take it unchanged (`solve_on_words` below; the route reproduces example 25b's L = 4 chart
 # bit for bit).
 #
 # Pinned (from the stored record): the Frobenius norm of W and of R over the words of each length, and the
 # four inputs' total errors of the reduced run against the full order (rms over the window ÷ the full order's rms).
 # A re-solve or an evaluator change that moves them fails here by name.
 #
-# No `examples/` code is imported (anti-cheat rule 1): the chain, the inputs (Gaussian and rectangular pulses, page 28's
+# No `examples/` code is imported (anti-cheat rule 1): the chain, the inputs (Gaussian and rectangular pulses, example 28's
 # recorded BV signal read from its CSV, the Brownian segment) and the error definition are written out below.
 
 using LinearAlgebra
@@ -31,7 +31,7 @@ include(joinpath(@__DIR__, "..", "TestPreamble.jl"))
 const RECORD_CSV = normpath(joinpath(@__DIR__, "..", "..", "..", "..", "examples",
     "28_multiplicative_chain", "data", "record_bv_2026-09-15.csv"))
 
-# ── page 25b's set B ─────────────────────────────────────────────────────────
+# ── example 25b's set B ─────────────────────────────────────────────────────────
 const N = 4
 const MASSES = [1.0, 1.1, 0.9, 1.2]
 const K_GROUND, K_COUPLE, ALPHA, BETA, KAPPA, EPS, LOAD, A0, WT = 1.0,
@@ -65,7 +65,7 @@ const BASE = NthOrderModel((-A, B1), (CUBIC,), LOAD_SCALE_SYSTEM)
 const MODEL = StochasticFullOrderModel(BASE,
     (LoadContribution(BASE; linear_terms = (LPAR,), nonlinear_terms = (load_scale_channel(G),)),))
 
-# the master pair with the partner set to the exact conjugate (page 25b's "aligned" modes)
+# the master pair with the partner set to the exact conjugate (example 25b's "aligned" modes)
 const VALUES, RIGHT = let (vals, right) = eigen(Matrix(A), Matrix(B1))
     o = sortperm(abs.(vals))
     vals = vals[o]
@@ -118,7 +118,7 @@ function solve_on_words(words)
     return SPM._with_band(W, MODEL, cache, nothing), R
 end
 
-# ── the inputs (page 25b's gallery, its seeds) ───────────────────────────────
+# ── the inputs (example 25b's gallery, its seeds) ───────────────────────────────
 const OMEGA_MAX = maximum(abs, VALUES)
 const TW = WT / OMEGA_MAX
 const H = TW / 200
@@ -215,7 +215,7 @@ const PINNED_ERRORS = Dict(
         end
     end
     @testset "the four inputs' total error (the reduced run against the full order, rms over the window)" begin
-        # the deterministic shadow's physical start W_∅(z₀) (page 25b's `start_state`): the L = 1 chart's empty word
+        # the deterministic shadow's physical start W_∅(z₀) (example 25b's `start_state`): the L = 1 chart's empty word
         W1, R1 = solve_on_words(capped_words(1, 1))
         D1 = deterministic_shadow(W1, R1; noise_column = :full)
         Z0 = ComplexF64[A0, A0, LOAD]

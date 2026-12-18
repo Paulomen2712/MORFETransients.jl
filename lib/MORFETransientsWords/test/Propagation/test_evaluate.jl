@@ -23,10 +23,10 @@ include(joinpath(@__DIR__, "..", "TestPreamble.jl"))
 #
 # The restart tests (`Windowed(h)`, `boundaries` against `window_signatures!`'s reset
 # positions, the window→step conversion, `reset_discontinuity`/`boundary_jump`, and the
-# two identities measured under a restart — page 11's F4 and page 25 §10c) went with the
+# two identities measured under a restart — example 11's F4 and example 25 §10c) went with the
 # restart option (they left the repository).
 #
-# The page-25 record block at the end is the gate: the published `Continuous`
+# The example-25 record block at the end is the gate: the published `Continuous`
 # number, to the digit the page prints, computed through this function on the
 # page's own configuration.
 
@@ -224,7 +224,7 @@ end
 end
 
 # =============================================================================
-# 8. The record — page 25's three strategy numbers, through `evaluate_trajectory`
+# 8. The record — example 25's three strategy numbers, through `evaluate_trajectory`
 # =============================================================================
 #
 # The six-mass chain of `examples/25_transients_validation`, at the page's own
@@ -324,7 +324,7 @@ function page_force(generator!)
     return increments
 end
 
-@testset "RECORD — page 25's three strategy numbers, through evaluate_trajectory" begin
+@testset "RECORD — example 25's three strategy numbers, through evaluate_trajectory" begin
     parts = chain_assemble()
     red = chain_reduction(parts)
     solved = chain_solve(parts, red; word_degree = 7)

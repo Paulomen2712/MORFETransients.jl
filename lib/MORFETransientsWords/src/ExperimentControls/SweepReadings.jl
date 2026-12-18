@@ -5,7 +5,7 @@
 # Neither is a residual and neither is drawn: they are the two numbers a page prints
 # *beside* a sweep to say what the sweep is a statement about. They are here for rule 0's
 # reason and for one measured one — `log_slope` once existed in four
-# private copies (page 11, its reference test, `examples/common/Style.jl` and
+# private copies (example 11, its reference test, `examples/common/Style.jl` and
 # `ResidualSampling.jl`) and `cubic_linear_ratio` in one page that another page's work
 # order asked to print as well. Four fits of the same kind are four things that can drift
 # apart silently, and a metric no test can reach is a metric nobody can check.
@@ -29,7 +29,7 @@ a number that is not any of them. `keep` then takes the usable samples of smalle
 last ones of a descending sweep), because the asymptotic regime is at the small end of an amplitude sweep — anchoring on the large
 end fits the pre-asymptotic curve.
 
-The defaults are the amplitude-sweep ones (page 11's). A window or degree sweep whose
+The defaults are the amplitude-sweep ones (example 11's). A window or degree sweep whose
 values are not error-like passes `floor = 0.0, ceiling = Inf` and the whole ladder.
 
 ```jldoctest

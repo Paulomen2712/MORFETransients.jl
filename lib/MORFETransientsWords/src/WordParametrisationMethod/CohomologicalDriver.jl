@@ -170,7 +170,7 @@ function _extend_deterministic_solution(
     # rather than written as a literal 2, so this follows the seeding rule.
     # A `MasterSet` chart still has its `q`-linear empty-word slots to solve, so
     # it builds the cache even when the word set holds nothing but the seeds.
-    # (audit row 18) the band is built here too, from W's unit monomials and the left modes, as the cache would
+    # the band is built here too, from W's unit monomials and the left modes, as the cache would
     if master_set === nothing && length(word_set) == length(_seeded_word_ids(word_set))
         base = deterministic_model(model)
         model_order(base) > 1 && left_modes_derivatives === nothing && return W, R

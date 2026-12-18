@@ -45,12 +45,12 @@ RUN_FULL && @testset "MORFETransients Tests" begin
             # rather than checking a page's printed number.
             include_slow("Parametrisation/test_external_sde.jl")
             include("Parametrisation/test_solve_cost_counts.jl")
-            # Page 28's hand-derived level-1 parametric coefficients on the
+            # Example 28's hand-derived level-1 parametric coefficients on the
             # single-master chart.
             include("Parametrisation/test_parametric_level1.jl")
             # The tower-decay diagnostic, and the additive tower (A_⊥)^k Π_⊥ B⁻¹ G it reads.
             include("Parametrisation/test_tower_decay.jl")
-            # Every deep and mixed word coefficient of page 20's chart against
+            # Every deep and mixed word coefficient of example 20's chart against
             # the independent Chen–Fliess / shuffle oracle, slot by slot (to 1e-10; ≈ 2 min).
             include_slow("Parametrisation/test_word_oracle.jl")
             # The one truncation rule `joint_order = N` — sub-series, the rectangle alias, the ε-slope.
@@ -125,7 +125,7 @@ RUN_FULL && @testset "MORFETransients Tests" begin
             # bit-identical, `Windowed` moves.
             include("Propagation/test_evaluators_read_words.jl")
         end
-        # The evaluation strategies. The last testset is a record block on page 25's own
+        # The evaluation strategies. The last testset is a record block on example 25's own
         # configuration and costs about 160 s.
         @testset "Evaluation strategies" begin
             include_slow("Propagation/test_evaluate.jl")
@@ -161,8 +161,8 @@ RUN_FULL && @testset "MORFETransients Tests" begin
             include_slow("references/test_example_25.jl")
             # 25b: the capped word ladder (≤ 2 driver letters, L = 11) on set B — the coefficients'
             # norm per word length and the four inputs' errors pinned.
-            # 25b and 28 read page 28's recorded signal (examples/28_multiplicative_chain/data/record_bv_2026-09-15.csv)
-            # and 28 also page 28's stored results; neither is in this repository or in the data bundle. The record's maker
+            # 25b and 28 read example 28's recorded signal (examples/28_multiplicative_chain/data/record_bv_2026-09-15.csv)
+            # and 28 also example 28's stored results; neither is in this repository or in the data bundle. The record's maker
             # script (data/make_record.jl of the older package) needs examples/common/Common.jl and StableRNGs, which are
             # gone, so it cannot make the record again: both tests are skipped, and counted as broken, until the files come back.
             record_28 = normpath(joinpath(@__DIR__, "..", "..", "..", "examples", "28_multiplicative_chain", "data",
@@ -174,7 +174,7 @@ RUN_FULL && @testset "MORFETransients Tests" begin
                 @test_skip isfile(record_28)
             end
             include("references/test_example_27.jl")
-            # Page 28's three-row ablation (references/test_example_28.jl) pinned page 28's stored results, which are not in this
+            # Example 28's three-row ablation (references/test_example_28.jl) pinned example 28's stored results, which are not in this
             # repository: moved to test/retired/references/ (README.md there).
         end
     end
@@ -191,7 +191,7 @@ RUN_FULL && @testset "MORFETransients Tests" begin
             @testset "Words" begin
                 include("Words/test_words.jl")
                 include("Words/test_review_1214.jl")   # word_degree and the WordSet index
-                include("Words/test_review_1214_b2.jl")   # addendum 2: L05-08, L06-17, L06-11, L08-11/14/20, audit library 2
+                include("Words/test_review_1214_b2.jl")   # further repaired faults of the library
             end
             @testset "Word factorisations" begin
                 include("Words/test_word_factorisations.jl")

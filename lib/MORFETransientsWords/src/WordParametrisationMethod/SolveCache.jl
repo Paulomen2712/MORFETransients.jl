@@ -407,7 +407,7 @@ plan-format versions in their directory; clear the directory after changing a pl
 """
 const ARITY_CACHE_ENV = "MORFETRANSIENTS_ARITY_CACHE"
 const _ARITY_CACHE_FORMAT = 1
-# in-process memo: the hash of the key → (the full key, the plan); a hit compares the full key (code review #27), as the disk
+# in-process memo: the hash of the key → (the full key, the plan); a hit compares the full key, as the disk
 # cache does, so a hash collision reads as a miss
 const _ARITY_MEMO = Dict{Tuple{Symbol, UInt64}, Tuple{Any, Any}}()
 const _ARITY_MEMO_LOCK = ReentrantLock()
@@ -440,7 +440,7 @@ function _cached_solver_artifact(build, kind::Symbol, parts...)
             Serialization.deserialize(file)
         catch err
             err isa InterruptException && rethrow()
-            @warn "MORFETransients: could not read the arity cache file; the plan is built again" file err   # audit row 11
+            @warn "MORFETransients: could not read the arity cache file; the plan is built again" file err
             nothing
         end
         # the full key is stored beside the value: a hash collision reads as a miss

@@ -69,7 +69,7 @@ Fields: `h`; masters `λ` (n_m), `B` (n_m × L, the load projected on the master
 and `A` (N × n_q × L, `W_{0,(lμ_q)}`), a word at a real rate (`imag(μ_q) == 0`, a real mode) with a real amplitude; the further
 blocks `blocks` with coefficients `coef` (a vector of length N for a W block, length 1 for an R block) and the kernel words they
 read, `words`; the direct term `D` (N × L, real, nonzero only on the acceleration sensors `direct`: `y += D ẋ`, the input rate at
-the sample); the integrator `substeps` (RK4 steps per sample, even) and `sampling` (CHOICES D2):
+the sample); the integrator `substeps` (RK4 steps per sample, even) and `sampling` (D2):
 
 - `:hit` — the increment of a step acts at its start, an exact jump at the sample (a hit at a sample time); the reading at that
   sample is taken after the jump;
@@ -177,7 +177,7 @@ function _record_step(records)
     return h
 end
 
-# the sampling conventions (CHOICES D2) and their old names
+# the sampling conventions (D2) and their old names
 function _sampling(s::Symbol)
     s === :impulse && return :hit
     s === :chapter && return :end

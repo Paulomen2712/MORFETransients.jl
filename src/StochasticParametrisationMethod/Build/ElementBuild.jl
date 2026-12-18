@@ -128,7 +128,7 @@ function _build_full_p!(B::_PCBuilder, ie::Int)
     nt = Threads.nthreads()
     for (ik, k) in enumerate(sorted_keys)
         # the next shifts factorised together just before they are solved, a thread's worth at a time (the p = 2 path's
-        # scheme, kept at the merge, C4): an element's shifts factorised all at once could pass the cache's budget
+        # scheme, kept at the merge): an element's shifts factorised all at once could pass the cache's budget
         (nt > 1 && (ik - 1) % nt == 0) && _prefactorise!(B.cache, [groups[kk][1][2]
                                  for kk in sorted_keys[ik:min(ik + nt - 1, end)]])
         lst = groups[k]
@@ -334,7 +334,7 @@ function _make_factors!(B::_PCBuilder, ie::Int)
     return E
 end
 
-# the letter channel of a letter that multiplies the state, at the element E = (r, γ) (DESIGN.md): the letter's load on the
+# the letter channel of a letter that multiplies the state, at the element E = (r, γ): the letter's load on the
 # chart one letter below, [G_ℓ(W)]_(r−1,γ) — the linear parts on the items of (r − 1, γ) and the quadratic and cubic parts on
 # products of items whose keys sum to (r − 1, γ) — split into kernel shares (`add!`: the drive of E's atoms) and master
 # shares (`gadd!`: the master rows Γ of the letter channel, exact since the items are in graph gauge); and the transport

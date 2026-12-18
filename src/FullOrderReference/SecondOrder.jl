@@ -51,7 +51,7 @@ function _reference_external_system(model::StochasticFullOrderModel{2})
     return (; eigenvalues = drift.eigenvalues, Q, scale)
 end
 
-# What `external_ou_step!` cannot integrate in a drift (S05-01): a change of basis, a coupling between rows, a term not of degree 1.
+# What `external_ou_step!` cannot integrate in a drift: a change of basis, a coupling between rows, a term not of degree 1.
 function _external_drift_problem(drift)
     drift.basis === nothing || return "was given in another basis (r = Q r′)"
     A = drift.linear_matrix

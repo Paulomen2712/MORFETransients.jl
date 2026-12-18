@@ -3,7 +3,7 @@ module WordOracleTests
 # Every deep word coefficient of the solver against the independent
 # oracle of `test/Parametrisation/word_oracle.jl` (the full-order flow's Chen–Fliess expansion
 # restricted to the graph, matched slot by slot — the derivation "The deep-word oracle"),
-# on page 20's cable–deck model: a cubic deck mode, a cable mode, one BV
+# on example 20's cable–deck model: a cubic deck mode, a cable mode, one BV
 # parametric letter `g` (the tension-modulated cable stiffness) and, in the second half, one
 # additive letter `a` on the frozen noise-scale coordinate σ. `p = 3`, words to weighted degree 6
 # (every word of ≤ 3 letters at weight 2), `word_rule = :all`, the CNF rule; the σ slot flagged (the projected gauge) on the additive half.
@@ -30,7 +30,7 @@ include(joinpath(@__DIR__, "word_oracle.jl"))
 using .WordOracle
 const WO = WordOracle
 
-# ── page 20's model (test_example_20.jl's construction, one more letter when asked) ──
+# ── example 20's model (test_example_20.jl's construction, one more letter when asked) ──
 const N = 2
 const M_X, M_Y, K_X = 1.0, 0.2, 1.0
 const K_Y = M_Y * 2.7^2
@@ -211,7 +211,7 @@ function compare(run, out, inp; tolerance = 1e-10, verbose = true)
 end
 
 for additive in (false, true)
-    @testset "W-1 oracle: page 20, additive letter $additive" begin
+    @testset "W-1 oracle: example 20, additive letter $additive" begin
         run = build(; additive)
         inp = oracle_inputs(run; additive)
         weights = run.weights

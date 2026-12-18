@@ -32,8 +32,8 @@ end
 # Variable projection of the linear blocks: for the rates λ_q, the one-letter words Z_ql of every record (eq. (7.2)) and the
 # complex amplitudes A (N × n_q × L) by least squares (`solve_least_squares`), y ≈ Σ 2 Re(A_ql Z_ql). Returns (A, residual vector).
 #
-# A rate with `imag == 0` is a real mode (CHOICES D12): one real column `2 Z` and a real amplitude. With `direct` (the acceleration
-# sensors) the input rate ẋ_l at each sample is a further column of those sensors only (the direct term `D`, CHOICES D12).
+# A rate with `imag == 0` is a real mode (D12): one real column `2 Z` and a real amplitude. With `direct` (the acceleration
+# sensors) the input rate ẋ_l at each sample is a further column of those sensors only (the direct term `D`, D12).
 #
 # `trial = true` (the evaluation of a trial step of `_lm`): a design that cannot be solved (an entry that is not
 # finite, or a column so small that its scale 1/norm is not) returns `nothing`, a rejected step, where `solve_least_squares` would throw.
@@ -93,7 +93,7 @@ end
 """
     delay_rule(pairs, N, n; extra = 2) -> q
 
-The delay horizon of the linear start (CHOICES D22): twice the smallest number of delay rows that holds the `2·pairs + extra`
+The delay horizon of the linear start (D22): twice the smallest number of delay rows that holds the `2·pairs + extra`
 states of `N` sensors, `q + 1 = 2⌈(2 pairs + extra)/N⌉`, at most a quarter of the `n` samples of the shortest record.
 """
 function delay_rule(pairs::Integer, N::Integer, n::Integer; extra::Integer = 2)
@@ -112,9 +112,9 @@ end
                   extra_states = nothing) -> (; λ, ρ, A, Ar, D, loss, start_rates, subspace)
 
 Stage 1 of Chapter 7 (step 2 of Section 7.3): the linear start, a linear fit in delay coordinates ([`delay_rule`](@ref) for `delays =
-:rule`, CHOICES D3/D22): the leading singular vectors of the delay-embedded readings, one step map with the lagged input
+:rule`, D3/D22): the leading singular vectors of the delay-embedded readings, one step map with the lagged input
 increments by least squares, its eigenvalues; the `pairs` oscillating stable rates below Nyquist of largest amplitude, and up to
-`real_words` stable real rates (real modes, CHOICES D12) of largest amplitude. Then every rate refined on the free-run loss
+`real_words` stable real rates (real modes, D12) of largest amplitude. Then every rate refined on the free-run loss
 eq. (7.3) by Levenberg–Marquardt with the amplitudes (and the direct term of the acceleration sensors `direct`) eliminated by
 least squares (variable projection). `rates`/`real_rates` skip the start (a refit from given rates, e.g. the low-amplitude
 rates as the start of the high-amplitude fit). `keep` restricts the start to kept embedded samples ([`trim_samples`](@ref)).
@@ -211,11 +211,11 @@ high-amplitude records (`high`, both from `identify_linear_part`), pairs matched
 
     T_rec |Δ Im λ_q| > tol   or   T_rec |Δ Re λ_q| > tol,   and its share > share,
 
-`T_rec` the longest record. The share (CHOICES D5/D21, `share_by = :response`) is the pair's own weighted response on the low
+`T_rec` the longest record. The share (D5/D21, `share_by = :response`) is the pair's own weighted response on the low
 `records`, `Σ_r ‖S · 2 Re(A_q Z_q)‖²`, over the response of every pair and real word; `share_by = :amplitude` is the old measure
 `Σ |A_q|²` over sensors and letters (both are returned). Each row: `pair, freq_low, rate_low, freq_high, rate_high, phase`
 (= T_rec |ΔIm λ|), `decay` (= T_rec |ΔRe λ|), `share, master`. When no pair passes: `fallback = :none` returns no master (the
-fit then lets validation decide, CHOICES D6, see `identify`); `fallback = :largest` (old) makes the pair of largest
+fit then lets validation decide, D6, see `identify`); `fallback = :largest` (old) makes the pair of largest
 share a master (`fallback_used`).
 """
 function split_test(low, high; T_rec::Real, tol::Real = 0.5, share::Real = 0.01,

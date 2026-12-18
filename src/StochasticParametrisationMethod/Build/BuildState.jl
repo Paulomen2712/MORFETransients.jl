@@ -1,5 +1,5 @@
 # =============================================================================
-# The word chart in product form, built from the operators: atoms, monomials and one sparse solve per monomial
+# The parametrisation in product form, built from the operators: atoms, monomials and one sparse solve per monomial
 # =============================================================================
 #
 # Element e = (r, γ): r driving letters, master monomial z^γ. Its content is
@@ -117,7 +117,7 @@ mutable struct _PCBuilder{O, N}                     # N = 1 + 2m, the width of a
     n::Int
     joint_degree::Int
     letter_order::Int
-    n_sensors::Int   # q, the letters' order, the sensors (code review #23)
+    n_sensors::Int   # q, the letters' order, the sensors
     lm::Vector{ComplexF64}
     phim::Matrix{ComplexF64}
     Mu::Matrix{ComplexF64}

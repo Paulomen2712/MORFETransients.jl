@@ -1,5 +1,5 @@
 """
-Module `StochasticParametrisationMethod` — the word chart in product form, built from the structural operators.
+Module `StochasticParametrisationMethod` — the parametrisation in product form, built from the structural operators.
 
 The model ``M\\ddot x + C\\dot x + Kx + f_2(x, x) + f_3(x, x, x) = \\sum_\\ell G^\\ell(x, \\dot x)\\,\\dot X_\\ell`` is given as
 operators ([`ModelOperators`](@ref): dense modal, sparse mesh, or a MORFE.jl `NthOrderModel` of any order).
@@ -61,7 +61,7 @@ export ModelOperators, SparseModelOperators, NthOrderModelOperators,
        left_mode, linear_mul, linear_tmul,
        partial_sum_mul, partial_sum_tmul, apply_term!, sensors, reduced_dynamics, parametrisation, load_terms
 
-# The word chart in product form from the operators (M, C, K, element forces): atoms, monomials, one solve per monomial.
+# The parametrisation in product form from the operators (M, C, K, element forces): atoms, monomials, one solve per monomial.
 include("Operators/ModelOperators.jl")
 include("Operators/ItemStore.jl")
 # a singular leading matrix: the part of the load that enters the highest stored derivative directly

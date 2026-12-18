@@ -2,7 +2,7 @@
 # `Continuous` — the resummed coefficient evaluator, a test oracle
 # =============================================================================
 #
-# The strategy `src/Evaluation/Evaluate.jl` carried until S2, verbatim, on the engine in
+# The strategy `src/Evaluation/Evaluate.jl` once carried, verbatim, on the engine in
 # `Continuous/`: it extends `Evaluation._evaluate`, so `evaluate_trajectory(…; strategy =
 # Continuous(8))` runs as it did. Dense `MultilinearMap` models only (the FEM path was deleted).
 

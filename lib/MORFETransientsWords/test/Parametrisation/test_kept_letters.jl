@@ -1,7 +1,7 @@
 module KeptLettersTests
 
 # The MasterSet solve borders
-# every letter word on every kept row. On page 28's chain in the chain smoke's form (three masses
+# every letter word on every kept row. On example 28's chain in the chain smoke's form (three masses
 # here, quadratic + cubic on mass 1, the localised ground spring on two letters — white and
 # bounded-variation — graded [2, 1, 2], `word_rule = :input`):
 #
@@ -103,7 +103,7 @@ function kept_content(W, chain, ms; degrees = nothing)
     return worst
 end
 
-@testset "C1: every kept-band letter content is in R" begin
+@testset "every kept-band letter content is in R" begin
     chain = smoke_chain()
     mset_z, rset_z = z_problem(chain)
     for k in (2, 1)                                                      # k = all (two slave pairs), k = 1 of 2
@@ -140,7 +140,7 @@ end
     end
 end
 
-@testset "C1: the chart-gauge ablation is the solve of 2026-09-26, bit for bit" begin
+@testset "the chart-gauge ablation is the earlier solve, bit for bit" begin
     chain = smoke_chain()
     mset_z, rset_z = z_problem(chain)
     ms = MasterSet(chain.values, chain.right, chain.left; z = 1:2, q = 3:6)

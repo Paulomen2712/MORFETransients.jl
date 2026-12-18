@@ -2,7 +2,7 @@ module ShuffleCounterTests
 # The shuffle plans' multiplicity counters.
 #
 # The solver built every plan with `MT = Int` (`SolveCache.jl`), and `advance!` accumulates through `checked_add`, so the
-# cubic plan of a word set holding the pure-drift word 0^44 threw `OverflowError` (page 41's box solve at
+# cubic plan of a word set holding the pure-drift word 0^44 threw `OverflowError` (example 41's box solve at
 # K = 44: 5319103103659409400 + 5673709977236703360, the step 43 → 44 on 0^44). `shuffle_counter_type(set, Val(Q))`
 # picks the width from the largest multiplicity the set can produce — the balanced multinomial of its longest word —
 # `Int` where that fits (every set below the old overflow point: the plans, and so every solve, are unchanged bit for
@@ -22,7 +22,7 @@ function tower_set(nmax)
 end
 multinomial(parts) = factorial(big(sum(parts))) ÷ prod(factorial(big(p)) for p in parts)
 
-@testset "shuffle counters: the width is the set's (S2)" begin
+@testset "shuffle counters: the width is the set's" begin
     small = tower_set(20)
     big_ = tower_set(44)
     @testset "below the old overflow point: Int, plans unchanged" begin

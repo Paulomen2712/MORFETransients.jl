@@ -9,7 +9,7 @@ module LongWordMultiplicityTests
 #
 #   T-M1  `_multiplicity`: `Int` when the product fits, `Float64` for a wide count or an `Int` overflow;
 #   T-M2  the decode on an `Int128` plan whose counts exceed `Int64`: no throw, the counts as `Float64`;
-#   T-M3  A(72, 2) on the two-DOF bridge (page 11's model): its solver plan is the `Int128` one (the path that threw),
+#   T-M3  A(72, 2) on the two-DOF bridge (example 11's model): its solver plan is the `Int128` one (the path that threw),
 #         the solve is finite, and on the words of A(64, 2) (an `Int` plan) its coefficients equal A(64, 2)'s.
 
 using LinearAlgebra
@@ -33,7 +33,7 @@ const MI = MORFE.Multiindices
     @test SPM._multiplicity(typemax(Int) ÷ 2, 3, 1) ≈ 3.0 * (typemax(Int) ÷ 2)
 end
 
-# the two-DOF bridge with mass 2's ground spring modulated (page 11; the re-cut probe's re-cut 1)
+# the two-DOF bridge with mass 2's ground spring modulated (example 11)
 const N = 2
 const K = [18.5 -17.5; -17.5 18.5]
 const C = (3 / 175) .* Matrix{Float64}(I, N, N) .+ (1 / 350) .* K

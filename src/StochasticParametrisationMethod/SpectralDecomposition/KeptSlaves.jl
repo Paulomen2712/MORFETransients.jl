@@ -232,7 +232,7 @@ function _kernel_modes(ops::ModelOperators, master,
         carry = cum[end]
         reached = carry >= threshold
         # reached: the fewest top-ranked pairs that carry `threshold`; not reached (the load lies mostly outside the candidates,
-        # a limit of the kernel truncation): only the pairs that each carry at least 1 − threshold of it (D21)
+        # a limit of the kernel truncation): only the pairs that each carry at least 1 − threshold of it
         sel = reached ?
               order[1:something(findfirst(>=(threshold - 1.0e-12), cum), length(order))] :
               [j for j in order if share[j] >= 1 - threshold]
@@ -252,7 +252,7 @@ function _kernel_modes(ops::ModelOperators, master,
     end
     picked = sort!(collect(chosen_all); by = j -> -score[j])
     rules = nothing
-    if readout !== nothing                                             # R3: the pairs the readout sees, united
+    if readout !== nothing                                             # the readout rule: the pairs the readout sees, united
         nS = size(model_sensors(ops), 2)
         sens = readout === :all ? collect(1:nS) : collect(Int, readout)
         rp, rout = _ck_readout_rule(ops, F0, mp, cp, pats, sens; threshold, warn)
@@ -277,7 +277,7 @@ function _kernel_modes(ops::ModelOperators, master,
     return rules === nothing ? base : merge(base, (; rules))
 end
 
-# R3: the kernel pairs the readout sees. Per letter load pattern f (the letters' g⁰, G¹·master
+# The readout rule: the kernel pairs the readout sees. Per letter load pattern f (the letters' g⁰, G¹·master
 # shape, …; not the master's coupling) and readout row s: the readout's linear (static) slave response y_s = sᵀu_s,
 # u_s = K⁻¹f − Σ_m v_m, and each candidate's part y_j = sᵀv_j = −2 Re(w_j sᵀφ_j) (the pair's static modal share of the load,
 # w_j, times its amplitude at the readout, sᵀφ_j). Pairs ranked by |y_j|; the fewest top-ranked whose sum covers `threshold`
@@ -371,7 +371,7 @@ function _ck_warn_zero(ls; zero_share::Real = 1.0e-6)
     return nothing
 end
 
-# per pattern (referee G2, 15:50): zero share (< `zero_share`, 1e-6) or a share below 1 − threshold of the pattern's non-master energy
+# per pattern: zero share (< `zero_share`, 1e-6) or a share below 1 − threshold of the pattern's non-master energy
 function _ck_warn_patterns(ps; threshold::Real = 0.95, zero_share::Real = 1.0e-6)
     for x in ps
         if x.share < zero_share

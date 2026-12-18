@@ -120,7 +120,7 @@ end
         # printed `Inf` would be reporting an infinitely nonlinear response.
         K = [0.0 0.0; 0.0 1.0]
         @test isnan(cubic_linear_ratio([0.3 0.7; 0.0 0.0], K, 0.35))
-        @test :cubic_linear_ratio in names(Main.FigureMetrics)     # a figure metric since S5
+        @test :cubic_linear_ratio in names(Main.FigureMetrics)     # a figure metric
     end
 end
 

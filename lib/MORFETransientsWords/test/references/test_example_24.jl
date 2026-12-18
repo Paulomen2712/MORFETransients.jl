@@ -101,7 +101,7 @@ end
 # value is now visible at the call site. It is the noise scale sigma and it **must** match
 # the sigma entry of the reduced initial state the run being scored started from -- a
 # reference driven at a different sigma is a different system, and the resulting error is
-# flat in the word degree rather than falling. That is the failure page 23 published
+# flat in the word degree rather than falling. That is the failure example 23 published
 # before it was fixed.
 
 @testset "Example 24 — suspension on an irregular road" begin

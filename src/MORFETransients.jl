@@ -122,7 +122,7 @@ export reference_with_floor
 # The factor step weights and the fixture reader (kept from the retired modal kernel chart).
 export read_convolution_fixture
 # The modal model the dense chart operators read.
-# The word chart in product form from the operators (M, C, K, element forces), and its online evaluator.
+# The parametrisation in product form from the operators (M, C, K, element forces), and its online evaluator.
 export SparseModelOperators, NthOrderModelOperators, SpectralPair, spectral_pair, ProductParametrisation,
        parametrise, product_parametrisation_count,
        Load, kept_slaves, integrate_product, BrownianSampler,
@@ -142,7 +142,7 @@ export simulate, simulation_loss, sensor_weights, refine, with_master, identify_
        masters_by_share, start_with_masters, backbone_rows,
        master_amplitudes, bound_master_damping, choose_on_validation   # Chapter 8's damping bound and choice
 
-# A precompile workload for the product chart (code review #20): one small chart with a letter that multiplies the state,
+# A precompile workload for the product chart: one small chart with a letter that multiplies the state,
 # built, run and hit, so that a session's first build and first run do not pay their compilation. The builder holds its
 # operators as the abstract `ModelOperators` (its expensive calls, forces and sparse solves, dwarf a dynamic dispatch), so
 # this one compilation serves every user's operators. Top-level code of a precompiled module runs at precompilation only.

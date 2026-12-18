@@ -21,7 +21,7 @@ include(joinpath(@__DIR__, "..", "TestPreamble.jl"))
 # value is now visible at the call site. It is the noise scale sigma and it **must** match
 # the sigma entry of the reduced initial state the run being scored started from -- a
 # reference driven at a different sigma is a different system, and the resulting error is
-# flat in the word degree rather than falling. That is the failure page 23 published
+# flat in the word degree rather than falling. That is the failure example 23 published
 # before it was fixed.
 
 # `examples/11_bridge_two_dof`, asserted. Six claims, in the order the page makes them:
@@ -40,7 +40,7 @@ include(joinpath(@__DIR__, "..", "TestPreamble.jl"))
 #     `p = 5` and `p = 7`, where the small end of the ladder reaches the integrator floor
 #     and the fit has fewer rungs than the assertion deserves;
 #  5. **the word degree is not a refinement axis under this gauge**, so the spread over
-#     `Q` is below two percent at every amplitude — page 25 §7 measures the same thing on
+#     `Q` is below two percent at every amplitude — example 25 §7 measures the same thing on
 #     twelve states;
 #  6. **the evaluator is the answer to the slave share.** The ordinary restart's floor
 #     increases in `α`; the linear closure and the continuous coefficients stay within a
@@ -174,7 +174,7 @@ function run_pulse(fixture, solved, increments)
         solved.R, Y0, stream.increments, cache)
     states = reconstruct_trajectory(solved.W, z, signatures, cache)[:, 1, :]
     # The page's reference: Heun over the substeps ladder 2, 4, 8, Richardson-
-    # extrapolated — page 11's `REFERENCE_SUBSTEPS, REFERENCE_DOUBLINGS = 2, 2`. A Heun run
+    # extrapolated — example 11's `REFERENCE_SUBSTEPS, REFERENCE_DOUBLINGS = 2, 2`. A Heun run
     # at the ROM's own step is the level-2 word truncation, and a `Continuous` row scored
     # against it reads the reference's error, flat in every axis the page sweeps.
     built = reference_with_floor(fixture.model, states[:, 1], stream.increments;

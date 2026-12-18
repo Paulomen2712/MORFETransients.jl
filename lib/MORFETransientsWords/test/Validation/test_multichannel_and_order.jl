@@ -681,14 +681,14 @@ end
         @test length(norms.term_scale) == channels
     end
 
-    @testset "first_unresolved_degree follows the model's term degrees (P15-3)" begin
+    @testset "first_unresolved_degree follows the model's term degrees" begin
         # The cubic-only Duffing fixture: odd degrees only.
         @test [first_unresolved_degree(fixture.model, D) for D in 1:5] == [3, 3, 5, 5, 7]
         # Every degree reachable (the two-channel fixture's quadratic term): D + 1 at every D.
         generic = two_channel_fixture(; max_word_degree = 3)
         @test [first_unresolved_degree(generic.model, D) for D in 1:5] == [2, 3, 4, 5, 6]
         # Cubic-only: odd degrees only, so at odd D the first unresolved degree is D + 2
-        # — the parity that let page 11's `p + 1` gate pass at p = 3 (5 − 1 = 4).
+        # — the parity that let example 11's `p + 1` gate pass at p = 3 (5 − 1 = 4).
         A = Matrix(Diagonal(ComplexF64[-0.5, -1.5]))
         B = Matrix{ComplexF64}(I, 2, 2)
         cubic = MultilinearMap((r, a, b, c) -> (r[2] -= 0.3 * a[1] * b[1] * c[1]), (3,);

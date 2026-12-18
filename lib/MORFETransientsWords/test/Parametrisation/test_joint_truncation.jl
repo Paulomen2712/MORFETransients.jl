@@ -4,7 +4,7 @@ module JointTruncationTests
 #
 # 1. `joint_truncation` derives the rectangle keywords (chart degree p, max_word_degree, the caps) and
 #    refuses a set of degree > N, both keywords at once, and caps beside the joint rule.
-# 2. **Sub-series.** On page 20's model with the parametric letter `g` and the additive letter `a`
+# 2. **Sub-series.** On example 20's model with the parametric letter `g` and the additive letter `a`
 #    (W-1's oracle setting), the solve at `N` and the solve at `N + 1` (each on its own degree-`N`
 #    set) agree at every slot the smaller retains, and the larger retains strictly more.
 # 3. **The alias.** The rectangle `max_word_degree = Q` on a degree-`p` set is contained in
@@ -23,15 +23,15 @@ module JointTruncationTests
 #    **Scored verbatim (first run, on the cubic-only model with the error relative to
 #    `max‖U_FOM‖ ~ ε`):** slopes 4.08 / 4.08 / 6.07 for N = 3 / 4 / 5 — the clause held at N = 3 and 5
 #    and failed at N = 4, and the two passes were coincidences: the measure divided by ε (one order down)
-#    and page 20's cubic-only model is odd (every even-order term of every word vanishes, one order up at
+#    and example 20's cubic-only model is odd (every even-order term of every word vanishes, one order up at
 #    odd N). In absolute terms the slopes were 5.08 / 5.08 / 7.07 = the first non-vanishing omitted order.
 #    The fixed-window clause held (0.22 / 0.22 / 0.39). The clause below is the corrected, second
 #    pre-registration on a model without the confound — a quadratic deck term `κ₂ = 0.2` added, the
 #    absolute error — written before its first run: **absolute slope `N + 1 ± 0.2` at every N ∈ {3, 4, 5}**;
-#    the fixed-window clause unchanged. Both runs are in the worklog.
+#    the fixed-window clause unchanged.
 #
-#    **Scored verbatim (second run, ≈ 18:28):** absolute slopes 5.41 / 5.14 / 7.15 — held at N = 4, failed at
-#    N = 3 and 5 again, this time *above* N + 1 by one order: page 20's quadratic term is a small
+#    **Scored verbatim (second run):** absolute slopes 5.41 / 5.14 / 7.15 — held at N = 4, failed at
+#    N = 3 and 5 again, this time *above* N + 1 by one order: example 20's quadratic term is a small
 #    perturbation of the odd model (κ₂ ε² against κ₃ ε³ and the level-1 words), so the even-order terms a
 #    joint set omits at odd N are too small to show over ε ∈ [0.05, 0.2] and the three-point slope reads
 #    the next odd order. The two-sided clause assumed a generic model with O(1) coefficients at every
@@ -41,8 +41,8 @@ module JointTruncationTests
 #    contrast row (the rectangle p = 3, Q = 6 against joint N = 5 at ε = 0.05: prediction ratio < 0.1,
 #    the rectangle's error is O(ε⁴) whatever Q) was added with the assertion, before its own first run.
 #
-#    **Scored verbatim (third run, ≈ 18:33):** ratio 0.684 — **the contrast prediction failed.** The
-#    rectangle's slope is 6.69, not 4: on page 20 at ε ≤ 0.2 the deterministic chart's degree-4 and -5
+#    **Scored verbatim (third run):** ratio 0.684 — **the contrast prediction failed.** The
+#    rectangle's slope is 6.69, not 4: on example 20 at ε ≤ 0.2 the deterministic chart's degree-4 and -5
 #    coefficients are negligible against the word coefficients (the parametric letter's towers are O(1)
 #    … O(10)), so the rectangle's error budget is its omitted words too, and its 288 non-zero entries buy
 #    an error 1.5× the joint set's 132. What stands: the joint set at N = 5 reaches the rectangle's
@@ -58,7 +58,7 @@ using Printf
 
 include(joinpath(@__DIR__, "..", "TestPreamble.jl"))
 
-# ── page 20's model (test_word_oracle.jl's construction) ──
+# ── example 20's model (test_word_oracle.jl's construction) ──
 const N_DOF = 2
 const M_X, M_Y, K_X = 1.0, 0.2, 1.0
 const K_Y = M_Y * 2.7^2
@@ -148,7 +148,7 @@ end
     @test_throws ArgumentError build(; additive = false, p = 3)            # neither keyword
 end
 
-@testset "W-2: the joint set at N is a strict sub-series of the set at N + 1 (page 20, g + a)" begin
+@testset "W-2: the joint set at N is a strict sub-series of the set at N + 1 (example 20, g + a)" begin
     runs = Dict(N => merge(build(; additive = true, p = N, joint_order = N), (;
                     joint_order = N)) for N in (4, 5, 6))
     for N in (4, 5)
@@ -167,7 +167,7 @@ end
         @printf("  N = %d → %d: %d shared non-zero slots agree to %.1e; the larger set adds %d non-zero slots (%d → %d retained)\n",
             N, N + 1, length(small), worst, extra, length(kept_small), length(kept_large))
         @test worst < 1e-12
-        # the retained set grows at every N; the non-zero slots grow at the odd N only — page 20's model is
+        # the retained set grows at every N; the non-zero slots grow at the odd N only — example 20's model is
         # odd (linear + cubic, linear letters), so every even-|γ| coefficient of every word is zero and
         # N = 5 → 6 adds retained slots that are all zero (measured: 0 new non-zero slots)
         N == 4 && @test extra > 0
@@ -270,7 +270,7 @@ function slope(eps, errs)
     end
 end
 
-@testset "W-2: the joint-graded chart's error is one order, ε^{N+1} (page 20 + κ₂, g; pre-registered)" begin
+@testset "W-2: the joint-graded chart's error is one order, ε^{N+1} (example 20 + κ₂, g; pre-registered)" begin
     epsilons = [0.2, 0.1, 0.05]
     h0 = 10.0
     h_fixed = 0.4

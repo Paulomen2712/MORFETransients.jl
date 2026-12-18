@@ -19,7 +19,7 @@ MORFEFerrite, which the package test environment does not carry):
 `test/runtests.jl` (group `fem`) and `test/examples/runtests.jl` both include
 `test/FEM/runtests.jl`, which skips this gate unless `FEM_GATES=1` — a gate nobody runs is
 not a gate, and one that runs on every `Pkg.test()` would cost the suite the Ferrite stack.
-The mesh is page 12's,
+The mesh is example 12's,
 `examples/common/meshes/clamped_clamped_beam.msh`, and the golden record it is scored
 against is `test/FEM/golden/R_coefficients_ex01_stochastic_t28.csv`.
 
@@ -75,9 +75,9 @@ cannot, it says so instead of choosing.
 # Scope
 
 The **linear (speed-type) channel**, `linear_terms = (δK, 0)`, deliberately: `|β| = 1`
-makes it gauge-independent, so this gate does not depend on `:chart` versus `:reduced`
-and will not have to be re-run after M3. A constant channel would drag in the bigraded
-halo of the change plan's §1.1, which is M3's question and not this file's.
+makes it gauge-independent, so this gate does not depend on `:chart` versus `:reduced`.
+A constant channel would drag in the bigraded halo of that choice, which is not this
+file's question.
 """
 
 using LinearAlgebra
@@ -94,7 +94,7 @@ const MI = MORFE.Multiindices
 
 # ── The case ────────────────────────────────────────────────────────────────
 #
-# Page 12's mesh, material, damping and boundary set (the beam every FEM page of this
+# Example 12's mesh, material, damping and boundary set (the beam every FEM page of this
 # repository is assembled on). Only the truncation is this gate's to choose: it is a
 # statement about assembly, not about the ROM, so it runs at the smallest
 # truncation that still exercises both SVK degrees against a non-trivial word set.

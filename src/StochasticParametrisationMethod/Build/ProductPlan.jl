@@ -3,7 +3,7 @@
 @doc raw"""
     ProductParametrisation
 
-The online plan of a word chart in product form (built by [`parametrise`](@ref), stepped by
+The online plan of a parametrisation in product form (built by [`parametrise`](@ref), stepped by
 [`integrate_product`](@ref MORFETransients.OnlineIntegration.integrate_product)). The state is the master ``z`` (one pair, or ``m`` pairs: ``2m`` coordinates) and the **atoms** ``Y_a``, one per ring
 element ``(r, \gamma)`` with ``r \ge 1`` letters and kernel eigenvalue ``\lambda_j`` (with a non-zero drive):
 

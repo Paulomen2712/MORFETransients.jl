@@ -1,6 +1,6 @@
 module ParametricLevel1Tests
 
-# The level-1 parametric slots of the single-master chart, by hand (page 28's hand-derived
+# The level-1 parametric slots of the single-master chart, by hand (example 28's hand-derived
 # coefficients), on the chain fixture with a localised parametric
 # channel and an additive gust letter beside it — the complex-normal-form rule:
 #   `R[1, e₁, (g_p)] = X₁ᴴL_gY₁`, `R[2, e₁, (g_p)] = 0`, `W_{e₁,(g_p)} = B⁻¹L_gY₁ − Y₁R₁`.

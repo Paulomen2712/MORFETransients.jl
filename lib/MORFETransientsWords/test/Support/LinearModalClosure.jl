@@ -3,7 +3,7 @@
 # =============================================================================
 #
 # The coefficient closure (`ModalCoefficientClosure`, which reads the word-carried content off the
-# chart's coefficients) is page 25's own code (`examples/25_transients_validation/modal_closure.jl`);
+# chart's coefficients) is example 25's own code (`examples/25_transients_validation/modal_closure.jl`);
 # this one projects the reconstructed state, and with every mode of a linear pencil it is the
 # exact filter the full-order-reference tests compare against.
 

@@ -429,12 +429,12 @@ end
 end
 
 # =============================================================================
-# 5. The `:input` rule's named words and S6's regularity grading
+# 5. The `:input` rule's named words and the regularity grading
 # =============================================================================
 #
 # Testset (d) of the retired tail rule's tests, kept here: it never read the tail.
 
-@testset "(d) the :input word rule and S6's regularity grading" begin
+@testset "(d) the :input word rule and the regularity grading" begin
     set = words_up_to_degree(
         2, 4; include_dt = true, required_dt = true, word_rule = :input)
     @test WD.find_in_set(set, Word(1, 2)) !== nothing           # cross-channel kept
@@ -448,7 +448,7 @@ end
     all_set = words_up_to_degree(2, 4; include_dt = true, required_dt = true)
     @test Set(w for w in all_set.words if !(0 in WD.letters(w)) || w == Word(0)) ==
           Set(set.words)
-    # S6: the regularity grading; the old names unchanged
+    # the regularity grading; the old names unchanged
     @test default_letter_weights(3) == [2, 1, 1, 1]
     @test bounded_variation_letter_weights(2) == [2, 2, 2]
     @test default_letter_weights(0) == [2]

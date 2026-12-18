@@ -291,7 +291,7 @@ function stochastic_invariance_error_norms(
         max = maximum(pointwise),
         mean = sum(pointwise) / n_samples,
         rms = sqrt(sum(abs2, pointwise) / n_samples),
-        # BF9 showed the RMS at the top of a 9.34-decade cloud: 4 of 32 samples above it,
+        # A 9.34-decade cloud had the RMS at its top: 4 of 32 samples above it,
         # median three decades below. A median is what makes the quoted number an average
         # rather than a max in disguise, and it is free here where it is not free from the
         # stored artifact -- `pointwise` is kept only at the probe amplitude.

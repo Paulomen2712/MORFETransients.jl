@@ -4,7 +4,7 @@ module PropagatedTests
 # coupled system (the exponential Stratonovich–Heun of `integrate_reduced_trajectory` on the whole `R`, `Λ` exact on
 # every kept coordinate), the state reconstructed from the chart's empty word. It replaces the modal coefficient evaluator
 # (`q` on a separate offline tensor, never acting on `z`), whose gates it inherits:
-#   1. (U2 a) linear chain, k = all: `Continuous` (the test oracle, on the single-master chart) to 1e-10, and the same
+#   1. linear chain, k = all: `Continuous` (the test oracle, on the single-master chart) to 1e-10, and the same
 #      chart under `Windowed(Inf)` to round-off;
 #   2. R2* is this evaluator on the chart's deterministic shadow: `Windowed(Inf)` of the shadow to round-off;
 #   3. channel off, q₀ = 0: q stays zero and the output is deterministic MORFE (the single-master chart's `W_∅` on its
@@ -30,7 +30,7 @@ relative_gap_states(a, b) = maximum(abs, a .- b) / max(maximum(abs, b), eps())
 
 # The (z, q) chart of the chain: z the master pair, q the pairs `q` (columns), the single-master chart's gauge
 # (complex normal form, graph style on σ) on the z rows.
-# `graph = true`: every z row flagged at every monomial (the graph style); `q_weight` the MasterSet grading's (B2).
+# `graph = true`: every z row flagged at every monomial (the graph style); `q_weight` the MasterSet grading's.
 function zq_chart(
         chain; q = 3:(2chain.n), order = 3, word_degree = 4, letter_weights = nothing,
         word_rule = :all, q_weight = nothing, graph = false)
@@ -50,7 +50,7 @@ function y0_of(c, z0; q0 = nothing)
     vcat(ComplexF64.(z0), q0 === nothing ? zeros(ComplexF64, c.nq) : ComplexF64.(q0), 1.0)
 end
 
-@testset "gate 1 (U2 a): linear chain, k = all — Continuous to 1e-10, Windowed(Inf) of the same chart to round-off" begin
+@testset "gate 1: linear chain, k = all — Continuous to 1e-10, Windowed(Inf) of the same chart to round-off" begin
     chain = chain_model(; kappa = 0.0)
     sol = chain_solution(chain)                                      # words to degree 8, the Continuous oracle's chart
     c = zq_chart(chain; word_degree = 8)
@@ -186,10 +186,10 @@ end
     @test a1000 == a10
 end
 
-@testset "B2 (2026-09-29): q beyond degree one — the chain oracle at q_weight = 1, the q-degree ≥ 2 slots' order" begin
-    # (a) the linear chain, k = all, q at full degree (q_weight = 1: the gauge and the empty-word solve take q-degree ≥ 2 since
-    #     B2): no nonlinear slot has content, so the chart is the q_weight = p one and Integrated reproduces the Continuous oracle
-    #     on the single-master chart to 1e-13 (U2's gate 1 at its coarser step)
+@testset "q beyond degree one — the chain oracle at q_weight = 1, the q-degree ≥ 2 slots' order" begin
+    # (a) the linear chain, k = all, q at full degree (q_weight = 1: the gauge and the empty-word solve take q-degree ≥ 2):
+    #     no nonlinear slot has content, so the chart is the q_weight = p one and Integrated reproduces the Continuous oracle
+    #     on the single-master chart to 1e-13 (gate 1 at its coarser step)
     chain = chain_model(; kappa = 0.0)
     sol = chain_solution(chain)
     c1 = zq_chart(chain; word_degree = 8, q_weight = 1)

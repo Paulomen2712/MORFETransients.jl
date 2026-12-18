@@ -8,11 +8,11 @@ module StochasticExternalSDETests
 # it (project rule 6: a change of representation is justified by a passing equivalence
 # test, not by an argument).
 #
-# **What is compared, and why it is the right pair.** Page 24 carries a coloured road
+# **What is compared, and why it is the right pair.** Example 24 carries a coloured road
 # by *state augmentation*: the Ornstein-Uhlenbeck coordinate `r` is a fifth row of the
 # full-order model. The external-SDE API carries the same road as an *external*
 # coordinate on a four-state mechanical model. The two constructions share coefficient
-# slots only when they share coordinates, and that happens on exactly one of page 24's
+# slots only when they share coordinates, and that happens on exactly one of example 24's
 # master sets -- `[body, partner, road]`, the three-mode set the page names in its
 # residue screening -- with the noise-scale monomial projected on the road row. Then
 #
@@ -23,9 +23,9 @@ module StochasticExternalSDETests
 # one-to-one. That equality is asserted below **exactly**, with `==` on every shared
 # slot and no tolerance anywhere.
 #
-# **The body-pair master set of page 24 as shipped is deliberately not compared for
+# **The body-pair master set of example 24 as shipped is deliberately not compared for
 # equality, because the two constructions there are not the same object.** With the
-# road slaved, its response is developed as a truncated word series -- page 24's own
+# road slaved, its response is developed as a truncated word series -- example 24's own
 # "anchor family" `W_{e_sigma,(1,0^k)} = (B1^-1 A)^k B1^-1 G`, section 3, which the page
 # describes as the truncated resolvent. With the road external, `theta` is a coordinate
 # and its response is the resolvent itself, resolved exactly at the empty word. The two
@@ -48,7 +48,7 @@ using StaticArrays: SVector
 include(joinpath(@__DIR__, "..", "TestPreamble.jl"))
 
 # -----------------------------------------------------------------------------
-# The quarter car of page 24, in both roads.
+# The quarter car of example 24, in both roads.
 #
 # Duplicated from the page rather than shared with it, which is the house rule for a
 # reference fixture: a test that builds its model by calling the page's own code cannot
@@ -83,7 +83,7 @@ const A_MECH = ComplexF64[0 0 1 0
                           K_S -(K_S + K_T) C_S -C_S]
 const TYRE = ComplexF64[0, 0, 0, K_T]
 
-# The same system with the road as a fifth state: page 24's model exactly.
+# The same system with the road as a fifth state: example 24's model exactly.
 const B_AUG = ComplexF64[1 0 0 0 0; 0 1 0 0 0; 0 0 M_S 0 0; 0 0 0 M_U 0; 0 0 0 0 1]
 const A_AUG = ComplexF64[0 0 1 0 0
                          0 0 0 1 0
@@ -92,7 +92,7 @@ const A_AUG = ComplexF64[0 0 1 0 0
                          0 0 0 0 -THETA]
 
 """
-Page 24's construction: the road is a state, the noise is additive on its row, and the
+Example 24's construction: the road is a state, the noise is additive on its row, and the
 amplitude rides on the frozen noise-scale coordinate.
 """
 function augmented_model()
@@ -150,7 +150,7 @@ road_mode() = ComplexF64[((A_MECH + THETA * B_MECH) \ (-TYRE))..., 1]
 """
     augmented_solution(; order, word_degree) -> (W, R, mset)
 
-Page 24's model solved with the **three-mode** master set `[body, partner, road]` and
+Example 24's model solved with the **three-mode** master set `[body, partner, road]` and
 the noise-scale monomial projected on the road row. `NVAR = 4` as `(z1, z2, z_road,
 sigma)`.
 
@@ -271,7 +271,7 @@ end
         @test external_system_size(model) == 2
     end
 
-    @testset "the OU road: equivalence with page 24's state augmentation" begin
+    @testset "the OU road: equivalence with example 24's state augmentation" begin
         augmented = augmented_solution()
         external = external_solution()
         @test augmented.mset == external.mset
@@ -353,7 +353,7 @@ end
     end
 
     @testset "why the body-pair master set is a different object" begin
-        # Page 24 as shipped slaves the road, and the two constructions then do not
+        # Example 24 as shipped slaves the road, and the two constructions then do not
         # share a manifold -- so this testset asserts the *structural* reason rather
         # than an equality that cannot hold. Both identities are exact.
         external = external_solution()
@@ -376,7 +376,7 @@ end
         # The augmented construction has nothing there at all: its additive force lives
         # on the road row, so `W_{e_sigma,(1)} = B^-1 G` has zero mechanical part, and
         # the road's response only appears one drift letter later -- the first tap of
-        # page 24's anchor family, i.e. the truncated resolvent. This is the first slot
+        # example 24's anchor family, i.e. the truncated resolvent. This is the first slot
         # at which the two constructions part company, and it is not a tolerance.
         body = mechanical_spectrum()
         slots = [body.body, body.partner]

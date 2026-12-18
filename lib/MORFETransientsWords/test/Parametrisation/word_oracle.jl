@@ -1,5 +1,5 @@
 # word_oracle.jl — an independent oracle for the deep mixed
-# word coefficients (the derivation "The deep-word oracle" of page 20).
+# word coefficients (the derivation "The deep-word oracle" of example 20).
 #
 # The full-order flow's Chen–Fliess expansion `U(t) = Σ_I c_I(U₀) J_I`, `c_I = L_{V_{i₁}} ⋯ L_{V_{i_k}} Id`,
 # restricted to the deterministic graph `U₀ = W_∅(y₀)`, is matched slot by slot with the chart's own

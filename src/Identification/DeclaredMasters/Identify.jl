@@ -10,7 +10,7 @@ The identification of Chapter 7: the fitted word parametrisation from records, i
 workflow), each minimising the free-run loss eq. (7.3) over its own coefficients from the model before it (Levenberg–Marquardt).
 Every default is the method's choice (marked D1–D23 below); the keywords switch them.
 
-0. `pairs` (CHOICES D16): an integer fixes the number of pairs; a collection is a grid, walked upwards: the linear blocks of
+0. `pairs` (D16): an integer fixes the number of pairs; a collection is a grid, walked upwards: the linear blocks of
    each count (fitted on the stage-1 records, every pair a one-letter word) replace the current count only if the keep rule
    (Appendix C.3, Settings of the identification) accepts them on the validation records (`pairs_curve`; `pairs_at_edge` flags a choice
    at the end of the grid).
@@ -29,7 +29,7 @@ Every default is the method's choice (marked D1–D23 below); the keywords switc
 3. with `validation` given, `candidates = :spec` (default, D4): the readout blocks generated
    from the truncation specification `spec` ([`TruncationSpec`](@ref), [`spec_candidates`](@ref)); every block of a
    specification solved together (one least-squares solve); the nested specifications compared on the validation records, one
-   cap raised at a time (`spec.search = :caps`, I1; `:degree` walks the whole degrees of `spec.ladder`), a larger one kept only if
+   cap raised at a time (`spec.search = :caps`; `:degree` walks the whole degrees of `spec.ladder`), a larger one kept only if
    the keep rule accepts it (`levels` in the result). The older behaviour:
    `candidates = :default` ([`default_candidates`](@ref) with `nests`, D15) or `(words, blocks)`, one block at a time from
    zero, each kept by the keep rule ([`keep_block`](@ref)); `:none` skips the stage. `keep_rule = :raw` (default, the stored fits) or `:log`
@@ -265,7 +265,7 @@ function _master_walk(ctx, lo_fit, rows, recs2, split_masters)
                 (:G,), recs2, S, 0; bound))
         catch err
             err isa Union{InterruptException, MethodError, UndefVarError, BoundsError} && rethrow()   # interrupts and programming errors are rethrown
-            say("master walk: pair ", j, ": the stage failed and the pair is rejected: ", sprint(showerror, err))   # S04-29
+            say("master walk: pair ", j, ": the stage failed and the pair is rejected: ", sprint(showerror, err))
             nothing
         end
         et = mt === nothing ? fill(Inf, nv) :
@@ -391,7 +391,7 @@ function _readout_stage_blocks!(stages, models, kept, ctx, m2, candidates, nests
             _stage(trial, (:coef,), train, S, 0; which = [nb], bound)
         catch err
             err isa Union{InterruptException, MethodError, UndefVarError, BoundsError} && rethrow()   # interrupts and programming errors are rethrown
-            say("block ", nb, ": the stage failed and the block is rejected: ", sprint(showerror, err))   # S04-29
+            say("block ", nb, ": the stage failed and the block is rejected: ", sprint(showerror, err))
             (nothing, nothing)
         end
         trial === nothing && continue
@@ -449,7 +449,7 @@ end
 """
     test_error(model, record; clean = record.C, weights, start = 0) -> e
 
-The test error of CHOICES D17: the model's free run from rest along the record's input against the clean readings `clean`,
+The test error (D17): the model's free run from rest along the record's input against the clean readings `clean`,
 weighted by `weights` (the loss weights `S` from the noisy training readings), as a relative rms over the samples after `start`,
 `‖S(ŷ − y_clean)‖ / ‖S y_clean‖`. `Inf` when the free run fails.
 """

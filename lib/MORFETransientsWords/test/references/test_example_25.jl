@@ -38,7 +38,7 @@ const MI = MORFE.Multiindices
 #
 # **The page's own numbers are pinned separately, in the final testset**, which runs the
 # page's `T = 12` at `dt = 0.00125` and word degree 7 on the page's driver and window. That
-# block is what gives every published value on page 25 a record: after the artefact rule
+# block is what gives every published value on example 25 a record: after the artefact rule
 # removed the transcribed digits from its prose, an assertion is the only place they live.
 #
 # **Retired with the package's restart option:** claim 3's `Emax = 1`, claim 4's
@@ -126,7 +126,7 @@ values_of(red) = red.values[red.master]
 # value is now visible at the call site. It is the noise scale sigma and it **must** match
 # the sigma entry of the reduced initial state the run being scored started from -- a
 # reference driven at a different sigma is a different system, and the resulting error is
-# flat in the word degree rather than falling. That is the failure page 23 published
+# flat in the word degree rather than falling. That is the failure example 23 published
 # before it was fixed.
 
 const T = 3.0
@@ -249,7 +249,7 @@ end
     @testset "RECORD -- the page's own configuration, and its published values" begin
         # **The page's numbers, pinned.** Everything above runs a deliberately shortened
         # `T = 3, dt = 0.0025` and asserts structure; this block runs the page's own
-        # `T = 12, dt = 0.00125` at word degree 7 and asserts the values page 25 publishes.
+        # `T = 12, dt = 0.00125` at word degree 7 and asserts the values example 25 publishes.
         #
         # Before this existed, the shortened configuration was the *only* record, and the
         # page's prose was the only place its own numbers appeared -- which stopped being
@@ -374,7 +374,7 @@ end
         end
 
         # Monotone decreasing over the whole ladder: this is the word-convergence claim
-        # page 25 could not make anywhere else, and it is asserted rather than eyeballed.
+        # example 25 could not make anywhere else, and it is asserted rather than eyeballed.
         @test issorted(errors; rev = true)
         # And it is the *predicted* rate, not merely a descent. Degrees 1 and 3 are
         # excluded deliberately: `ε_K` is an asymptotic statement and the first two rungs

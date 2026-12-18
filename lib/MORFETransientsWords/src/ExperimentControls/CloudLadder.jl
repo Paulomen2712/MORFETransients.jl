@@ -127,8 +127,8 @@ The convergence statement of a truncated parametrisation bounds the truncation e
 `C_z |y|^{p+1}` — the first unresolved order is `p + 1` in general. It is not always `p + 1`:
 a chart's monomials are generated from degree one by the model's terms, a term of degree
 `s` taking degrees `a_1, …, a_s` to `a_1 + ⋯ + a_s`, so the degrees a chart can carry are
-`1 + Σ_s k_s (s − 1)`. A cubic-only model (page 11's chain, the six-mass chain) carries odd
-degrees only, and at odd `p` its first unresolved degree is `p + 2`: page 11's `p + 1`
+`1 + Σ_s k_s (s − 1)`. A cubic-only model (example 11's chain, the six-mass chain) carries odd
+degrees only, and at odd `p` its first unresolved degree is `p + 2`: example 11's `p + 1`
 test at `p = 3` passed *by parity* — the relative slope 4 it measured is `5 − 1`, not
 `3 + 1`. A model with a quadratic term (the SVK beam and blade, the two-channel test
 fixture) carries every degree and the generic `p + 1` holds.

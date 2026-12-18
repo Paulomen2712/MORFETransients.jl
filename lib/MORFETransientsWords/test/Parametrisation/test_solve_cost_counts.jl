@@ -122,7 +122,7 @@ end
     end
 
     @testset "C3 -- under a uniform cap nothing is skipped" begin
-        # P4's degenerate case: with no per-monomial caps every retained pair is every
+        # The degenerate case: with no per-monomial caps every retained pair is every
         # pair, so `kappa_alloc` and `kappa_pair` must coincide.
         @test offline_retained_pairs(fixture, word_set) == monomials * words
     end

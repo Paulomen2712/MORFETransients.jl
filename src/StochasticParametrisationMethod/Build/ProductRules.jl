@@ -145,7 +145,7 @@ function master_order_rule(@nospecialize(ops::ModelOperators), master::SpectralP
     c > 0 || throw(ArgumentError(
         "master_order_rule: the first sensor does not see the master (its reading of the master mode is $c), so an amplitude " *
         "at it gives no master amplitude; put a sensor that the master moves first"))
-    z0 = amplitude / (2c)                                        # acceleration sensor |λ|² (repair r1, 2026-12-13)
+    z0 = amplitude / (2c)                                        # acceleration sensor |λ|²
     ω0 = imag(master.λ)
     h = 2π / ω0 / steps
     orders = Int[]
@@ -256,7 +256,7 @@ The tolerances of the product chart's rules and its memory handling, with their 
 - `adjoint_cap`: the most samples of the top degree's adjoint basis (a build that stops at the cap warns);
 - `kernel_readout`: `nothing` (the default: the kernel rule alone) or `:all` / a vector of sensor indices: the kernel rule
   united with its readout rule (the pairs the readout sees, `kernel_threshold` of the readout's static slave response;
-  [`kept_slaves`](@ref), R3); only the rule form of [`parametrise`](@ref) (with `candidates`) reads it;
+  [`kept_slaves`](@ref)); only the rule form of [`parametrise`](@ref) (with `candidates`) reads it;
 - `screen_tol`: the window of the pre-build screen (`resonance_screen`), which only warns (`0.02`; no derivation
   stored: an option);
 - `outer_tol`: a monomial whose shift lies within this (relative) of a kernel eigenvalue is an outer resonance: the build stops
@@ -353,7 +353,7 @@ A [`ProductParametrisation`](@ref).
 With `candidates` the kernel is chosen by the method's rule, [`kept_slaves`](@ref) (pairs from every letter's load united
 with the pairs most coupled to the master; a warning names a letter left with no share); with `kernel` it is given.
 
-The word chart of the structural model `ops` (a [`ModelOperators`](@ref)) on the master pair `master` with the kernel
+The parametrisation of the structural model `ops` (a [`ModelOperators`](@ref)) on the master pair `master` with the kernel
 pairs `kernel` (both [`SpectralPair`](@ref)s), graph style, in product form: no modal model, no expansion into words.
 Two truncations: the master-only blocks ``(0, \gamma)`` (deterministic MORFE) to the order ``p``, ``2 \le |\gamma| \le p``,
 and the word blocks ``(r, \gamma)`` with ``1 \le r \le`` `max_load_letters` letters to the joint degree ``q``,
