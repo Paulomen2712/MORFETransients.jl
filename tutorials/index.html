@@ -69,6 +69,19 @@
           <div class="meta"><span>about 20 s</span><span>2 unknowns</span><span>built in the script</span></div>
         </div>
       </a>
+      <a class="tut-card" href="model_with_loads.html">
+        <div class="thumb">
+          <span class="corner">Two masses</span>
+          <span class="flag">no data</span>
+          <img src="assets/model_with_loads/thumb.svg" loading="lazy" alt="Two masses between two walls, joined by springs, with a force on the first mass" />
+        </div>
+        <div class="card-body">
+          <div class="row"><span class="lvl intro">First steps</span></div>
+          <h3>Building a model with loads</h3>
+          <p>A MORFE.jl model, a load, the build, a run and how to read the result; then a second load that changes a spring in time.</p>
+          <div class="meta"><span>MORFE.jl's calls</span><span>2 unknowns</span><span>step by step</span></div>
+        </div>
+      </a>
       <a class="tut-card" href="car.html">
         <div class="thumb">
           <span class="corner">Quarter car</span>
@@ -80,6 +93,19 @@
           <h3>Car on a rough road</h3>
           <p>One road acts through a nonlinear tyre as four loads. One build serves 50 random roads.</p>
           <div class="meta"><span>about 2.5 min</span><span>2 unknowns</span><span>50 roads</span></div>
+        </div>
+      </a>
+      <a class="tut-card" href="clamped_beam.html">
+        <div class="thumb">
+          <span class="corner">Clamped beam</span>
+          <span class="flag">no data</span>
+          <img src="assets/clamped_beam/thumb.svg" loading="lazy" alt="Displacement at midspan of a clamped beam struck by a hammer: full model, load projected and reduced model" />
+        </div>
+        <div class="card-body">
+          <div class="row"><span class="lvl mid">Mesh example</span></div>
+          <h3>From a mesh, under an impact</h3>
+          <p>MORFE.jl's clamped beam, from its mesh to a reduced model, struck by a hammer, with MORFE.jl's own calls.</p>
+          <div class="meta"><span>about 2 min</span><span>a mesh</span><span>one impact</span></div>
         </div>
       </a>
       <a class="tut-card" href="tower.html">
@@ -174,6 +200,15 @@
         </div>
       </a>
     </div>
+
+    <h2 id="guides" style="margin-top:48px;">Guides</h2>
+    <p>Pages to read beside the tutorials:</p>
+    <ul>
+      <li><a class="inline" href="from_morfe.html">Coming from MORFE.jl</a>: the calls of the two packages side by side.</li>
+      <li><a class="inline" href="choosing.html">How to choose masters, kept slaves and orders</a>: the masters, the kept slaves, the orders, and the cost of a build before it is made.</li>
+      <li><a class="inline" href="troubles.html">What goes wrong and why</a>: the messages of the build, of a run and of the identification, what each means and what to do.</li>
+      <li><a class="inline" href="glossary.html">Glossary</a>: the names that the code and its docstrings use, and the words of the thesis for them.</li>
+    </ul>
 
     <div class="adm note" style="margin-top:36px;">
       <div class="adm-head">Time and data</div>

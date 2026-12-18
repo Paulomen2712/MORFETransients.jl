@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 225" preserveAspectRatio="xMidYMid slice" role="img" aria-labelledby="title desc" fill="none" stroke-linejoin="round" stroke-linecap="round"><title id="title">Two masses with a load</title><desc id="desc">Two masses between two walls, joined by springs; a force acts on the first mass.</desc>
+<rect width="400" height="225" fill="#07070b"/>
+<path stroke="#14141d" stroke-width="1" d="M20 0V225M50 0V225M80 0V225M110 0V225M140 0V225M170 0V225M200 0V225M230 0V225M260 0V225M290 0V225M320 0V225M350 0V225M380 0V225M0 22H400M0 52H400M0 82H400M0 112H400M0 142H400M0 172H400M0 202H400"/>
+<path d="M46 62l0 112" stroke="#565963" stroke-width="4"/>
+<path d="M354 62l0 112" stroke="#565963" stroke-width="4"/>
+<path d="M46 118l5.5 9 5.5 -18 5.5 18 5.5 -18 5.5 18 5.5 -18 5.5 18 5.5 -18 5.5 18 5.5 -18 5.5 18 5.5 -18 5.5 18 5.5 -18 11 9" stroke="#8a8a96" stroke-width="1.6"/>
+<path d="M166 118l4.2 9 4.3 -18 4.3 18 4.2 -18 4.2 18 4.3 -18 4.3 18 4.2 -18 4.2 18 4.3 -18 4.3 18 4.2 -18 4.2 18 4.3 -18 8.5 9" stroke="#8a8a96" stroke-width="1.6"/>
+<path d="M266 118l5.5 9 5.5 -18 5.5 18 5.5 -18 5.5 18 5.5 -18 5.5 18 5.5 -18 5.5 18 5.5 -18 5.5 18 5.5 -18 5.5 18 5.5 -18 11 9" stroke="#8a8a96" stroke-width="1.6"/>
+<g fill="#9558b2" stroke="#07070b" stroke-width="1.5"><circle cx="150" cy="118" r="16"/></g>
+<g fill="#c096d4" stroke="#07070b" stroke-width="1.5"><circle cx="250" cy="118" r="16"/></g>
+<path d="M112 72L168 72" stroke="#389826" stroke-width="2.5"/><path d="M178 72l-10 4.2 0 -8.4z" fill="#389826"/></svg>
