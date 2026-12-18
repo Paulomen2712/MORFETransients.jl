@@ -1,7 +1,0 @@
-# relative error of the net displacement over the record, against the full model without noise
-record,identified model,products only
-test_bl01,0.03028474,1.147779
-pulses1_AB,0.008969186,2.213746
-pulses1_BA,0.03737195,4.289422
-loop01_circle_a,0.001743155,0.6483365
-loop01_circle_swap,0.002223143,1.135879

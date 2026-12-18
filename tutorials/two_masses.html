@@ -73,7 +73,7 @@
 <pre class="code shell" style="margin-top:10px;">julia examples/setup.jl
 julia --project=examples examples/two_masses/walkthrough.jl</pre>
         <p style="margin-top:10px;">Every line of code below comes from
-        <a class="inline" href="https://github.com/Paulomen2712/MORFETransients.jl/tree/transients-release/examples/two_masses" target="_blank" rel="noopener">examples/two_masses</a>,
+        <a class="inline" href="https://github.com/Paulomen2712/MORFETransients.jl/tree/main/examples/two_masses" target="_blank" rel="noopener">examples/two_masses</a>,
         with a few long lines broken to fit.</p>
       </div>
     </div>
@@ -118,7 +118,7 @@ julia --project=examples examples/two_masses/walkthrough.jl</pre>
     <p>On the left is the structure, on the right the loads. Each load is a place where it acts, $\mathbf G_l$, times a history,
     $\dot B_l(t)$. Here $\dot B_1 = f$ and $\dot B_2 = s$. The model holds the places only; the histories come later, when the
     reduced model runs. The code of this section is the file
-    <a class="inline" href="https://github.com/Paulomen2712/MORFETransients.jl/blob/transients-release/examples/two_masses/model.jl" target="_blank" rel="noopener">model.jl</a>.</p>
+    <a class="inline" href="https://github.com/Paulomen2712/MORFETransients.jl/blob/main/examples/two_masses/model.jl" target="_blank" rel="noopener">model.jl</a>.</p>
 
     <div class="step">
       <div class="num">01</div>
@@ -216,7 +216,7 @@ println("M = ", M, "   C = ", C, "   K = ", K)</pre>
 \dot B_2(t) &amp;= \varepsilon A_2 \sin^2\bigl(\pi (t - 0.5)/4\bigr)\,\bigl(0.6 + \cos 2.3t\bigr), &amp;&amp; 0.5 &lt; t &lt; 4.5,
 \end{aligned} $$</div>
     <p>with $A_1 = 0.2$, $A_2 = 0.4$, and zero outside. The factor $\varepsilon$ scales both. In
-    <a class="inline" href="https://github.com/Paulomen2712/MORFETransients.jl/blob/transients-release/examples/two_masses/loads.jl" target="_blank" rel="noopener">loads.jl</a>:</p>
+    <a class="inline" href="https://github.com/Paulomen2712/MORFETransients.jl/blob/main/examples/two_masses/loads.jl" target="_blank" rel="noopener">loads.jl</a>:</p>
 <pre class="code julia">const A1, A2 = 0.2, 0.4
 pulse1(t) = t &lt; 2.0 ? sin(π * t / 2)^2 * (1 + cos(3.1t)) : 0.0
 pulse2(t) = 0.5 &lt; t &lt; 4.5 ? sin(π * (t - 0.5) / 4)^2 * (0.6 + cos(2.3t)) : 0.0
@@ -303,7 +303,7 @@ without_words = integrate_product(projected, h, X).obs</pre>
 
     <h2 id="full">Against the full model</h2>
     <p><code class="nolink">fom(1.0, 16)</code>, from
-    <a class="inline" href="https://github.com/Paulomen2712/MORFETransients.jl/blob/transients-release/examples/two_masses/full_model.jl" target="_blank" rel="noopener">full_model.jl</a>,
+    <a class="inline" href="https://github.com/Paulomen2712/MORFETransients.jl/blob/main/examples/two_masses/full_model.jl" target="_blank" rel="noopener">full_model.jl</a>,
     integrates the two equations with the Runge-Kutta rule at a sixteenth of the step. The error is the norm of the difference over
     the record, both displacements together, over the norm of the full model's response.</p>
 <pre class="code julia">include(joinpath(@__DIR__, "full_model.jl"))
@@ -408,7 +408,7 @@ integrate_product(pc, h, X2).obs</pre>
     <ul id="toc-list"></ul>
     <h5 style="margin-top:32px;">Links</h5>
     <ul>
-      <li><a href="https://github.com/Paulomen2712/MORFETransients.jl/tree/transients-release/examples/two_masses" target="_blank" rel="noopener">Example folder ↗</a></li>
+      <li><a href="https://github.com/Paulomen2712/MORFETransients.jl/tree/main/examples/two_masses" target="_blank" rel="noopener">Example folder ↗</a></li>
       <li><a href="../documentation.html">Documentation</a></li>
     </ul>
   </aside>

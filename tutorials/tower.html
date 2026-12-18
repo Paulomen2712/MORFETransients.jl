@@ -121,7 +121,7 @@ julia --project=examples examples/tower/walkthrough.jl</pre>
     </table></div>
 
     <h2 id="model">The model</h2>
-    <p><code class="nolink">ball_setup</code>, loaded by <a class="inline" href="https://github.com/Paulomen2712/MORFETransients.jl/blob/transients-release/examples/tower/model.jl" target="_blank" rel="noopener"><code class="nolink">model.jl</code></a>, reads the mesh, assembles the matrices with
+    <p><code class="nolink">ball_setup</code>, loaded by <a class="inline" href="https://github.com/Paulomen2712/MORFETransients.jl/blob/main/examples/tower/model.jl" target="_blank" rel="noopener"><code class="nolink">model.jl</code></a>, reads the mesh, assembles the matrices with
     Ferrite.jl and MORFEFerrite.jl and computes the lowest modes. It returns the size <code class="nolink">N</code>, the first period
     <code class="nolink">T1</code>, the matrices, the modes <code class="nolink">Φ</code> and the two load vectors
     <code class="nolink">gH</code> and <code class="nolink">gV</code>.</p>
@@ -142,7 +142,7 @@ println(S.N, " unknowns; first bending frequency ",
 
     <h3 id="operators">From the mesh to the operators</h3>
     <p>The walkthrough loads a stored build, so it does not need this step. For a mesh of your own it is the one to copy. It is
-    shortened here from <a class="inline" href="https://github.com/Paulomen2712/MORFETransients.jl/blob/transients-release/examples/tower/reduced_model.jl" target="_blank" rel="noopener"><code class="nolink">reduced_model.jl</code></a>:</p>
+    shortened here from <a class="inline" href="https://github.com/Paulomen2712/MORFETransients.jl/blob/main/examples/tower/reduced_model.jl" target="_blank" rel="noopener"><code class="nolink">reduced_model.jl</code></a>:</p>
 <pre class="code julia">include(joinpath(@__DIR__, "..", "common", "MeshOperators.jl"))
 using .MeshOperators
 
@@ -240,7 +240,7 @@ projected = load_projected(pc)  # the same build without its convolutions</pre>
     <h2 id="run">One run, and the full model</h2>
     <p><a class="doc-link" href="../documentation.html#OnlineIntegration-integrate_product"><code>integrate_product</code></a> runs the reduced model along <code class="nolink">X</code> and returns the sensors in
     <code class="nolink">obs</code>: row 1 is the tip drift, row 3 the base shear. The full model's run at the same step is stored. It
-    took twenty minutes; <a class="inline" href="https://github.com/Paulomen2712/MORFETransients.jl/blob/transients-release/examples/tower/full_model.jl" target="_blank" rel="noopener"><code class="nolink">full_model.jl</code></a> makes such runs.</p>
+    took twenty minutes; <a class="inline" href="https://github.com/Paulomen2712/MORFETransients.jl/blob/main/examples/tower/full_model.jl" target="_blank" rel="noopener"><code class="nolink">full_model.jl</code></a> makes such runs.</p>
 <pre class="code julia">seconds = @elapsed y = integrate_product(pc, h, X).obs
 println("words: ", round(seconds; digits = 2), " s, with compilation")
 yp = integrate_product(projected, h, X).obs
@@ -372,7 +372,7 @@ base shear, relative error with the load projected: 0.208</pre>
     <ul id="toc-list"></ul>
     <h5 style="margin-top:32px;">Links</h5>
     <ul>
-      <li><a href="https://github.com/Paulomen2712/MORFETransients.jl/tree/transients-release/examples/tower" target="_blank" rel="noopener">Example folder ↗</a></li>
+      <li><a href="https://github.com/Paulomen2712/MORFETransients.jl/tree/main/examples/tower" target="_blank" rel="noopener">Example folder ↗</a></li>
       <li><a href="../documentation.html">Documentation</a></li>
     </ul>
   </aside>

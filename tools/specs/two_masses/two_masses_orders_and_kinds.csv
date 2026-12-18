@@ -1,7 +1,0 @@
-# twin of two_masses_orders_and_kinds.pdf: two masses, relative L2 error of both displacements over 3 T1, master order 5, joint order 3, two letters, terms kept by kind cumulatively; full model RK4 h/16 (own step error 8.9e-13)
-model,relative_error_L2
-load projected,3.614036e-01
-+ slaves' linear response,9.399215e-02
-+ master times one convolution,1.313115e-02
-+ words of several letters,9.732464e-03
-+ master times such a word (all),2.098011e-03
