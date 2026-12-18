@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>The code's words and the thesis's words · MORFETransients.jl</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@300;400;500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" />
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]})"></script>
+<link rel="stylesheet" href="../assets/site.css" />
+<link rel="stylesheet" href="../assets/docs.css" />
+<style>
+  /* The first column holds long lists of names: let it wrap, and keep the section numbers on one line. */
+  table.mi.glossary td:first-child { white-space: normal; width: 34%; }
+  table.mi.glossary td:last-child { white-space: nowrap; }
+</style>
+</head>
+<body class="docs-page">
+
+<div class="site">
+
+<nav id="site-nav" class="nav" data-base="../" data-active="tutorials/index.html"></nav>
+<script src="../assets/nav.js"></script>
+
+<div class="docs-shell">
+
+  <aside id="tutorial-nav" class="docs-side tutorial-side" data-active="glossary.html"></aside>
+  <script src="assets/tutorial-nav.js"></script>
+
+  <main class="docs-main">
+
+    <div class="crumbs">
+      <a href="../index.html">MORFETransients.jl</a>
+      <span class="sep">/</span>
+      <a href="index.html">Tutorials</a>
+      <span class="sep">/</span>
+      <span>Glossary</span>
+    </div>
+
+    <div style="display:flex; gap:10px; margin-bottom:14px; flex-wrap:wrap;">
+      <span class="tag"><span class="tag-dot" style="background:var(--jl-purple)"></span> GLOSSARY</span>
+    </div>
+
+    <h1 id="overview">The code's words and the thesis's words</h1>
+    <p class="lede">
+      Some names and docstrings of the code keep older words. The tables below map them to the words of the thesis and to the
+      section of the thesis that defines each.
+    </p>
+
+    <h2 id="loads">The model and the loads</h2>
+    <div class="table-wrap"><table class="mi glossary">
+      <thead><tr><th>In the code</th><th>In the thesis</th><th>Thesis section</th></tr></thead>
+      <tbody>
+        <tr><td>full-order model, full-order reference, <a class="doc-link" href="../documentation.html#FullOrderReference-integrate_full_order"><code>integrate_full_order</code></a></td><td>full model</td><td>2.2, 3.1</td></tr>
+        <tr><td>letter (in docstrings: a load)</td><td>load $l$ with load vector $\mathbf G_l$; its driver $B_l$</td><td>4.1</td></tr>
+        <tr><td>letter (index of a word), time letter <code class="nolink">0</code>, noise letter or load letter <code class="nolink">l</code></td><td>letter: time letter $0$, load letter $l$</td><td>4.2.1</td></tr>
+        <tr><td>drift letter, drift tower</td><td>time letter; the time letters of a word</td><td>4.2.1, 4.5.1</td></tr>
+        <tr><td>letter rates <code class="nolink">X</code>, <code class="nolink">dX</code></td><td>the load $\dot B_l$, the driver's increment $\mathrm dB_l$</td><td>4.1</td></tr>
+        <tr><td>noise (as the load), <a class="doc-link" href="../documentation.html#OnlineIntegration-integrate_product_noise"><code>integrate_product_noise</code></a>, <a class="doc-link" href="../documentation.html#OnlineIntegration-BrownianSampler"><code>BrownianSampler</code></a></td><td>load with a Brownian driver</td><td>4.1.2</td></tr>
+        <tr><td>hit, <a class="doc-link" href="../documentation.html#OnlineIntegration-ImpactTrain"><code>ImpactTrain</code></a>, <code class="nolink">sampling = :hit</code></td><td>impact (an impulse of the load)</td><td>4.1.1</td></tr>
+        <tr><td>letters that multiply the state, <a class="doc-link" href="../documentation.html#StochasticParametrisationMethod-multiplies_state"><code>multiplies_state</code></a></td><td>a load that multiplies the state, $\mathbf G_{l,\mathrm x}\mathbf x + \mathbf G_{l,\mathrm v}\dot{\mathbf x}$</td><td>4.1</td></tr>
+        <tr><td>the load projected on the master, <code class="nolink">projected</code></td><td>load projected</td><td>4.1.3</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2 id="build">The build</h2>
+    <div class="table-wrap"><table class="mi glossary">
+      <thead><tr><th>In the code</th><th>In the thesis</th><th>Thesis section</th></tr></thead>
+      <tbody>
+        <tr><td>chart, word chart, product chart, <a class="doc-link" href="../documentation.html#StochasticParametrisationMethod-ProductParametrisation"><code>ProductParametrisation</code></a></td><td>parametrisation $\mathbf W$ and reduced dynamics $\mathbf R$ (in product form)</td><td>4.2, 5.3</td></tr>
+        <tr><td>master, master pair, <code class="nolink">master</code></td><td>masters, master coordinates $\mathbf z$</td><td>3.3</td></tr>
+        <tr><td>kernel, kernel modes, <code class="nolink">kernel</code> argument, <code class="nolink">kernel_levels</code>, <a class="doc-link" href="../documentation.html#StochasticParametrisationMethod-kept_slaves"><code>kept_slaves</code></a></td><td>kept slaves $\mathcal K$</td><td>4.5.2, 4.7</td></tr>
+        <tr><td>master order, <code class="nolink">master_order</code></td><td>order $o$</td><td>4.7</td></tr>
+        <tr><td>joint degree $q$, <code class="nolink">joint_order</code></td><td>joint order $o_{\mathrm w}$</td><td>4.7</td></tr>
+        <tr><td>letter order, <code class="nolink">max_load_letters</code></td><td>largest number of load letters $r_{\max}$</td><td>4.7</td></tr>
+        <tr><td>word, kernel word</td><td>word $w$; convolution $\mathcal Z_w$ with rate $\mu_w$</td><td>4.5.1</td></tr>
+        <tr><td>signature, Stratonovich polynomial, <a class="doc-link" href="../documentation.html#StratonovichPolynomials-iterated_stratonovich_integrals"><code>iterated_stratonovich_integrals</code></a></td><td>iterated integrals $J_I$</td><td>4.2.1</td></tr>
+        <tr><td>blocks $(r, \gamma)$</td><td>pairs $(\gamma, w)$</td><td>4.4, 4.5.2</td></tr>
+        <tr><td>factors, atoms $Y_a$</td><td>product-form functions $P^{(r)}_{\gamma,j}$</td><td>5.3</td></tr>
+        <tr><td>homogeneous factor</td><td>homogeneous pair</td><td>4.5.2</td></tr>
+        <tr><td>time channel, driving channel</td><td>time block, load block of the invariance equation</td><td>4.3</td></tr>
+        <tr><td>graph style</td><td>graph style</td><td>3.4, 4.6</td></tr>
+        <tr><td>pre-build screen, <a class="doc-link" href="../documentation.html#StochasticParametrisationMethod-resonance_screen"><code>resonance_screen</code></a>, <a class="doc-link" href="../documentation.html#StochasticParametrisationMethod-decay_condition"><code>decay_condition</code></a></td><td>the condition for bounded convolutions and its ratio (Eqs. (4.25), (4.26)); outer resonance</td><td>4.6, 4.8</td></tr>
+        <tr><td>admissible set, <a class="doc-link" href="../documentation.html#StochasticParametrisationMethod-admissible_sets"><code>admissible_sets</code></a></td><td>master sets that meet the condition</td><td>4.6</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2 id="run">The run and its checks</h2>
+    <div class="table-wrap"><table class="mi glossary">
+      <thead><tr><th>In the code</th><th>In the thesis</th><th>Thesis section</th></tr></thead>
+      <tbody>
+        <tr><td>evaluator, <a class="doc-link" href="../documentation.html#OnlineIntegration-integrate_product"><code>integrate_product</code></a></td><td>online integration</td><td>5.4</td></tr>
+        <tr><td>invariance residual, <a class="doc-link" href="../documentation.html#Validation-invariance_error_residual"><code>invariance_error_residual</code></a></td><td>invariance residual</td><td>3.5, 4.7</td></tr>
+        <tr><td>range indicator, <a class="doc-link" href="../documentation.html#OnlineIntegration-range_indicator"><code>range_indicator</code></a>, <a class="doc-link" href="../documentation.html#OnlineIntegration-product_range_ratios"><code>product_range_ratios</code></a></td><td>the range of the series (a check, no bound)</td><td>4.8</td></tr>
+        <tr><td>deterministic shadow, <a class="doc-link" href="../documentation.html#ExperimentControls-deterministic_shadow"><code>deterministic_shadow</code></a></td><td>the autonomous parametrisation with the load projected</td><td>4.1.3</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2 id="identification">The identification</h2>
+    <div class="table-wrap"><table class="mi glossary">
+      <thead><tr><th>In the code</th><th>In the thesis</th><th>Thesis section</th></tr></thead>
+      <tbody>
+        <tr><td>fit, fitted word parametrisation, <a class="doc-link" href="../documentation.html#Identification-IdentifiedModel"><code>IdentifiedModel</code></a>, <a class="doc-link" href="../documentation.html#Identification-identify"><code>identify</code></a></td><td>identification, identified model</td><td>7.1, 7.3</td></tr>
+        <tr><td>free run, <a class="doc-link" href="../documentation.html#Identification-simulate"><code>simulate</code></a></td><td>the identified model simulated from rest along the loads</td><td>7.1</td></tr>
+        <tr><td>free-run loss, <a class="doc-link" href="../documentation.html#Identification-simulation_loss"><code>simulation_loss</code></a></td><td>loss $\mathcal L$</td><td>7.2</td></tr>
+        <tr><td>readout, sensors</td><td>readout $\mathbf y$</td><td>7.1</td></tr>
+        <tr><td>kernel features, convolution columns</td><td>the products $\mathbf z^\gamma\mathcal Z_w$ of the readout</td><td>7.1, 7.2</td></tr>
+        <tr><td>masters by share, <a class="doc-link" href="../documentation.html#Identification-masters_by_share"><code>masters_by_share</code></a></td><td>master pairs chosen by their share of the response</td><td>7.3</td></tr>
+        <tr><td>joint refinement, <a class="doc-link" href="../documentation.html#Identification-refine"><code>refine</code></a></td><td>joint refinement (Levenberg–Marquardt)</td><td>7.3</td></tr>
+      </tbody>
+    </table></div>
+
+    <div id="page-nav" class="page-nav"></div>
+
+  </main>
+
+  <aside class="docs-toc">
+    <h5>On this page</h5>
+    <ul id="toc-list"></ul>
+    <h5 style="margin-top:32px;">Links</h5>
+    <ul>
+      <li><a href="../features.html">The method</a></li>
+      <li><a href="../documentation.html">Documentation</a></li>
+    </ul>
+  </aside>
+
+</div>
+<footer id="site-footer" class="foot" data-base="../"></footer>
+<script src="../assets/footer.js"></script>
+</div>
+
+<script src="../assets/highlight.js"></script>
+<script src="assets/tutorial.js"></script>
+</body>
+</html>

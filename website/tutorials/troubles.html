@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>What goes wrong and why · MORFETransients.jl</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@300;400;500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" />
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]})"></script>
+<link rel="stylesheet" href="../assets/site.css" />
+<link rel="stylesheet" href="../assets/docs.css" />
+</head>
+<body class="docs-page">
+
+<div class="site">
+
+<nav id="site-nav" class="nav" data-base="../" data-active="tutorials/index.html"></nav>
+<script src="../assets/nav.js"></script>
+
+<div class="docs-shell">
+
+  <aside id="tutorial-nav" class="docs-side tutorial-side" data-active="troubles.html"></aside>
+  <script src="assets/tutorial-nav.js"></script>
+
+  <main class="docs-main">
+
+    <div class="crumbs">
+      <a href="../index.html">MORFETransients.jl</a>
+      <span class="sep">/</span>
+      <a href="index.html">Tutorials</a>
+      <span class="sep">/</span>
+      <span>What goes wrong and why</span>
+    </div>
+
+    <div style="display:flex; gap:10px; margin-bottom:14px; flex-wrap:wrap;">
+      <span class="tag"><span class="tag-dot" style="background:var(--jl-purple)"></span> HOW-TO</span>
+    </div>
+
+    <h1 id="overview">What goes wrong and why</h1>
+    <p class="lede">
+      The messages a user meets, what each means, and what to do. The build prints most of them before it solves anything, from the
+      eigenvalues and a dry run of its plan (the <em>pre-build screen</em>).
+    </p>
+
+    <h2 id="build-warnings">Warnings of the build</h2>
+    <p>
+      <strong><code class="nolink">pre-build screen: mode j has frequency ratio r to master m, within the window of the integer k (an internal resonance)</code>.</strong>
+      A mode's frequency is within 2 % of an integer multiple of a master's. The coefficients of that mode then come from a nearly
+      singular solve and grow as the ratio nears the integer. The <a class="inline" href="arch.html">arch</a> prints it for its mode 2,
+      at 2.97 times master 3, and still passes its check. If the error is large, make that mode a master.
+    </p>
+    <p>
+      <strong><code class="nolink">pre-build screen (R3): N kept factor(s) do not decay, Re(λ_j − λ_γ) ≥ 0 … horizon T master periods</code>.</strong>
+      Some convolutions do not meet the condition for bounded convolutions (see <a class="inline" href="../features.html#section-06">the method</a>):
+      the kept slave decays more slowly than the monomial beside it. Under a load that keeps the masters moving, these convolutions
+      grow, and the model holds for about the horizon it prints. Fix it with a lower <code class="nolink">joint_order</code>, fewer
+      fast masters, or other kept slaves. On the <a class="inline" href="two_masses.html">two masses</a> without the coupling damper
+      the error stays near $10^{-3}$ for about nine horizons.
+    </p>
+    <p>
+      <strong><code class="nolink">pre-build screen (R4): N source shift(s) within the window of a kernel eigenvalue</code>.</strong>
+      A rate the build has to solve at lies within 2 % of an eigenvalue: a near resonance between a load term and a kept slave. The
+      solve is nearly singular and its coefficient large. The arch prints it and still passes its check.
+    </p>
+    <p>
+      <strong><code class="nolink">kernel_modes: the n candidates carry … of the static compliance energy</code></strong>
+      (printed by <a class="doc-link" href="../documentation.html#StochasticParametrisationMethod-kept_slaves"><code>kept_slaves</code></a>).
+      The load lies mostly outside the modes passed as candidates. Pass more candidates, higher modes in particular.
+    </p>
+    <p>
+      <strong><code class="nolink">letter l has zero share in the kernel</code>.</strong> A load drives none of the kept slaves. Its
+      effect on the slaves is then lost. Check its
+      <a class="doc-link" href="../documentation.html#StochasticParametrisationMethod-Load"><code>Load</code></a> and the modes passed
+      as candidates.
+    </p>
+    <p>
+      <strong><code class="nolink">spectral_pair: the right mode of λ = … is not finite (or is zero); it is replaced by the null vector</code>.</strong>
+      The eigensolver returned a mode that is not finite. The package replaces it by the null vector of the pencil at that
+      eigenvalue. This happens on Windows with some versions of the linear algebra library (test set N6 in
+      <a class="inline" href="https://github.com/Paulomen2712/MORFETransients.jl/blob/main/test/core/test_core_native_morfe.jl" target="_blank" rel="noopener"><code class="nolink">test/core/test_core_native_morfe.jl</code></a>).
+    </p>
+
+    <h2 id="silent">Results that are wrong without a message</h2>
+    <p>
+      <strong>The error grows with the load.</strong> The parametrisation is a series about the rest position. Every series has a
+      range: the <a class="inline" href="car.html">car</a>'s reduced model follows the full model of the car up to road level 5
+      (thesis Section 6.2.3); at level 8 its power in the wheel's band is a fifth too large, and at level 10 an order of magnitude
+      too large. Raise <code class="nolink">joint_order</code> and <code class="nolink">max_load_letters</code> together, or accept a
+      smaller range.
+    </p>
+    <p>
+      <strong>The response folds.</strong> The graph style ends where the manifold folds over the master subspace. At large
+      amplitudes of the masters the series diverges there, whatever its order.
+    </p>
+    <p>
+      <strong>A long record drifts.</strong> With equal decay rates for all modes (mass-proportional damping) some convolutions grow
+      slowly. The <a class="inline" href="blade.html">blade</a>'s model is for records short against 318 master periods.
+    </p>
+    <p>
+      <strong>The load projected looks fine on the masters and wrong at the sensors.</strong> The load projected leaves out the
+      slaves' own answer to the load: the base shear of the <a class="inline" href="tower.html">tower</a> (21 % error) or the band of
+      the car's wheel. Keep the slaves the load drives.
+    </p>
+
+    <h2 id="runs">Runs</h2>
+    <p>
+      <strong>“Failure artifact: morfetransients_data” appears, and then a second download.</strong> Nothing is wrong: Julia asks its
+      own package server first, which does not have the data, and then downloads them from this package's release page.
+    </p>
+    <p>
+      <strong>A walkthrough stops with one sentence about the stored data.</strong> The download at its first run failed. The
+      sentence gives the address: download the file by hand and unpack it into <code class="nolink">examples/data</code>, or anywhere
+      and set <code class="nolink">MORFE_THESIS_DATA</code> to its folder.
+      <a class="inline" href="https://github.com/Paulomen2712/MORFETransients.jl/blob/main/examples/data_files.txt" target="_blank" rel="noopener"><code class="nolink">examples/data_files.txt</code></a>
+      lists the files each walkthrough reads.
+    </p>
+    <p>
+      <strong><code class="nolink">no plots: could not start python3</code>.</strong> The plots need Python with numpy and
+      matplotlib. Set <code class="nolink">PYTHON</code> to such a Python. The CSV file and the numbers do not change.
+    </p>
+    <p>
+      <strong>The first run is slow.</strong> Julia compiles the package on its first use, about two minutes, and the examples'
+      environment much longer on its first instantiation.
+    </p>
+    <p>
+      <strong>A build takes much memory.</strong> The number of terms grows fast with <code class="nolink">max_load_letters</code>
+      and the number of kept slaves. The arch's build peaks at 2.2 GB. Count first with
+      <a class="doc-link" href="../documentation.html#StochasticParametrisationMethod-product_parametrisation_count"><code>product_parametrisation_count</code></a>.
+    </p>
+    <p>
+      <strong>Numbers differ in the fourth digit on another machine.</strong> An identification is a long chain of floating point
+      operations, and round-off takes another path on another machine or with another linear algebra library. The
+      <a class="inline" href="hammer_beam.html">hammer beam</a>'s test errors differ in the fourth or fifth digit between a Mac
+      and Windows. The builds and the reduced models print the same digits on both.
+    </p>
+
+    <h2 id="identification">The identification</h2>
+    <p>
+      <strong>The identified model fails at larger amplitudes.</strong> It learns the masters' frequency and damping only up to the
+      amplitude its training records reach. Train on records as large as those you predict.
+    </p>
+    <p>
+      <strong>The rejected terms.</strong> The validation records accept or reject a set of terms as a whole. A rejected set means
+      the terms did not lower the error on the validation records.
+    </p>
+
+    <div id="page-nav" class="page-nav"></div>
+
+  </main>
+
+  <aside class="docs-toc">
+    <h5>On this page</h5>
+    <ul id="toc-list"></ul>
+    <h5 style="margin-top:32px;">Links</h5>
+    <ul>
+      <li><a href="../features.html">The method</a></li>
+      <li><a href="../documentation.html">Documentation</a></li>
+    </ul>
+  </aside>
+
+</div>
+<footer id="site-footer" class="foot" data-base="../"></footer>
+<script src="../assets/footer.js"></script>
+</div>
+
+<script src="../assets/highlight.js"></script>
+<script src="assets/tutorial.js"></script>
+</body>
+</html>

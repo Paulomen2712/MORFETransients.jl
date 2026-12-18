@@ -7,14 +7,14 @@
 #   - MORFE.jl's site, as a companion page like MORFEFerrite.jl's: it writes morfetransients-documentation.html. It is the
 #     companion when MORFE.jl's generate_morfeferrite_documentation.jl lies in the same folder.
 #
-# Run it with an environment that has MORFETransients and MORFETransientsWords, such as this package's docs/:
+# Run it with an environment that has MORFETransients and MORFETransientsWords, such as this package's test/:
 #
-#   julia --project=docs -e 'using Pkg; Pkg.instantiate()'
-#   julia --project=docs website/generate_morfetransients_documentation.jl
+#   julia --project=test -e 'using Pkg; Pkg.instantiate()'
+#   julia --project=test website/generate_morfetransients_documentation.jl
 #
 # and for MORFE.jl's site, from MORFE.jl's folder with MORFETransients.jl checked out beside or inside it:
 #
-#   julia --project=../MORFETransients.jl/docs website/generate_morfetransients_documentation.jl
+#   julia --project=../MORFETransients.jl/test website/generate_morfetransients_documentation.jl
 #
 # `pathof` makes the source links work in either layout. Beyond the two packages, the page needs only Julia's standard library.
 

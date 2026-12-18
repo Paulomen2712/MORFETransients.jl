@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Building a model with loads · MORFETransients.jl</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@300;400;500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" />
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]})"></script>
+<link rel="stylesheet" href="../assets/site.css" />
+<link rel="stylesheet" href="../assets/docs.css" />
+</head>
+<body class="docs-page">
+
+<div class="site">
+
+<nav id="site-nav" class="nav" data-base="../" data-active="tutorials/index.html"></nav>
+<script src="../assets/nav.js"></script>
+
+<div class="docs-shell">
+
+  <aside id="tutorial-nav" class="docs-side tutorial-side" data-active="model_with_loads.html"></aside>
+  <script src="assets/tutorial-nav.js"></script>
+
+  <main class="docs-main">
+
+    <div class="crumbs">
+      <a href="../index.html">MORFETransients.jl</a>
+      <span class="sep">/</span>
+      <a href="index.html">Tutorials</a>
+      <span class="sep">/</span>
+      <span>Building a model with loads</span>
+    </div>
+
+    <div style="display:flex; gap:10px; margin-bottom:14px; flex-wrap:wrap;">
+      <span class="tag"><span class="tag-dot" style="background:var(--jl-green)"></span> FIRST STEPS</span>
+      <span class="tag" style="color:var(--ink-3);">NO DATA</span>
+    </div>
+
+    <h1 id="overview">Building a model with loads</h1>
+    <p class="lede">
+      Start from a MORFE.jl model, add a load, build the reduced model, run it and read it. Then add a second load, which
+      changes a spring in time. It needs no data and no mesh.
+    </p>
+
+    <div class="adm tip">
+      <div class="adm-head">Run this page</div>
+      <div class="adm-body">
+        <p>First steps, needs no data. Set up the examples once (see
+        <a class="inline" href="installation.html">Installation</a>), then start Julia in the examples' environment from the
+        package's folder:</p>
+<pre class="code shell" style="margin-top:10px;">julia examples/setup.jl
+julia --project=examples</pre>
+        <p style="margin-top:10px;">The blocks below run one after the other in this one Julia session.</p>
+      </div>
+    </div>
+
+    <h2 id="covers">What this tutorial covers</h2>
+    <ul>
+      <li>How to add loads to a model of MORFE.jl: a force, and a load that multiplies the displacement, each a
+      <a class="doc-link" href="../documentation.html#StochasticParametrisationMethod-Load"><code>Load</code></a>.</li>
+      <li>How to build the reduced model with MORFE.jl's <a class="doc-link" href="../documentation.html#StochasticParametrisationMethod-parametrise"><code>parametrise</code></a> and a list of loads, and what its orders limit.</li>
+      <li>How to run it along a load history given as a function of time, with
+      <a class="doc-link" href="../documentation.html#OnlineIntegration-integrate_product"><code>integrate_product</code></a>.</li>
+      <li>How to read it: the part without loads with
+      <a class="doc-link" href="../documentation.html#StochasticParametrisationMethod-reduced_dynamics"><code>reduced_dynamics</code></a>, the terms with loads with
+      <a class="doc-link" href="../documentation.html#StochasticParametrisationMethod-load_terms"><code>load_terms</code></a>.</li>
+    </ul>
+
+    <h2 id="model" data-toc="The model">The model, as in MORFE.jl</h2>
+    <p>Two unit masses, each tied to the ground and to the other by springs and dampers, with a cubic spring on the first:</p>
+    <div class="math-block">$$ \begin{aligned}
+\ddot x_1 + 0.06\,\dot x_1 - 0.04\,\dot x_2 + 2x_1 - x_2 + x_1^3 &amp;= f(t)\\
+\ddot x_2 - 0.04\,\dot x_1 + 0.06\,\dot x_2 - x_1 + 2x_2 &amp;= 0
+\end{aligned} $$</div>
+    <p>MORFE.jl takes the matrices in the order <code class="nolink">(K, C, M)</code> and the nonlinear forces on the right-hand
+    side, so the cubic spring has a minus sign. <code class="nolink">fully_asymmetric = false</code> tells MORFE.jl that the
+    function gives the same value for its three vectors in any order.</p>
+<pre class="code julia">using MORFE, MORFETransients, LinearAlgebra
+K = [2.0 -1.0; -1.0 2.0]; C = [0.06 -0.04; -0.04 0.06]; M = Matrix(1.0I, 2, 2)
+cubic = MultilinearMap((r, u, v, w) -&gt; (r[1] -= u[1] * v[1] * w[1]; r), (3, 0); fully_asymmetric = false)
+model = NthOrderModel((K, C, M), (cubic,))
+spectral = SpectralData(model, spectrum(model); master = master_by_sorting(2))</pre>
+    <p>The masters are the first pair of modes, in which the masses move together. The other pair, in which they move against
+    each other, is the slave.</p>
+
+    <h2 id="build">A load, and the build</h2>
+    <p>A <a class="doc-link" href="../documentation.html#StochasticParametrisationMethod-Load"><code>Load</code></a> is a force
+    vector: the force that a load of value one applies to each unknown.
+    <a class="doc-link" href="../documentation.html#StochasticParametrisationMethod-parametrise"><code>parametrise</code></a> is
+    MORFE.jl's function; with a list of loads it calls this package.</p>
+<pre class="code julia">force = Load([1.0, 0.0])
+reduced = parametrise(model, spectral, 5, [force]; joint_order = 3)
+display(reduced)</pre>
+    <p class="prints">It prints</p>
+<pre class="code output">Reduced model (ProductParametrisation): 1 master pair, 1 kept slave pair, 1 load, 2 sensors
+  masters: λ = -0.01 + 0.99995im and their conjugates
+  kept slaves: positions [3] in the spectrum, chosen by the package (the rule of `kept_slaves`)
+  orders: master-only order p = 5 (given); order of the terms with a load q = 3 (given), at most 2 loads in one term
+  12 convolutions, 16 products of them, 15 factorisations
+  to read it: reduced_dynamics(reduced), parametrisation(reduced) (needs fields = true in the build), load_terms(reduced)</pre>
+    <p>The first order, 5, is the largest degree of the terms without loads, as in MORFE.jl. <code class="nolink">joint_order = 3</code>
+    limits the terms with loads: their degree in the masters plus their number of load factors is at most 3.
+    <code class="nolink">max_load_letters</code>, 2 unless given, limits the number of load factors in a term. The package kept
+    the slave pair because the force drives it. Each kept slave adds filters to the reduced model: the convolutions.</p>
+
+    <h2 id="run">A run</h2>
+    <p>The load's history is a function of time. The same build serves any history.</p>
+<pre class="code julia">pulse(t) = t &lt; 2 ? 0.2 * sin(π * t / 2)^2 : 0.0
+run = integrate_product(reduced, pulse, (0.0, 20.0); dt = 0.01)
+println("largest displacements: ", round.(maximum(abs, run.obs; dims = 2)[:]; digits = 4))</pre>
+    <p class="prints">It prints</p>
+<pre class="code output">largest displacements: [0.1251, 0.1261]</pre>
+    <p><code class="nolink">run.obs</code> has one row per sensor and one column per time of <code class="nolink">run.t</code>;
+    <code class="nolink">run.Z</code> holds the master coordinates. Without the keyword <code class="nolink">sensors</code> in
+    the build, the sensors of a small model are all its displacements. The parametrisation is a series about the rest position,
+    so its error grows with the size of the response.</p>
+
+    <h2 id="reading">Reading the reduced model</h2>
+    <p>The part without loads has MORFE.jl's types, and the same numbers as MORFE.jl's own build:</p>
+<pre class="code julia">W, R = parametrise(model, spectral, 5)                # MORFE.jl alone
+difference = maximum(abs, R.poly.coefficients - reduced_dynamics(reduced, spectral).poly.coefficients)
+println("largest difference in R: ", difference &lt; 1e-12 ? "below 1e-12" : difference)</pre>
+    <p class="prints">It prints</p>
+<pre class="code output">largest difference in R: below 1e-12</pre>
+    <p>The terms with loads have no counterpart in MORFE.jl.
+    <a class="doc-link" href="../documentation.html#StochasticParametrisationMethod-load_terms"><code>load_terms</code></a> lists
+    them, each with the load, what it drives (a master coordinate or a convolution), the powers of the masters that multiply
+    it, and its coefficient:</p>
+<pre class="code julia">for t in first(load_terms(reduced), 3)
+    println("load ", t.load, " drives ", t.drives, " ", t.number, "; slave ", t.slave, ", masters ", t.masters, ", size ", round(abs(t.coefficient); sigdigits = 3))
+end</pre>
+    <p class="prints">It prints</p>
+<pre class="code output">load 1 drives master 1; slave 0, masters [0, 0], size 0.498
+load 1 drives master 2; slave 0, masters [0, 0], size 0.498
+load 1 drives convolution 1; slave 1, masters [0, 0], size 0.204</pre>
+
+    <h2 id="second-load">A second load, which changes a spring</h2>
+    <p>A load may also multiply the displacement. <code class="nolink">Load(zeros(2); G1 = G)</code> is the force
+    $\mathbf G \mathbf x$ times the load's value, on the right-hand side like every load. Here the stiffness of the ground
+    spring of the first mass decreases by the load's value.</p>
+<pre class="code julia">spring = Load(zeros(2); G1 = [1.0 0.0; 0.0 0.0])
+both = parametrise(model, spectral, 5, [force, spring]; joint_order = 3)
+softening(t) = t &lt; 5 ? 0.3 * sin(π * t / 5)^2 : 0.0
+run = integrate_product(both, t -&gt; (pulse(t), softening(t)), (0.0, 20.0); dt = 0.01)
+println("largest displacements: ", round.(maximum(abs, run.obs; dims = 2)[:]; digits = 4))</pre>
+    <p class="prints">It prints</p>
+<pre class="code output">largest displacements: [0.134, 0.1255]</pre>
+    <p>With the softer spring, the largest displacement of the first mass rises from 0.1251 to 0.134. The full model, the two
+    equations integrated with a fine step, gives 0.1342 and 0.1257.</p>
+    <p>With several loads, the function of time returns one value for each load, in the order of the list.</p>
+
+    <h2 id="next">Next</h2>
+    <ul>
+      <li><a class="inline" href="clamped_beam.html">From a mesh to a reduced model under an impact</a>: the same calls on MORFE.jl's clamped beam.</li>
+      <li><a class="inline" href="from_morfe.html">Coming from MORFE.jl</a>: the calls of the two packages side by side.</li>
+      <li><a class="inline" href="two_masses.html">Two masses</a>: this structure against its full model, with and without the convolutions.</li>
+      <li><a class="inline" href="choosing.html">How to choose masters, kept slaves and orders</a>.</li>
+    </ul>
+
+    <div id="page-nav" class="page-nav"></div>
+
+  </main>
+
+  <aside class="docs-toc">
+    <h5>On this page</h5>
+    <ul id="toc-list"></ul>
+    <h5 style="margin-top:32px;">Links</h5>
+    <ul>
+      <li><a href="https://github.com/MORFEproject/MORFE.jl" target="_blank" rel="noopener">MORFE.jl ↗</a></li>
+      <li><a href="../documentation.html">Documentation</a></li>
+    </ul>
+  </aside>
+
+</div>
+<footer id="site-footer" class="foot" data-base="../"></footer>
+<script src="../assets/footer.js"></script>
+</div>
+
+<script src="../assets/highlight.js"></script>
+<script src="assets/tutorial.js"></script>
+</body>
+</html>

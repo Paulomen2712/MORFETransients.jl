@@ -1,0 +1,16 @@
+{
+ "csv": "../../../../examples/clamped_beam/out/walkthrough/clamped_beam.csv",
+ "title": "Clamped beam under a hammer impact",
+ "meta": "hammer at midspan · µm, µs, µN",
+ "rename": {
+  "midspan": "displacement at midspan"
+ },
+ "load_labels": {
+  "hammer": "force (µN)"
+ },
+ "output_labels": {
+  "displacement at midspan": "displacement at midspan (µm)"
+ },
+ "period_name": "one period of the first mode",
+ "zoom_name": "first period"
+}

@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>From a mesh to a reduced model under an impact · MORFETransients.jl</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@300;400;500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" />
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]})"></script>
+<link rel="stylesheet" href="../assets/site.css" />
+<link rel="stylesheet" href="../assets/docs.css" />
+</head>
+<body class="docs-page">
+
+<div class="site">
+
+<nav id="site-nav" class="nav" data-base="../" data-active="tutorials/index.html"></nav>
+<script src="../assets/nav.js"></script>
+
+<div class="docs-shell">
+
+  <aside id="tutorial-nav" class="docs-side tutorial-side" data-active="clamped_beam.html"></aside>
+  <script src="assets/tutorial-nav.js"></script>
+
+  <main class="docs-main">
+
+    <div class="crumbs">
+      <a href="../index.html">MORFETransients.jl</a>
+      <span class="sep">/</span>
+      <a href="index.html">Tutorials</a>
+      <span class="sep">/</span>
+      <span>From a mesh to a reduced model under an impact</span>
+    </div>
+
+    <div style="display:flex; gap:10px; margin-bottom:14px; flex-wrap:wrap;">
+      <span class="tag"><span class="tag-dot" style="background:#d4a056"></span> MESH EXAMPLE</span>
+      <span class="tag" style="color:var(--ink-3);">ABOUT 2 MIN · NO DATA</span>
+    </div>
+
+    <h1 id="overview">From a mesh to a reduced model under an impact</h1>
+    <p class="lede">
+      MORFE.jl's clamped beam, from its mesh to a reduced model with MORFE.jl's and MORFEFerrite.jl's own calls, then struck by a
+      hammer and compared with the full model. One master pair and five kept slave pairs replace 4&nbsp;977 unknowns.
+    </p>
+
+    <div class="adm tip">
+      <div class="adm-head">Run this page</div>
+      <div class="adm-body">
+        <p>A mesh example. It needs no stored data: the mesh and the full model's run are in the example's folder. Run time: about
+        two minutes, most of it Julia's compilation. The beam is not in the thesis. Set up the examples once (see
+        <a class="inline" href="installation.html">Installation</a>), then run the walkthrough from the package's folder:</p>
+<pre class="code shell" style="margin-top:10px;">julia examples/setup.jl
+julia --project=examples examples/clamped_beam/walkthrough.jl</pre>
+        <p style="margin-top:10px;">This page follows
+        <a class="inline" href="https://github.com/Paulomen2712/MORFETransients.jl/blob/main/examples/clamped_beam/walkthrough.jl" target="_blank" rel="noopener">examples/clamped_beam/walkthrough.jl</a>.</p>
+      </div>
+    </div>
+
+    <h2 id="beam">The beam</h2>
+    <p><a class="inline" href="https://github.com/Paulomen2712/MORFETransients.jl/blob/main/examples/clamped_beam/model.jl" target="_blank" rel="noopener"><code class="nolink">model.jl</code></a>
+    builds the beam as MORFE.jl's tutorial “From a mesh to a ROM” does: the mesh, the material, the damping and the supports go to
+    MORFEFerrite's <code class="nolink">mechanical_model</code>. The beam is 10 thick; lengths are in micrometres, times in
+    microseconds, forces in micronewtons.</p>
+<pre class="code julia">include(joinpath(@__DIR__, "..", "common", "Walkthrough.jl"))
+include(joinpath(@__DIR__, "model.jl"))
+println(beam.info.n_dofs, " unknowns")</pre>
+    <p class="prints">It prints</p>
+<pre class="code output">4977 unknowns</pre>
+
+    <h2 id="modes">The modes</h2>
+    <p>MORFE.jl's call, as in its tutorial. The first pair of modes is the master. <code class="nolink">nev</code> asks for sixteen
+    pairs of modes, so that the package can choose the kept slaves among the other fifteen.</p>
+<pre class="code julia">(; model, spectral) = build_model(beam; master = [1], nev = 16)
+println("master: λ = ", round(spectral.master.eigenvalues[1]; digits = 4), " per microsecond")</pre>
+    <p class="prints">It prints</p>
+<pre class="code output">master: λ = -0.0053 + 0.5374im per microsecond</pre>
+
+    <h2 id="load" data-toc="The load and the sensor">The load and the sensor</h2>
+    <p>The hammer strikes node 289, at midspan, in direction y, and the displacement is read at the same node. A place can also be
+    the name of a surface of the mesh or a point in space
+    (<a class="doc-link" href="../documentation.html#StochasticParametrisationMethod-sensors"><code>sensors</code></a>,
+    <a class="doc-link" href="../documentation.html#StochasticParametrisationMethod-Load"><code>Load</code></a>).</p>
+<pre class="code julia">hammer_load = Load(beam; at = MID, direction = :y)
+readout = sensors(beam; at = MID, direction = :y)</pre>
+
+    <h2 id="build">The build</h2>
+    <p>The same call as MORFE.jl's,
+    <a class="doc-link" href="../documentation.html#StochasticParametrisationMethod-parametrise"><code>parametrise</code></a>, with
+    the loads as one more argument: order five in the masters, three in the terms with loads. The package keeps the modes that the hammer drives most, beside the first:
+    here five pairs. It warns that none of the candidates has a share in the static response to the master's quadratic force, which
+    is the stretching of the beam: that part does not depend on the load's history, and the parametrisation has it without a
+    convolution.</p>
+<pre class="code julia">seconds = @elapsed reduced = parametrise(model, spectral, 5, [hammer_load]; joint_order = 3, max_load_letters = 2, sensors = readout)
+println("built in ", round(seconds; digits = 1), " s")
+display(reduced)</pre>
+    <p class="prints">It prints</p>
+<pre class="code output">built in … s
+Reduced model (ProductParametrisation): 1 master pair, 5 kept slave pairs, 1 load, 1 sensor
+  masters: λ = -0.0052888 + 0.53739im and their conjugates
+  kept slaves: positions [7, 15, 21, 23, 29] in the spectrum, chosen by the package (the rule of `kept_slaves`)
+  orders: master-only order p = 5 (given); order of the terms with a load q = 3 (given), at most 2 loads in one term
+  90 convolutions, 346 products of them, 60 factorisations
+  to read it: reduced_dynamics(reduced), parametrisation(reduced) (needs fields = true in the build), load_terms(reduced)</pre>
+
+    <h2 id="run">One run</h2>
+    <p>The force is a function of time: <code class="nolink">hammer</code> in
+    <a class="inline" href="https://github.com/Paulomen2712/MORFETransients.jl/blob/main/examples/clamped_beam/loads.jl" target="_blank" rel="noopener"><code class="nolink">loads.jl</code></a>
+    is a smooth pulse of two microseconds, about a sixth of the first mode's period.</p>
+<pre class="code julia">include(joinpath(@__DIR__, "loads.jl"))
+run_words = integrate_product(reduced, hammer, (0.0, DURATION); dt = STEP)
+println("largest displacement: ", round(maximum(abs, run_words.obs); digits = 3), ", the beam is ", THICKNESS, " thick")</pre>
+    <p class="prints">It prints</p>
+<pre class="code output">largest displacement: 5.073, the beam is 10.0 thick</pre>
+
+    <h2 id="full">Against the full model</h2>
+    <p><a class="inline" href="https://github.com/Paulomen2712/MORFETransients.jl/blob/main/examples/clamped_beam/full_model.jl" target="_blank" rel="noopener"><code class="nolink">full_model.jl</code></a>
+    integrates the beam's own equations, all its unknowns, under the same force. That takes ten to twenty minutes, so its run is
+    stored in
+    <a class="inline" href="https://github.com/Paulomen2712/MORFETransients.jl/blob/main/examples/clamped_beam/full_model.csv" target="_blank" rel="noopener"><code class="nolink">full_model.csv</code></a>.
+    The second reduced model is the usual one, the load projected: the load acts on the master only.</p>
+<pre class="code julia">include(joinpath(@__DIR__, "full_model.jl"))
+full = reshape([parse(Float64, split(l, ',')[2]) for l in readlines(joinpath(@__DIR__, "full_model.csv"))[3:end]], 1, :)
+run_projected = integrate_product(load_projected(reduced), hammer, (0.0, DURATION); dt = STEP)
+error_words = relative_l2(run_words.obs, full)
+error_projected = relative_l2(run_projected.obs, full)
+println("relative error over five periods: reduced model ", round(error_words; sigdigits = 3), ", load projected ", round(error_projected; sigdigits = 3))
+first_period = 1:round(Int, PERIOD / STEP)
+println("in the first period: reduced model ", round(relative_l2(run_words.obs[:, first_period], full[:, first_period]); sigdigits = 3),
+    ", load projected ", round(relative_l2(run_projected.obs[:, first_period], full[:, first_period]); sigdigits = 3))</pre>
+    <p class="prints">It prints</p>
+<pre class="code output">relative error over five periods: reduced model 0.0371, load projected 0.0757
+in the first period: reduced model 0.00359, load projected 0.0851</pre>
+    <p>Over the impact and the period after it the reduced model stays close to the full model, whereas the load projected does not
+    contain the response of the faster modes to the hammer. The reduced model's error then grows, and by the fifth period it is as
+    large as that of the load projected. The displacement at midspan reaches half the beam's thickness, so the frequency depends on
+    the amplitude: the small error left by the impact shifts the frequency, and the phase drifts. A higher order in the masters does
+    not change this; <code class="nolink">joint_order = 5</code>, with order 7 in the masters, halves the error in a build of five to
+    ten minutes. For half the pulse the two orders agree to 0.3&nbsp;%.</p>
+
+    <div class="fig">
+      <iframe class="tall" src="assets/clamped_beam/history.html" title="Clamped beam under a hammer impact: the force, the displacement at midspan of the full model, the load projected and the reduced model, and their relative errors in time" loading="lazy"></iframe>
+      <div class="fig-cap"><span class="lab">FIG · 01</span>
+        Top: the hammer's force. Middle: the displacement at midspan of the full model, of the load projected and of the reduced
+        model, over five periods of the first mode. Bottom: each model's relative error over a moving window of one period, on a
+        logarithmic axis. Over the whole record the relative error is 0.0371 for the reduced model and 0.0757 for the load
+        projected; over the first period it is 0.00359 and 0.0851. The tab “first period” enlarges the grey band, which holds the
+        impact. Hover to read values; click a legend entry to hide its curve.</div>
+    </div>
+
+    <p>The histories go to a CSV, and the CSV to three plots: the load, the responses, and each model's error in time.</p>
+<pre class="code julia">file = joinpath(@__DIR__, "out", "walkthrough", "clamped_beam.csv")
+write_record(file; title = "clamped beam under a hammer impact", time = run_words.t,
+    time_label = "time (µs)", load_label = "force (µN)", response_label = "displacement at midspan (µm)", period = PERIOD, zoom = (0.0, PERIOD),
+    loads = ["hammer" =&gt; hammer.(run_words.t)],
+    responses = ["full model: midspan" =&gt; full[1, :], "load projected: midspan" =&gt; run_projected.obs[1, :], "words: midspan" =&gt; run_words.obs[1, :]])
+draw(file)</pre>
+    <p class="prints">It prints</p>
+<pre class="code output">written …/examples/clamped_beam/out/walkthrough/clamped_beam_load.pdf
+written …/examples/clamped_beam/out/walkthrough/clamped_beam_response.pdf
+written …/examples/clamped_beam/out/walkthrough/clamped_beam_error.pdf
+written …/examples/clamped_beam/out/walkthrough/clamped_beam.csv</pre>
+
+    <h2 id="reading">Reading the reduced model</h2>
+    <p>The part without loads is MORFE.jl's:
+    <a class="doc-link" href="../documentation.html#StochasticParametrisationMethod-reduced_dynamics"><code>reduced_dynamics(reduced, spectral)</code></a>
+    is the R of <code class="nolink">parametrise(model, spectral, 5)</code>. The terms with a load come as a table,
+    <a class="doc-link" href="../documentation.html#StochasticParametrisationMethod-load_terms"><code>load_terms</code></a>. The first
+    ones are the load on the two master coordinates and on the first convolution of a kept slave (slave 0 is none):</p>
+<pre class="code julia">R = reduced_dynamics(reduced, spectral)
+for t in first(load_terms(reduced), 3)
+    println("load ", t.load, " drives ", t.drives, " ", t.number, "; slave ", t.slave, ", masters ", t.masters, ", size ", round(abs(t.coefficient); sigdigits = 3))
+end</pre>
+    <p class="prints">It prints</p>
+<pre class="code output">load 1 drives master 1; slave 0, masters [0, 0], size 0.0627
+load 1 drives master 2; slave 0, masters [0, 0], size 0.0627
+load 1 drives convolution 1; slave 1, masters [0, 0], size 0.0179</pre>
+
+    <h2 id="change">To change</h2>
+    <ul>
+      <li><strong>Another impact.</strong> Change <code class="nolink">hammer</code> and run
+      <a class="doc-link" href="../documentation.html#OnlineIntegration-integrate_product"><code>integrate_product</code></a> again;
+      the build does not change.</li>
+      <li><strong>Another place.</strong> <code class="nolink">Load(beam; at = …)</code> with another node, a surface or a point
+      needs a new build.</li>
+      <li><strong>Two hammers.</strong> Give two loads, and a function that returns two values:
+      <code class="nolink">t -&gt; (f1(t), f2(t))</code>.</li>
+    </ul>
+
+    <h2 id="next">Next</h2>
+    <ul>
+      <li><a class="inline" href="from_morfe.html">Coming from MORFE.jl</a>: the calls of the two packages side by side.</li>
+      <li><a class="inline" href="arch.html">Shallow arch</a>: a mesh example of the thesis, with three master pairs.</li>
+      <li><a class="inline" href="choosing.html">How to choose masters, kept slaves and orders</a>.</li>
+    </ul>
+
+    <div id="page-nav" class="page-nav"></div>
+
+  </main>
+
+  <aside class="docs-toc">
+    <h5>On this page</h5>
+    <ul id="toc-list"></ul>
+    <h5 style="margin-top:32px;">Links</h5>
+    <ul>
+      <li><a href="https://github.com/Paulomen2712/MORFETransients.jl/tree/main/examples/clamped_beam" target="_blank" rel="noopener">Example folder ↗</a></li>
+      <li><a href="../documentation.html">Documentation</a></li>
+    </ul>
+  </aside>
+
+</div>
+<footer id="site-footer" class="foot" data-base="../"></footer>
+<script src="../assets/footer.js"></script>
+</div>
+
+<script src="../assets/highlight.js"></script>
+<script src="assets/tutorial.js"></script>
+</body>
+</html>

@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Coming from MORFE.jl · MORFETransients.jl</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@300;400;500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" />
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]})"></script>
+<link rel="stylesheet" href="../assets/site.css" />
+<link rel="stylesheet" href="../assets/docs.css" />
+</head>
+<body class="docs-page">
+
+<div class="site">
+
+<nav id="site-nav" class="nav" data-base="../" data-active="tutorials/index.html"></nav>
+<script src="../assets/nav.js"></script>
+
+<div class="docs-shell">
+
+  <aside id="tutorial-nav" class="docs-side tutorial-side" data-active="from_morfe.html"></aside>
+  <script src="assets/tutorial-nav.js"></script>
+
+  <main class="docs-main">
+
+    <div class="crumbs">
+      <a href="../index.html">MORFETransients.jl</a>
+      <span class="sep">/</span>
+      <a href="index.html">Tutorials</a>
+      <span class="sep">/</span>
+      <span>Coming from MORFE.jl</span>
+    </div>
+
+    <div style="display:flex; gap:10px; margin-bottom:14px; flex-wrap:wrap;">
+      <span class="tag"><span class="tag-dot" style="background:var(--jl-purple)"></span> GUIDE</span>
+    </div>
+
+    <h1 id="overview">Coming from MORFE.jl</h1>
+    <p class="lede">
+      You have a model in <a class="inline" href="https://morfeproject.github.io/MORFE.jl/" target="_blank" rel="noopener">MORFE.jl</a> and want its reduced model under loads that change in time. Keep your calls: the model, its modes and the
+      order stay as they are, and the loads are one more argument.
+    </p>
+
+<pre class="code julia">using MORFE, MORFETransients, LinearAlgebra
+K = [2.0 -1.0; -1.0 2.0]; C = [0.06 -0.04; -0.04 0.06]; M = Matrix(1.0I, 2, 2)
+cubic = MultilinearMap((r, u, v, w) -> (r[1] -= u[1] * v[1] * w[1]; r), (3, 0); fully_asymmetric = false)
+model = NthOrderModel((K, C, M), (cubic,))
+spectral = SpectralData(model, spectrum(model); master = master_by_sorting(2))
+
+W, R = parametrise(model, spectral, 5)                                          # MORFE.jl: no loads
+reduced = parametrise(model, spectral, 5, [Load([1.0, 0.0])]; joint_order = 3)  # this package: a force on mass 1
+run = integrate_product(reduced, t -> t &lt; 2 ? 0.2 * sin(π * t / 2)^2 : 0.0, (0.0, 20.0); dt = 0.01)</pre>
+
+    <h2 id="side-by-side">Side by side</h2>
+    <div class="table-wrap"><table class="mi">
+      <thead><tr><th></th><th>in MORFE.jl you write</th><th>here you write</th></tr></thead>
+      <tbody>
+        <tr><td>the model</td><td><code class="nolink">NthOrderModel((K, C, M), (cubic,))</code></td><td>the same</td></tr>
+        <tr><td>a nonlinear force</td><td><code class="nolink">MultilinearMap(f!, (3, 0))</code>, on the right-hand side</td><td>the same</td></tr>
+        <tr><td>a load</td><td>an <code class="nolink">ExternalSystem</code>: a sum of harmonics</td><td><a class="doc-link" href="../documentation.html#StochasticParametrisationMethod-Load"><code>Load(g)</code></a>, any history in time; <code class="nolink">Load(g; G1 = G)</code> if it also multiplies the displacement</td></tr>
+        <tr><td>the modes</td><td><code class="nolink">spectrum(model)</code>, then <code class="nolink">SpectralData(model, spec; master)</code></td><td>the same</td></tr>
+        <tr><td>the build</td><td><code class="nolink">W, R = parametrise(model, spectral, order)</code></td><td><code class="nolink">reduced = <a class="doc-link" href="../documentation.html#StochasticParametrisationMethod-parametrise">parametrise</a>(model, spectral, order, loads; joint_order, max_load_letters, sensors)</code></td></tr>
+        <tr><td>the part without loads</td><td><code class="nolink">W</code>, <code class="nolink">R</code></td><td><a class="doc-link" href="../documentation.html#StochasticParametrisationMethod-parametrisation"><code>parametrisation(reduced, spectral)</code></a>, <a class="doc-link" href="../documentation.html#StochasticParametrisationMethod-reduced_dynamics"><code>reduced_dynamics(reduced, spectral)</code></a>: MORFE.jl's own types and numbers; <code class="nolink">parametrisation</code> needs a build made with <code class="nolink">fields = true</code></td></tr>
+        <tr><td>the part with loads</td><td>no counterpart</td><td><a class="doc-link" href="../documentation.html#StochasticParametrisationMethod-load_terms"><code>load_terms(reduced)</code></a></td></tr>
+        <tr><td>a run in time</td><td>integrate <code class="nolink">R</code> with a solver of your choice, then evaluate <code class="nolink">W</code></td><td><a class="doc-link" href="../documentation.html#OnlineIntegration-integrate_product"><code>integrate_product(reduced, f, (t0, t1); dt)</code></a> with <code class="nolink">f(t)</code> the value of each load</td></tr>
+        <tr><td>a mesh</td><td><code class="nolink">SVK.mechanical_model(mesh; material, damping, dirichlet)</code>, then <code class="nolink">build_model(case; master)</code></td><td>the same</td></tr>
+        <tr><td>a force on the mesh</td><td>a <code class="nolink">HarmonicForcing</code> in the shape of a mode, or a pressure</td><td><code class="nolink">Load(case; at = node, direction = :y)</code>, at a node, a surface or a point</td></tr>
+        <tr><td>a displacement on the mesh</td><td><code class="nolink">observable_polynomial(W, SVK.probe_dof(case, node, 2))</code></td><td><a class="doc-link" href="../documentation.html#StochasticParametrisationMethod-sensors"><code>sensors(case; at = node, direction = :y)</code></a>, given to the build</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2 id="different">What is different</h2>
+    <p>
+      <strong>The style of the reduced dynamics.</strong> This package always works in graph style, MORFE.jl's default: the master
+      coordinates are the projections of the state on the master modes. The normal forms
+      (<code class="nolink">ResonanceConfig(style = :complex_normal_form)</code>) have no counterpart here. Without loads the two packages give
+      the same <code class="nolink">W</code> and <code class="nolink">R</code>; the test
+      <a class="inline" href="https://github.com/Paulomen2712/MORFETransients.jl/blob/main/test/core/test_front_door.jl" target="_blank" rel="noopener">“Without loads the package gives MORFE.jl's W and R”</a>
+      holds every coefficient to 1e-12.
+    </p>
+    <p>
+      <strong>The kept slaves.</strong> A load in time drives the slaves directly, each with its own decaying oscillation. The
+      reduced model keeps the slaves that matter for the load as convolutions: first-order filters that run beside the masters.
+      The package chooses them among the modes of your spectrum, so compute a few more modes than the masters.
+      <code class="nolink">kept_slaves = [3, 5]</code> names them by their position in the spectrum, as <code class="nolink">master</code> does.
+    </p>
+    <p>
+      <strong>The order of the master coordinates.</strong> In a run they are $z = (z_1, \dots, z_m, \bar z_1, \dots, \bar z_m)$,
+      where $z_j$ is the one with the positive frequency. In MORFE.jl they follow the vector <code class="nolink">master</code>, and
+      either member of a pair may come first. With the spectral data as second argument,
+      <a class="doc-link" href="../documentation.html#StochasticParametrisationMethod-reduced_dynamics"><code>reduced_dynamics(reduced, spectral)</code></a> and
+      <a class="doc-link" href="../documentation.html#StochasticParametrisationMethod-parametrisation"><code>parametrisation(reduced, spectral)</code></a> give MORFE.jl's
+      order, hence its <code class="nolink">R</code> and <code class="nolink">W</code>.
+    </p>
+    <p>
+      <strong>The older form, on matrices.</strong>
+      <a class="doc-link" href="../documentation.html#StochasticParametrisationMethod-SparseModelOperators"><code>SparseModelOperators</code></a> takes the
+      structure without a MORFE.jl model. Mind two conventions there: <strong>the matrices come in the order (M, C, K)</strong>,
+      where MORFE.jl has (K, C, M), and <strong>the nonlinear forces stand on the left-hand side</strong> of the equation,
+      $M\ddot x + C\dot x + Kx + f_2(x, x) + f_3(x, x, x) = \dots$, where MORFE.jl has them on the right, so their sign is
+      opposite. A <code class="nolink">Load</code> stands on the right in both. Nothing needs converting when you start from an
+      <code class="nolink">NthOrderModel</code>.
+    </p>
+
+    <h2 id="next">Where to go next</h2>
+    <ul>
+      <li><a class="inline" href="model_with_loads.html">Building a model with loads</a>: the two masses step by step, with a second load that softens a spring.</li>
+      <li><strong>From a mesh to a reduced model under an impact</strong>: MORFE.jl's clamped beam struck by a hammer, against the
+      full model.</li>
+      <li><a class="inline" href="choosing.html">How to choose masters, kept slaves and orders</a>.</li>
+    </ul>
+
+    <div id="page-nav" class="page-nav"></div>
+
+  </main>
+
+  <aside class="docs-toc">
+    <h5>On this page</h5>
+    <ul id="toc-list"></ul>
+    <h5 style="margin-top:32px;">Links</h5>
+    <ul>
+      <li><a href="https://morfeproject.github.io/MORFE.jl/" target="_blank" rel="noopener">MORFE.jl ↗</a></li>
+      <li><a href="../documentation.html">Documentation</a></li>
+    </ul>
+  </aside>
+
+</div>
+<footer id="site-footer" class="foot" data-base="../"></footer>
+<script src="../assets/footer.js"></script>
+</div>
+
+<script src="../assets/highlight.js"></script>
+<script src="assets/tutorial.js"></script>
+</body>
+</html>

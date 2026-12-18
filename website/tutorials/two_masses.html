@@ -72,7 +72,7 @@
         <a class="inline" href="installation.html">Installation</a>), then run the walkthrough from the package's folder:</p>
 <pre class="code shell" style="margin-top:10px;">julia examples/setup.jl
 julia --project=examples examples/two_masses/walkthrough.jl</pre>
-        <p style="margin-top:10px;">Every line of code below comes from
+        <p style="margin-top:10px;">Every line of code below, apart from the model as in MORFE.jl, comes from
         <a class="inline" href="https://github.com/Paulomen2712/MORFETransients.jl/tree/main/examples/two_masses" target="_blank" rel="noopener">examples/two_masses</a>,
         with a few long lines broken to fit.</p>
       </div>
@@ -80,6 +80,7 @@ julia --project=examples examples/two_masses/walkthrough.jl</pre>
 
     <h2 id="covers">What this tutorial covers</h2>
     <ul>
+      <li>How to write the structure as a model of MORFE.jl, with <code class="nolink">NthOrderModel</code> and <code class="nolink">SpectralData</code>, and pass the loads to <a class="doc-link" href="../documentation.html#StochasticParametrisationMethod-parametrise"><code>parametrise</code></a>.</li>
       <li>How to give the package a structure: matrices, a nonlinear force, loads and sensors, in <a class="doc-link" href="../documentation.html#StochasticParametrisationMethod-SparseModelOperators"><code>SparseModelOperators</code></a>.</li>
       <li>How to describe a force, and a load that multiplies the state, with <a class="doc-link" href="../documentation.html#StochasticParametrisationMethod-Load"><code>Load</code></a>.</li>
       <li>How to choose the master and the kept slave, and build the reduced model with <a class="doc-link" href="../documentation.html#StochasticParametrisationMethod-parametrise"><code>parametrise</code></a>.</li>
@@ -109,6 +110,27 @@ julia --project=examples examples/two_masses/walkthrough.jl</pre>
         <tr><td>$T_1$</td><td>period of the master, $2\pi/\mathrm{Im}\,\lambda_1$</td><td>6.283</td></tr>
       </tbody>
     </table></div>
+
+    <h2 id="morfe-model">The model, as in MORFE.jl</h2>
+    <p>Written for MORFE.jl, the two masses use MORFE.jl's model and calls. <code class="nolink">NthOrderModel</code> takes the matrices,
+    in the order <code class="nolink">(K, C, M)</code>, and the cubic spring on the right-hand side of the equation, hence its minus
+    sign; <code class="nolink">SpectralData</code> takes the first pair of modes as the master; and
+    <a class="doc-link" href="../documentation.html#StochasticParametrisationMethod-parametrise"><code>parametrise</code></a> is
+    MORFE.jl's function, which calls this package when it is given a list of loads, here the force on mass 1 alone. These lines are
+    the smallest example of the package's
+    <a class="inline" href="https://github.com/Paulomen2712/MORFETransients.jl#the-smallest-example" target="_blank" rel="noopener">README</a>:</p>
+<pre class="code julia">using MORFE, MORFETransients, LinearAlgebra
+K = [2.0 -1.0; -1.0 2.0]; C = [0.06 -0.04; -0.04 0.06]; M = Matrix(1.0I, 2, 2)
+cubic = MultilinearMap((r, u, v, w) -&gt; (r[1] -= u[1] * v[1] * w[1]; r), (3, 0); fully_asymmetric = false)     # the cubic spring on mass 1
+model = NthOrderModel((K, C, M), (cubic,))
+spectral = SpectralData(model, spectrum(model); master = master_by_sorting(2))       # the first pair of modes is the master
+
+force = Load([1.0, 0.0])                                                             # the load acts on mass 1
+reduced = parametrise(model, spectral, 5, [force]; joint_order = 3)                  # MORFE.jl's call, and the loads</pre>
+    <p>The steps below write the same structure, with both loads, for this package's own operators; the walkthrough uses this
+    form, and so does the rest of this page. In this form the matrices come in the order M, C, K, and the nonlinear force stands on
+    the left-hand side of the equation. The page <a class="inline" href="from_morfe.html">Coming from MORFE.jl</a> sets the calls
+    of the two packages side by side.</p>
 
     <h2 id="model">The model, step by step</h2>
     <p>The package reads every structure, from these two masses to a finite-element mesh, in one form:</p>
