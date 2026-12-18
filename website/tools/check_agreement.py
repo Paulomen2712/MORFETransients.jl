@@ -5,7 +5,7 @@
            no docstring: the site shows code the package does not have (whitespace and line breaks apart)
   OUTPUT   a line of an output block of a tutorial (<pre class="code output">) that today's run of its walkthrough does not print
            (needs --logs: a folder with one log per walkthrough, named wt_<folder>.log or wt_<folder>_<script>.log)
-  NAME     a function called in <code> on the site (name followed by "(") that is neither exported by the package, nor on the
+  NAME     a function called in <code> on the site (name followed by "(") that is neither exported or defined by the package, nor on the
            documentation page, nor exported by MORFE.jl (--morfe: MORFE.jl's src folder) or Julia
   INSTALL  an install command of the site (Pkg.add, git clone, julia examples/setup.jl) that the README does not give word for word
   SITE     what website/tools/check_site.py reports (missing files and anchors, open tags, local paths), apart from its word list
@@ -80,8 +80,21 @@ if LOGS:
 # NAME
 exported = set()
 for p in list((ROOT / "src").rglob("*.jl")) + list((ROOT / "lib").rglob("src/*.jl")) + (list(MORFE_SRC.rglob("*.jl")) if MORFE_SRC else []):
-    for m in re.finditer(r"^\s*export\s+([^\n#]+)", p.read_text(errors="replace"), re.M):
-        exported.update(x.strip().lstrip("@") for x in m.group(1).split(","))
+    lines = p.read_text(errors="replace").split("\n")
+    for i, line in enumerate(lines):
+        m = re.match(r"^\s*export\s+(.*)", line)
+        if not m:
+            continue
+        text = m.group(1).split("#")[0]
+        while text.rstrip().endswith(",") and i + 1 < len(lines):   # an export list that goes on over the next lines
+            i += 1
+            text += lines[i].split("#")[0]
+        exported.update(x.strip().lstrip("@") for x in text.split(",") if x.strip())
+# functions the examples and tests define for themselves (a walkthrough's own `fom`, `build`, ...) are the package's too
+for p in ROOT.rglob("*.jl"):
+    if any(part in ("website", ".git", "out") for part in p.relative_to(ROOT).parts):
+        continue
+    exported.update(re.findall(r"^\s*(?:function\s+)?([A-Za-z_][A-Za-z0-9_!]*)\([^)\n]*\)\s*(?:=[^=]|where|$)", p.read_text(errors="replace"), re.M))
 documented = set(re.findall(r'id="([A-Za-z_][A-Za-z0-9_!.]*)"', (SITE / "documentation.html").read_text(errors="replace")))
 documented |= {d.split(".")[-1] for d in documented}
 julia = set("""println print display show round maximum minimum abs sum length size zeros ones collect range rand randn sqrt exp sin cos
@@ -89,6 +102,8 @@ julia = set("""println print display show round maximum minimum abs sum length s
  deserialize serialize sparse spzeros eigen eigvals norm diagm Diagonal I mean std var get haskey push! map filter first last
  extrema eachrow eachcol count any all findall sort typeof keys values pairs time abspath basename mkpath open readdir""".split())
 for page in pages:
+    if page.name == "documentation.html":   # generated from the docstrings: its names are the package's by construction
+        continue
     for c in re.findall(r"<code[^>]*>(.*?)</code>", page.read_text(errors="replace"), re.S):
         for name in re.findall(r"(?<![\w.])([A-Za-z_][A-Za-z0-9_!]*)\(", untag(c)):
             if name not in exported and name not in documented and name not in julia:
@@ -113,6 +128,9 @@ if check.exists():
         m = re.match(r"^([A-Z]+): (\d+)", line)
         if m:
             section = m.group(1)
+            continue
+        if line and not line.startswith("  "):   # another heading (e.g. the pictures no page names): not a finding
+            section = None
             continue
         if section and section != "WORD" and line.startswith("  ") and section in ("MISSING", "ANCHOR", "LAPTOP", "TAG", "TODO", "NOALT", "FOLDER"):
             found["SITE"].append(f"{section} {line.strip()}")

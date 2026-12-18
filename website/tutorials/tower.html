@@ -143,26 +143,38 @@ println(S.N, " unknowns; first bending frequency ",
     <h3 id="operators">From the mesh to the operators</h3>
     <p>The walkthrough loads a stored build, so it does not need this step. For a mesh of your own it is the one to copy. It is
     shortened here from <a class="inline" href="https://github.com/Paulomen2712/MORFETransients.jl/blob/main/examples/tower/reduced_model.jl" target="_blank" rel="noopener"><code class="nolink">reduced_model.jl</code></a>:</p>
-<pre class="code julia">include(joinpath(@__DIR__, "..", "common", "MeshOperators.jl"))
+<pre class="code julia">include(joinpath(@__DIR__, "..", "common", "MeshOperators.jl"));
 using .MeshOperators
+const SPM = MORFETransients.StochasticParametrisationMethod
+const NEV = 48;
+const PP = 7;
+
+S = ball_setup(; nev = NEV)
+N = S.N
+phi = S.Φ
 
 # the quadratic and the cubic internal force of the mesh
-Fg = GradientForces(S.m.dh, S.m.cv, S.m.free_to_local, S.N, CMAT.λ, CMAT.μ)
+Fg = GradientForces(S.m.dh, S.m.cv, S.m.free_to_local, N, CMAT.λ, CMAT.μ)
 f2(u, v) = MeshOperators.gradient_force2(Fg, u, v)
 f3(u, v, w) = MeshOperators.gradient_force3(Fg, u, v, w)
 
-# one column per sensor
-sensors = zeros(S.N, 4)
-sensors[S.tip, 1] = 1           # tip drift
-sensors[S.ball, 2] = 1          # drift of the ball
-sensors[:, 3] .= S.sV           # base shear
-sensors[:, 4] .= S.sM           # base moment
+# readouts: tip, ball, base shear, base moment, then the axis profile
+NS4 = 4
+SEN = zeros(N, NS4 + length(axis))
+SEN[S.tip, 1] = 1           # tip drift
+SEN[S.ball, 2] = 1          # drift of the ball
+SEN[:, 3] .= S.sV           # base shear
+SEN[:, 4] .= S.sM           # base moment
+for (k, i) in enumerate(axis)
+    SEN[i, NS4 + k] = 1
+end
 
 ops = SparseModelOperators(S.M, S.C, S.K; force2 = f2, force3 = f3,
-    load = hcat(S.gH, S.gV), sensors = sensors, threadsafe = true)</pre>
-    <p>The base excitation is the matrix <code class="nolink">load</code>: one column for each ground motion.
-    <code class="nolink">GradientForces</code> evaluates the internal forces of a mesh with a Saint Venant-Kirchhoff material, and
-    <code class="nolink">CMAT</code> holds the material.</p>
+    load = LOAD, sensors = SEN, threadsafe = true)</pre>
+    <p>The base excitation is the matrix <code class="nolink">LOAD</code>, <code class="nolink">hcat(S.gH, S.gV)</code>: one column
+    for each ground motion. After the four sensors come one column for each level of the mesh, the node nearest the axis, listed in
+    <code class="nolink">axis</code>. <code class="nolink">GradientForces</code> evaluates the internal forces of a mesh with a
+    Saint Venant-Kirchhoff material, and <code class="nolink">CMAT</code> holds the material.</p>
 
     <h2 id="load">The earthquake</h2>
     <p>The record is the Hector Mine earthquake, California, 1999: the horizontal and the vertical motion at the station Montecito
@@ -213,24 +225,40 @@ vertical   load on modes 1, 3, 8: …, …, 8.8</pre>
     <a class="inline" href="../features.html#section-06">method page</a> gives this condition.</p>
 
     <h2 id="build">The build</h2>
-    <p>With the operators above, a build with these masters and kept slaves is one call:</p>
-<pre class="code julia">pair(j) = spectral_pair(ops, S.Φ[:, j])
-masters = [pair(j) for j in (1, 3)]
-kept = [pair(j) for j in (6, 9, 12, 14, 18, 19, 23, 8, 15, 24)]
-pc = parametrise(ops, masters, kept;
-    master_order = 7, joint_order = 3, max_load_letters = 2)</pre>
-    <p>Three keywords set the size of the expansion:</p>
+    <p>With the operators above, <code class="nolink">reduced_model.jl</code> chooses the kept slaves by a rule: the first eight
+    bending modes after mode 1 in the plane of shaking that the horizontal load drives, and the three other modes that the vertical
+    load drives most, without the masters <code class="nolink">MAST</code>, modes 1 and 3. Then it builds:</p>
+<pre class="code julia"># the kept slaves by the stored rule
+bl = transpose(phi) * S.gH
+exc = [j for j in S.xm if j != 1 &amp;&amp; abs(bl[j]) &gt; 1e-8 * maximum(abs, bl)]
+KERN = exc[1:min(8, length(exc))]
+bv = transpose(phi) * S.gV
+KV = [j for j in sortperm(abs.(bv); rev = true) if j != 1 &amp;&amp; !(j in KERN)][1:3]
+KCH = vcat(KERN, KV)
+KCH = [j for j in KCH if !(j in MAST)]
+kernel = [spectral_pair(ops, phi[:, j]) for j in KCH]
+master = [spectral_pair(ops, phi[:, j]) for j in MAST]
+tb = @elapsed pc = SPM._parametrise_product(
+    ops, master, kernel; letter_order = LETTER, master_order = PP,
+    joint_degree = JOINT, cache_bytes = 0.25e9,
+    store = :memory, free_vectors = true, trace = true)</pre>
+    <p>The stored build is the one of <code class="nolink">reduced_model.jl joint=3 letter=2</code>. Three keywords set the size of
+    the expansion; <a class="doc-link" href="../documentation.html#StochasticParametrisationMethod-parametrise"><code>parametrise</code></a>
+    passes its <code class="nolink">master_order</code>, <code class="nolink">joint_order</code> and
+    <code class="nolink">max_load_letters</code> to them:</p>
     <ul>
-      <li><code class="nolink">master_order = 7</code>: the terms in the masters alone have degree at most seven.</li>
-      <li><code class="nolink">joint_order = 3</code>: in a term with a load, the degree in the masters plus the number of loads is
-      at most three.</li>
-      <li><code class="nolink">max_load_letters = 2</code>: at most two loads are multiplied in one term. The product of the
+      <li><code class="nolink">master_order = PP</code>, seven: the terms in the masters alone have degree at most seven.</li>
+      <li><code class="nolink">joint_degree = JOINT</code>, three: in a term with a load, the degree in the masters plus the number
+      of loads is at most three.</li>
+      <li><code class="nolink">letter_order = LETTER</code>, two: at most two loads are multiplied in one term. The product of the
       horizontal and the vertical motion needs two.</li>
     </ul>
-    <p>The build takes longer than a walkthrough should, so the script loads a stored one, a
+    <p>The other keywords set the memory of the build and print its progress.</p>
+    <p>The build takes longer than a walkthrough should, so the script loads the stored one from <code class="nolink">INV</code>,
+    the folder of the stored data, a
     <a class="doc-link" href="../documentation.html#StochasticParametrisationMethod-ProductParametrisation"><code>ProductParametrisation</code></a> like the one <a class="doc-link" href="../documentation.html#StochasticParametrisationMethod-parametrise"><code>parametrise</code></a> returns:</p>
 <pre class="code julia">using Serialization
-pc = deserialize(stored_build)  # the path of the file is in walkthrough.jl
+pc = deserialize(joinpath(INV, "night_2026-11-25", "runs", "ball_vh_prom1-3_wc_l2_p7_q3.jls"))
 println("loaded: 4 master coordinates and ", length(pc.rates),
     " convolutions, for ", S.N, " unknowns")
 projected = load_projected(pc)  # the same build without its convolutions</pre>
@@ -242,7 +270,7 @@ projected = load_projected(pc)  # the same build without its convolutions</pre>
     <code class="nolink">obs</code>: row 1 is the tip drift, row 3 the base shear. The full model's run at the same step is stored. It
     took twenty minutes; <a class="inline" href="https://github.com/Paulomen2712/MORFETransients.jl/blob/main/examples/tower/full_model.jl" target="_blank" rel="noopener"><code class="nolink">full_model.jl</code></a> makes such runs.</p>
 <pre class="code julia">seconds = @elapsed y = integrate_product(pc, h, X).obs
-println("words: ", round(seconds; digits = 2), " s, with compilation")
+println("reduced model: ", round(seconds; digits = 2), " s, with compilation")
 yp = integrate_product(projected, h, X).obs
 head, F = table(joinpath(quake, "fom", "s1_HV_npt400", "obs.csv"))
 full = Dict(1 =&gt; F[findfirst(==("tip_drift_mm"), head), :],
@@ -254,7 +282,7 @@ end</pre>
     <p class="prints">It prints, after the time of the run, which changes from computer to computer</p>
 <pre class="code output">tip drift, relative error with the load projected: 0.00922
 base shear, relative error with the load projected: 0.208</pre>
-    <p>For the reduced model with its kept slaves, called <code class="nolink">words</code> in the code, the script computes the same
+    <p>For the reduced model with its kept slaves, whose sensors are <code class="nolink">y</code>, the script computes the same
     errors with <code class="nolink">relative_l2(y[1, :], full[1])</code> and
     <code class="nolink">relative_l2(y[3, :], full[3])</code>. They are 0.0013371 and 0.04847.</p>
     <div class="table-wrap"><table class="mi">

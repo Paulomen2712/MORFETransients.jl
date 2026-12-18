@@ -136,8 +136,8 @@ println(count(r -&gt; r.split != "test", R.records), " random motions, ",
     <h2 id="fit">The master and the identification</h2>
 <pre class="code julia">folder = mkpath(joinpath(@__DIR__, "out", "walkthrough",
     "fit_" * Libc.strftime("%Y%m%d_%H%M%S", time())))
-context = fit_context("tower", R.records;
-    R.strong, R.aside, out = folder, worker = "walkthrough")
+context = fit_context(
+    "tower", R.records; R.strong, R.aside, out = folder, worker = "walkthrough")
 fit_task(context, 5, 1, 1, 60)  # pairs, masters, draw, cap per parameter
 fit = deserialize(joinpath(folder, "fit_p5_m1_d1_cap60.jls"))
 λ = fit.model.λ[1]

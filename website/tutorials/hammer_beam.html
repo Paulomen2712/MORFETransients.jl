@@ -223,15 +223,16 @@ for (new, old) in zip(fit.scores, stored.scores)
 end</pre>
     <p class="prints">It prints</p>
 <pre class="code output">test_mesh_m_pair_0.30_0.70_a0.1_d1        relative error 0.029847, stored 0.029847
-test_mesh_m_pair_0.30_0.70_a0.2_d0.5      relative error 0.064451, stored 0.064451
-test_mesh_m_single_0.50_a0.05             relative error 0.011978, stored 0.011978
-test_mesh_m_single_0.50_a0.2              relative error 0.0093569, stored 0.0093569</pre>
+test_mesh_m_pair_0.30_0.70_a0.2_d0.5      relative error 0.064397, stored 0.064451
+test_mesh_m_single_0.50_a0.05             relative error 0.011974, stored 0.011978
+test_mesh_m_single_0.50_a0.2              relative error 0.0093512, stored 0.0093569</pre>
     <p>In the names, <code class="nolink">single</code> is one impact and <code class="nolink">pair</code> two, followed by their
     rounded positions along the span; <code class="nolink">a</code> grows with the size of the impact. The error of the prediction lies between 0.94 % and 6.4 %, measured against the velocities without noise.</p>
     <div class="adm note">
       <div class="adm-head">Your last digits may differ</div>
-      <div class="adm-body"><p>The refinement consists of many operations, so its round-off errors differ between computers. On another computer the four errors
-      were 0.029847, 0.064397, 0.011974 and 0.0093512. Two significant digits should agree.</p></div>
+      <div class="adm-body"><p>The refinement consists of many operations, so its round-off errors differ between computers. The stored fits were made on another
+      computer, where the four errors equal the stored column; in the run shown here they differ from it in the third to fifth
+      significant digit. Two significant digits should agree.</p></div>
     </div>
 
     <p>The model’s prediction of each of these records:</p>

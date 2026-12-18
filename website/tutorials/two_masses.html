@@ -332,10 +332,10 @@ without_words = integrate_product(projected, h, X).obs</pre>
 full = fom(1.0, 16)
 error_words = relative_l2(words, full);
 error_projected = relative_l2(without_words, full)
-println("relative error: words ", round(error_words; sigdigits = 4),
+println("relative error: reduced model ", round(error_words; sigdigits = 4),
     ", load projected ", round(error_projected; sigdigits = 4))</pre>
     <p class="prints">It prints</p>
-<pre class="code output">relative error: words 0.002098, load projected 0.3614</pre>
+<pre class="code output">relative error: reduced model 0.002098, load projected 0.3614</pre>
     <p>The reduced model with its convolutions has an error of 0.21 %. The load projected has an error of 36 %, because it does not contain the slave's response to the force. The walkthrough also writes the histories to
     <code class="nolink">examples/two_masses/out/walkthrough/two_masses.csv</code>. If Python with numpy and matplotlib is
     installed, it draws the loads, the responses (the run of the second figure) and each model's error in time.</p>

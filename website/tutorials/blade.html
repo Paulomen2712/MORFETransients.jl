@@ -176,19 +176,20 @@ pp = pressure_pattern(case.dh, ip, geo, facets;
         <a class="doc-link" href="../documentation.html#StochasticParametrisationMethod-SparseModelOperators"><code>SparseModelOperators</code></a> then collects everything. The sensor is a vector with a one at the tip's displacement.
         From
         <a class="inline" href="https://github.com/Paulomen2712/MORFETransients.jl/blob/main/examples/blade/lib/blade_case.jl" target="_blank" rel="noopener">blade_case.jl</a>:</p>
-<pre class="code julia">Fg = GradientForces(case.dh, case.cv, case.free_to_local, n,
-    case.material.λ, case.material.μ)
+<pre class="code julia">Fg = GradientForces(
+    case.dh, case.cv, case.free_to_local, n, case.material.λ, case.material.μ)
 f2(u, v) = MeshOperators.gradient_force2(Fg, u, v)
 f3(u, v, w) = MeshOperators.gradient_force3(Fg, u, v, w)
 
 C = BLADE_ALPHA .* B.M
 sensor = zeros(n)
 sensor[tip] = 1.0
-ops = SparseModelOperators(B.M, C, B.K;
-    force2 = f2, force3 = f3,
-    load = g, sensors = sensor, threadsafe = true)</pre>
+ts = isdefined(SPM, :threadsafe_operators) ? (; threadsafe = true) : (;)
+ops = SparseModelOperators(
+    B.M, C, B.K; force2 = f2, force3 = f3, load = g, sensors = sensor, ts...)</pre>
         <p>With one load, <code class="nolink">load</code> takes its vector directly. The keyword
-        <code class="nolink">threadsafe</code> says that the forces may run on several threads at once.</p>
+        <code class="nolink">threadsafe</code>, which <code class="nolink">ts</code> passes when the package defines
+        <code class="nolink">threadsafe_operators</code>, says that the forces may run on several threads at once.</p>
       </div>
     </div>
 
@@ -197,9 +198,9 @@ ops = SparseModelOperators(B.M, C, B.K;
       <div class="body">
         <h3 id="model-modes" data-toc="The modes">The modes</h3>
         <p>On a mesh only the lowest modes are computed. The iterative solver <code class="nolink">eigs</code> of Arpack.jl returns
-        them. They are sorted by frequency and scaled to unit modal mass:</p>
-<pre class="code julia">λ, V = eigs(B.K, B.M; nev, sigma = 0.0, which = :LM,
-    v0 = collect(range(1.0, 2.0; length = n)))
+        them, and <code class="nolink">t</code> keeps its time for the log. They are sorted by frequency and scaled to unit modal mass:</p>
+<pre class="code julia">t = @elapsed λ, V = eigs(
+    B.K, B.M; nev, sigma = 0.0, which = :LM, v0 = collect(range(1.0, 2.0; length = n)))
 o = sortperm(real.(λ))
 ω = sqrt.(real.(λ[o]))
 Φ = real.(V[:, o])
@@ -295,12 +296,12 @@ projected = load_projected(pc)      # the same build without its convolutions</p
 <pre class="code julia">words = integrate_product(pc, pulse.h, pulse.X).obs[1, :]
 without_words = integrate_product(projected, pulse.h, pulse.X).obs[1, :]
 println("largest tip displacement: full model ",
-    round(1000 * maximum(abs, pulse.y); digits = 2), " mm, words ",
+    round(1000 * maximum(abs, pulse.y); digits = 2), " mm, reduced model ",
     round(1000 * maximum(abs, words); digits = 2), " mm")
 println("relative error with the load projected: ",
     round(relative_l2(without_words, pulse.y); sigdigits = 3))</pre>
     <p class="prints">It prints</p>
-<pre class="code output">largest tip displacement: full model 41.36 mm, words 41.29 mm
+<pre class="code output">largest tip displacement: full model 41.36 mm, reduced model 41.29 mm
 relative error with the load projected: 0.0103</pre>
     <p>The walkthrough also prints the error of the reduced model with its kept slaves: 0.0016825, or 0.17 %. The load projected, the
     same masters without the convolutions, is six times higher at 0.0103.</p>
